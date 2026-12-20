@@ -27,6 +27,8 @@ import ZonePage from '@/components/ZonePage';
 import { getZone } from '@/lib/zones';
 import DeveloperPortfolio from '@/components/development/DeveloperPortfolio';
 import { resolveVanityRoot } from '@/lib/vanity-route';
+import FarmawiPortalClient from '@/components/farmawi/FarmawiPortalClient';
+import { DEFAULT_FARMAWI_SLIDES, listFarmawiUnits } from '@/lib/farmawi';
 
 export const dynamic = 'force-dynamic';
 
@@ -309,6 +311,29 @@ export async function generateMetadata({
   const business = await findBusiness(slug);
   if (business) {
     const cd = normalizeCustomData(business.custom_data);
+    if (cd?.minisite_vertical === 'farmawi' || business.slug === 'farmawi') {
+      const displayName = String((business as any).name_ar || business.name || 'بلا حدود للاستثمار — فرماوي بلا حدود');
+      const desc =
+        String(cd?.tagline || '').trim() ||
+        'منصة بلا حدود للاستثمار — فرماوي بلا حدود المتخصصة في الأصول الزراعية بواحة سيوة مع مواقع مصغرة وبوابة دخول محمية وغرفة عقد خاصة.';
+      const canonical =
+        (business as any).custom_domain && Number((business as any).custom_domain_verified) === 1
+          ? `https://${(business as any).custom_domain}`
+          : `${base}/${business.slug || slug}`;
+      return {
+        title: `${displayName} | أصول زراعية في سيوة`,
+        description: desc,
+        alternates: { canonical },
+        openGraph: {
+          title: displayName,
+          description: desc,
+          url: canonical,
+          siteName: displayName,
+          type: 'website',
+        },
+      };
+    }
+
     const identity = { ...(cd?.business_info || {}), ...(cd?.sec_1_identity || {}), ...(cd?.basic || {}) };
     const typeRow = business.type_id
       ? await queryOne<{ name: string; name_ar: string | null }>(
@@ -780,6 +805,33 @@ export default async function CanonicalVanityPage({
 
   if (business) {
     const cd = normalizeCustomData(business.custom_data);
+    if (cd?.minisite_vertical === 'farmawi' || business.slug === 'farmawi') {
+      const [farmawiUnits, blogRows] = await Promise.all([
+        listFarmawiUnits(business.id, false),
+        query<any>(
+          'SELECT id, title, LEFT(body, 180) AS excerpt, created_at FROM business_posts WHERE business_id = ? AND published = 1 ORDER BY created_at DESC LIMIT 6',
+          [business.id]
+        ).catch(() => []),
+      ]);
+      const displayName = String(
+        (lang === 'ar' ? business.name_ar || business.name : business.name) || business.name
+      );
+      const initialSlides =
+        Array.isArray(cd?.farmawi_slides) && cd.farmawi_slides.length > 0
+          ? cd.farmawi_slides
+          : DEFAULT_FARMAWI_SLIDES;
+      return (
+        <FarmawiPortalClient
+          businessId={business.id}
+          businessSlug={business.slug || slug}
+          businessName={displayName}
+          initialUnits={farmawiUnits}
+          initialSlides={initialSlides}
+          blogs={blogRows}
+        />
+      );
+    }
+
     const mini = optimizeImageUrlsDeep(await loadMinisite(business));
 
     if (mini) {

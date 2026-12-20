@@ -1,7 +1,7 @@
 'use client';
 // ELITE REBUILD: 2026-05-05-23:55 (Cache Purge)
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
 
 interface YouTubeCarouselPlayerProps {
   videoId: string;
@@ -34,7 +34,8 @@ export default function YouTubeCarouselPlayer({
   const [isLoaded, setIsLoaded] = useState(false);
     const [error, setError] = useState<string | null>(null);
   const playerRef = useRef<any>(null);
-  const containerId = useRef(`yt-player-${Math.random().toString(36).substr(2, 9)}`);
+  const reactId = useId().replace(/:/g, '_');
+  const containerId = useRef(`yt-player-${reactId}`);
 
   // 1. Load YouTube API (only once per page)
   useEffect(() => {

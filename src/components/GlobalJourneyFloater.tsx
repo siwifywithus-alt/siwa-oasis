@@ -32,6 +32,7 @@ export default function GlobalJourneyFloater() {
   });
 
   const [isDismissed, setIsDismissed] = useState(false);
+  const [hiddenByPage, setHiddenByPage] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
 
@@ -177,8 +178,13 @@ export default function GlobalJourneyFloater() {
     window.addEventListener('mouseup', onMouseUp);
   };
 
-  // Don't render on admin dashboard
-  if (pathname?.startsWith('/jana') || isDismissed) {
+  useEffect(() => {
+    setHiddenByPage(Boolean(document.querySelector('[data-hide-journey-floater]')));
+  }, [pathname]);
+
+  // Don't render on admin dashboard or standalone portals
+  const lowerPath = pathname?.toLowerCase() || '';
+  if (lowerPath.startsWith('/jana') || lowerPath.startsWith('/farmawi') || lowerPath.startsWith('/belahodod') || hiddenByPage || isDismissed) {
     return null;
   }
 
