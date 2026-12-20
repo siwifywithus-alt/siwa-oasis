@@ -184,7 +184,7 @@ export default function GlobalJourneyFloater() {
 
   // Don't render on admin dashboard or standalone portals
   const lowerPath = pathname?.toLowerCase() || '';
-  if (lowerPath.startsWith('/jana') || lowerPath.startsWith('/farmawi') || lowerPath.startsWith('/belahodod') || hiddenByPage || isDismissed) {
+  if (lowerPath.startsWith('/jana') || lowerPath.startsWith('/farmawi') || lowerPath.startsWith('/belahodod') || lowerPath.startsWith('/belahdood') || hiddenByPage || isDismissed) {
     return null;
   }
 

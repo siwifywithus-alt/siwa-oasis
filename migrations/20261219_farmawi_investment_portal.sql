@@ -107,7 +107,7 @@ INSERT IGNORE INTO businesses (
   'farmawi-without-limits',
   'Farmawi Without Limits',
   'بلا حدود للاستثمار — فرماوي بلا حدود',
-  'belahodod',
+  'belahdood',
   'agriculture_industry',
   'siwa',
   'active',
