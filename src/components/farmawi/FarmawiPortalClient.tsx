@@ -11,7 +11,17 @@ import type {
 } from '@/lib/farmawi';
 import AdvancedHeroCarousel from '@/components/AdvancedHeroCarousel';
 import FarmawiInvestmentSimulator from '@/components/farmawi/FarmawiInvestmentSimulator';
-import { FARMAWI_MENU_CATEGORIES } from '@/lib/farmawi-sectors';
+import { getLocalizedSectors } from '@/lib/farmawi-sectors';
+import {
+  CHECK_LABELS_I18N,
+  DEFAULT_SLIDE_TRANSLATIONS,
+  FARMAWI_LANG_OPTIONS,
+  FARMAWI_UI,
+  LAND_FORM_LABELS,
+  LEGAL_LABELS,
+  VERIFICATION_STATUS_LABELS,
+  type FarmawiLang,
+} from '@/lib/farmawi-i18n';
 
 interface BlogPostItem {
   id: string;
@@ -120,8 +130,40 @@ export default function FarmawiPortalClient({
   initialUnitSlug = null,
   blogs = [],
 }: FarmawiPortalClientProps) {
+  const [lang, setLang] = useState<FarmawiLang>('ar');
   const [units, setUnits] = useState<FarmawiUnit[]>(initialUnits);
   const [slides, setSlides] = useState<FarmawiSlideItem[]>(initialSlides);
+  const t = FARMAWI_UI[lang];
+  const isRtl = lang === 'ar';
+  const sectors = useMemo(() => getLocalizedSectors(lang), [lang]);
+  const displaySlides = useMemo(
+    () =>
+      slides.map((s) => {
+        const tr = DEFAULT_SLIDE_TRANSLATIONS[s.id]?.[lang];
+        return tr ? { ...s, ...tr } : s;
+      }),
+    [slides, lang]
+  );
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('farmawi_lang');
+      if (saved === 'ar' || saved === 'en' || saved === 'nl') {
+        setLang(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  function changeLang(next: FarmawiLang) {
+    setLang(next);
+    try {
+      localStorage.setItem('farmawi_lang', next);
+    } catch {
+      // ignore storage errors
+    }
+  }
   const [advisoryPrefill, setAdvisoryPrefill] = useState('');
   const [activeSlug, setActiveSlug] = useState<string | null>(initialUnitSlug);
   const [activeSectorId, setActiveSectorId] = useState<string | null>(null);
@@ -233,21 +275,21 @@ export default function FarmawiPortalClient({
   }, [units, filterSearch, filterLandForm, filterLegal, filterListingType, filterRecommendedOnly]);
 
   const activeSector = useMemo(
-    () => FARMAWI_MENU_CATEGORIES.find((s) => s.id === activeSectorId) || null,
-    [activeSectorId]
+    () => sectors.find((s) => s.id === activeSectorId) || null,
+    [sectors, activeSectorId]
   );
 
   const filteredCategories = useMemo(() => {
     const q = drawerSearch.trim().toLowerCase();
-    if (!q) return FARMAWI_MENU_CATEGORIES;
-    return FARMAWI_MENU_CATEGORIES.filter(
+    if (!q) return sectors;
+    return sectors.filter(
       (c) =>
         c.title.toLowerCase().includes(q) ||
         c.subtitle.toLowerCase().includes(q) ||
         c.desc.toLowerCase().includes(q) ||
         c.services.some((s) => s.name.toLowerCase().includes(q) || s.detail.toLowerCase().includes(q))
     );
-  }, [drawerSearch]);
+  }, [drawerSearch, sectors]);
 
   const shareUrl = useMemo(() => {
     if (typeof window === 'undefined' || !activeUnit) return '';
@@ -526,7 +568,7 @@ export default function FarmawiPortalClient({
   const totalRecoveryEgp = adminRecovery.reduce((acc, r) => acc + Number(r.amount || 0), 0);
 
   return (
-    <div dir="rtl" data-hide-journey-floater="1" className="min-h-screen flex flex-col bg-[#F6F2E9] text-[#1C2820]">
+    <div dir={isRtl ? 'rtl' : 'ltr'} lang={lang} data-hide-journey-floater="1" className="min-h-screen flex flex-col bg-[#F6F2E9] text-[#1C2820]">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-[#1C2820]/95 backdrop-blur text-white border-b border-white/10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -535,7 +577,7 @@ export default function FarmawiPortalClient({
               type="button"
               onClick={() => setDrawerOpen(true)}
               className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#C0903C] transition"
-              aria-label="فتح المنيو الجانبي"
+              aria-label={t.openDrawerAria}
             >
               ☰
             </button>
@@ -546,20 +588,49 @@ export default function FarmawiPortalClient({
                 setActiveSectorId(null);
                 window.location.hash = 'catalog';
               }}
-              className="text-right min-w-0"
+              className={`${isRtl ? 'text-right' : 'text-left'} min-w-0`}
             >
-              <div className="font-extrabold text-sm sm:text-base truncate">{businessName}</div>
-              <div className="text-[11px] text-[#F6F2E9]/75 truncate">واحة سيوة • شريك تقني ودعائي: siwify.com</div>
+              <div className="font-extrabold text-sm sm:text-base truncate">{lang === 'ar' ? businessName : t.brandFallback}</div>
+              <div className="text-[11px] text-[#F6F2E9]/75 truncate">{t.brandSubtitle}</div>
             </button>
           </div>
           <nav className="hidden lg:flex items-center gap-2 text-xs font-bold">
-            <button type="button" onClick={() => setIntakeOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">طلب إدخال وحدة</button>
-            <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">خدمة استشارية</button>
-            <button type="button" onClick={() => setContractOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#1E6B63] hover:opacity-95 text-white transition">غرفة العقد الخاصة</button>
-            <button type="button" onClick={() => setAdminOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#C0903C] hover:opacity-95 text-[#1C2820] font-extrabold transition">لوحة الإدارة (CPanel)</button>
+            <button type="button" onClick={() => setIntakeOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">{t.navIntake}</button>
+            <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">{t.navAdvisory}</button>
+            <button type="button" onClick={() => setContractOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#1E6B63] hover:opacity-95 text-white transition">{t.navContract}</button>
+            <button type="button" onClick={() => setAdminOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#C0903C] hover:opacity-95 text-[#1C2820] font-extrabold transition">{t.navAdmin}</button>
+            <div className="inline-flex items-center rounded-xl bg-white/10 p-0.5 border border-white/15" role="group" aria-label="Language switcher">
+              {FARMAWI_LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => changeLang(opt.code)}
+                  title={opt.label}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-extrabold transition ${
+                    lang === opt.code ? 'bg-[#C0903C] text-[#1C2820]' : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
           </nav>
           <div className="flex lg:hidden items-center gap-1.5">
-            <button type="button" onClick={() => setAdminOpen(true)} className="px-3 py-2 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-extrabold">CPanel</button>
+            <div className="inline-flex items-center rounded-xl bg-white/10 p-0.5 border border-white/15" role="group" aria-label="Language switcher">
+              {FARMAWI_LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => changeLang(opt.code)}
+                  className={`px-1.5 py-1 rounded-lg text-[10px] font-extrabold transition ${
+                    lang === opt.code ? 'bg-[#C0903C] text-[#1C2820]' : 'text-white/80'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setAdminOpen(true)} className="px-2.5 py-1.5 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-extrabold">CPanel</button>
           </div>
         </div>
       </header>
@@ -574,11 +645,11 @@ export default function FarmawiPortalClient({
       {/* Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm">
-          <aside className="fixed top-0 right-0 h-full w-full max-w-sm bg-white text-[#1C2820] shadow-2xl flex flex-col">
+          <aside className={`fixed top-0 ${isRtl ? 'right-0' : 'left-0'} h-full w-full max-w-sm bg-white text-[#1C2820] shadow-2xl flex flex-col`}>
             <div className="p-5 bg-[#1C2820] text-white flex items-center justify-between">
               <div>
-                <div className="font-extrabold text-base">جميع القطاعات والخدمات ({FARMAWI_MENU_CATEGORIES.length})</div>
-                <div className="text-[11px] text-[#F6F2E9]/75">التخصص الأساسي: الزراعة والموارد الطبيعية</div>
+                <div className="font-extrabold text-base">{t.drawerTitle} ({sectors.length})</div>
+                <div className="text-[11px] text-[#F6F2E9]/75">{t.drawerSubtitle}</div>
               </div>
               <button type="button" onClick={() => setDrawerOpen(false)} className="p-2 rounded-xl bg-white/10">✕</button>
             </div>
@@ -587,7 +658,7 @@ export default function FarmawiPortalClient({
                 type="search"
                 value={drawerSearch}
                 onChange={(e) => setDrawerSearch(e.target.value)}
-                placeholder="ابحث في القطاعات أو الخدمات..."
+                placeholder={t.drawerSearch}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] text-xs"
               />
               <button
@@ -599,7 +670,7 @@ export default function FarmawiPortalClient({
                 }}
                 className="w-full py-2.5 rounded-xl bg-[#1C2820] text-white text-xs font-bold"
               >
-                ← العودة إلى الوحدات الزراعية
+                {t.drawerBackAgri}
               </button>
             </div>
             <div className="p-4 space-y-2.5 overflow-y-auto flex-1">
@@ -615,7 +686,7 @@ export default function FarmawiPortalClient({
                       document.getElementById('sector-services-panel')?.scrollIntoView({ behavior: 'smooth' });
                     }, 80);
                   }}
-                  className={`w-full text-right p-3.5 rounded-2xl border space-y-1 transition ${
+                  className={`w-full ${isRtl ? 'text-right' : 'text-left'} p-3.5 rounded-2xl border space-y-1 transition ${
                     activeSectorId === s.id
                       ? 'bg-[#1C2820] text-white border-[#1C2820]'
                       : 'bg-[#F6F2E9] hover:bg-[#E2D9C5]/60 border-[#E2D9C5]'
@@ -624,7 +695,7 @@ export default function FarmawiPortalClient({
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-xs">{s.title}</span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${activeSectorId === s.id ? 'bg-[#C0903C] text-[#1C2820]' : 'bg-white border border-[#E2D9C5] text-[#1E6B63]'}`}>
-                      {s.services.length} خدمات
+                      {t.servicesCount(s.services.length)}
                     </span>
                   </div>
                   <div className={`text-[11px] ${activeSectorId === s.id ? 'text-white/80' : 'text-[#1C2820]/75'}`}>{s.subtitle}</div>
@@ -634,9 +705,9 @@ export default function FarmawiPortalClient({
             <div className="p-4 border-t border-[#E2D9C5] bg-[#F6F2E9] space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-extrabold">siwify.com</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#E3F2F0] text-[#1E6B63] text-[10px] font-bold">شريك تقني ودعائي</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#E3F2F0] text-[#1E6B63] text-[10px] font-bold">{t.partnerBadge}</span>
               </div>
-              <p className="text-[#1C2820]/80 leading-relaxed">دعم الحملات الإعلانية، توزيع محتوى الوحدات، والربط التقني لمنصة بلا حدود للاستثمار.</p>
+              <p className="text-[#1C2820]/80 leading-relaxed">{t.partnerDesc}</p>
             </div>
           </aside>
         </div>
@@ -647,24 +718,24 @@ export default function FarmawiPortalClient({
         {!activeUnit ? (
           <section className="space-y-7">
             {/* SiWiFy AdvancedHeroCarousel (YouTube + Agricultural Services) */}
-            {slides.length > 0 && (
+            {displaySlides.length > 0 && (
               <div className="rounded-3xl overflow-hidden shadow-lg border border-[#E2D9C5] bg-[#1C2820]">
                 <AdvancedHeroCarousel
-                  slides={slides}
-                  carouselName="بلا حدود للاستثمار — الخدمات الزراعية"
+                  slides={displaySlides}
+                  carouselName={t.carouselName}
                   autoPlayInterval={7000}
                   showIndicators
                   showArrows
                   showProgress
                   height="clamp(360px, 48vw, 520px)"
-                  blocksRtl
-                  blocksAr
+                  blocksRtl={isRtl}
+                  blocksAr={lang === 'ar'}
                   blocksAccent="#C0903C"
                   onSectionNavigate={handleSlideCtaNavigate}
                   visualSettings={{
                     titleColor: '#FFFFFF',
-                    contentAlign: 'right',
-                    watermarkText: 'بلا حدود • siwify.com',
+                    contentAlign: isRtl ? 'right' : 'left',
+                    watermarkText: lang === 'ar' ? 'بلا حدود • siwify.com' : 'Belahdood • siwify.com',
                   }}
                 />
               </div>
@@ -677,38 +748,38 @@ export default function FarmawiPortalClient({
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div className="lg:col-span-8 space-y-4">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/10 text-[#C0903C] text-xs font-bold">
-                    <span>واحة سيوة • أصول زراعية موثقة</span>
+                    <span>{t.heroBadgeLeft}</span>
                     <span className="text-white/40">|</span>
-                    <span className="text-[#F6F2E9]">شراكة تقنية: siwify.com</span>
+                    <span className="text-[#F6F2E9]">{t.heroBadgeRight}</span>
                   </div>
                   <h1 className="font-extrabold text-2xl sm:text-4xl leading-tight">
-                    منصة بلا حدود للاستثمار — بوابة الأراضي والمزارع في سيوة
+                    {t.heroTitle}
                   </h1>
                   <p className="text-sm sm:text-base text-[#F6F2E9]/85 leading-relaxed max-w-2xl">
-                    فصل واضح بين وحدات الوساطة المحمية ببوابة دخول متغيرة (OTK) ووحدات العرض المباشر باشتراك مفتوح البيانات، مع مواقع مصغرة مستقلة لكل وحدة وغرفة عقد خاصة محجوبة عن العامة.
+                    {t.heroDesc}
                   </p>
                   <div className="flex flex-wrap gap-2.5 pt-1">
-                    <button type="button" onClick={() => setIntakeOpen(true)} className="px-4 py-2.5 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-extrabold shadow-sm hover:opacity-95 transition">+ طلب إدخال وحدة</button>
-                    <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">إرسال رؤية استشارية</button>
-                    <button type="button" onClick={() => setContractOpen(true)} className="px-4 py-2.5 rounded-xl bg-[#1E6B63] hover:opacity-95 text-white text-xs font-bold transition">غرفة العقد الخاصة</button>
-                    <button type="button" onClick={() => setDrawerOpen(true)} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#F6F2E9] text-xs font-bold border border-white/15 transition">القطاعات والخدمات ({FARMAWI_MENU_CATEGORIES.length})</button>
+                    <button type="button" onClick={() => setIntakeOpen(true)} className="px-4 py-2.5 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-extrabold shadow-sm hover:opacity-95 transition">{t.heroBtnIntake}</button>
+                    <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">{t.heroBtnAdvisory}</button>
+                    <button type="button" onClick={() => setContractOpen(true)} className="px-4 py-2.5 rounded-xl bg-[#1E6B63] hover:opacity-95 text-white text-xs font-bold transition">{t.heroBtnContract}</button>
+                    <button type="button" onClick={() => setDrawerOpen(true)} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#F6F2E9] text-xs font-bold border border-white/15 transition">{t.heroBtnSectors(sectors.length)}</button>
                   </div>
                 </div>
                 <div className="lg:col-span-4 grid grid-cols-2 gap-3">
                   <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
-                    <div className="text-[11px] text-[#F6F2E9]/70">إجمالي الأصول</div>
+                    <div className="text-[11px] text-[#F6F2E9]/70">{t.kpiTotal}</div>
                     <div className="text-2xl font-extrabold text-white mt-1">{stats.total}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
-                    <div className="text-[11px] text-[#F6F2E9]/70">مُرشّح وموثق</div>
+                    <div className="text-[11px] text-[#F6F2E9]/70">{t.kpiRec}</div>
                     <div className="text-2xl font-extrabold text-[#C0903C] mt-1">{stats.recommended}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
-                    <div className="text-[11px] text-[#F6F2E9]/70">وساطة OTK</div>
+                    <div className="text-[11px] text-[#F6F2E9]/70">{t.kpiManaged}</div>
                     <div className="text-2xl font-extrabold text-white mt-1">{stats.managed}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
-                    <div className="text-[11px] text-[#F6F2E9]/70">عرض مباشر</div>
+                    <div className="text-[11px] text-[#F6F2E9]/70">{t.kpiSub}</div>
                     <div className="text-2xl font-extrabold text-[#6ee7b7] mt-1">{stats.subscription}</div>
                   </div>
                 </div>
@@ -722,33 +793,33 @@ export default function FarmawiPortalClient({
                   type="search"
                   value={filterSearch}
                   onChange={(e) => setFilterSearch(e.target.value)}
-                  placeholder="بحث بالاسم أو المنطقة..."
+                  placeholder={t.filterSearchPlaceholder}
                   className="lg:col-span-2 px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]"
                 />
                 <select value={filterLandForm} onChange={(e) => setFilterLandForm(e.target.value)} className="px-3 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                  <option value="">كل طبائع الأرض</option>
+                  <option value="">{t.filterAllLand}</option>
                   {LAND_FORM_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
+                    <option key={o.value} value={o.value}>{LAND_FORM_LABELS[lang][o.value] || o.label}</option>
                   ))}
                 </select>
                 <select value={filterLegal} onChange={(e) => setFilterLegal(e.target.value)} className="px-3 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                  <option value="">كل المواقف القانونية</option>
+                  <option value="">{t.filterAllLegal}</option>
                   {LEGAL_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
+                    <option key={o.value} value={o.value}>{LEGAL_LABELS[lang][o.value] || o.label}</option>
                   ))}
                 </select>
                 <select value={filterListingType} onChange={(e) => setFilterListingType(e.target.value)} className="px-3 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                  <option value="">كل أنماط العرض</option>
-                  <option value="managed">وساطة محمية (OTK)</option>
-                  <option value="subscription">عرض مباشر باشتراك</option>
+                  <option value="">{t.filterAllListing}</option>
+                  <option value="managed">{t.listingManaged}</option>
+                  <option value="subscription">{t.listingSubscription}</option>
                 </select>
                 <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-bold cursor-pointer">
                   <input type="checkbox" checked={filterRecommendedOnly} onChange={(e) => setFilterRecommendedOnly(e.target.checked)} />
-                  <span>مُرشّح فقط</span>
+                  <span>{t.recommendedOnly}</span>
                 </label>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#1C2820]/75">
-                <div className="font-bold">عرض {filteredUnits.length} من أصل {units.length} وحدة زراعية</div>
+                <div className="font-bold">{t.showingUnits(filteredUnits.length, units.length)}</div>
                 <button
                   type="button"
                   onClick={() => {
@@ -760,7 +831,7 @@ export default function FarmawiPortalClient({
                   }}
                   className="text-[#1E6B63] font-bold underline"
                 >
-                  إعادة تعيين الفلاتر
+                  {t.resetFilters}
                 </button>
               </div>
             </div>
@@ -772,15 +843,15 @@ export default function FarmawiPortalClient({
                   <div className="relative aspect-[16/9] bg-[#1C2820] overflow-hidden">
                     <img src={u.media[0]?.src} alt={u.title} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                    <div className="absolute top-3 right-3 flex flex-wrap gap-1.5">
+                    <div className={`absolute top-3 ${isRtl ? 'right-3' : 'left-3'} flex flex-wrap gap-1.5`}>
                       <span className={`px-3 py-1 rounded-full text-[11px] font-bold shadow-sm ${u.listingType === 'subscription' ? 'bg-[#1E6B63] text-white' : 'bg-[#1C2820]/90 text-white'}`}>
-                        {u.listingType === 'subscription' ? 'عرض مباشر باشتراك' : 'وساطة محمية (OTK)'}
+                        {u.listingType === 'subscription' ? t.listingSubscription : t.listingManaged}
                       </span>
                       {u.isRecommended && (
-                        <span className="px-3 py-1 rounded-full bg-[#C0903C] text-[#1C2820] text-[11px] font-extrabold shadow-sm">★ مُرشّح من بلا حدود</span>
+                        <span className="px-3 py-1 rounded-full bg-[#C0903C] text-[#1C2820] text-[11px] font-extrabold shadow-sm">{t.recommendedBadge}</span>
                       )}
                     </div>
-                    <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[11px] font-bold">
+                    <div className={`absolute bottom-3 ${isRtl ? 'right-3' : 'left-3'} px-2.5 py-1 rounded-lg bg-black/60 text-white text-[11px] font-bold`}>
                       {u.statusLabel}
                     </div>
                   </div>
@@ -791,12 +862,12 @@ export default function FarmawiPortalClient({
                       <p className="text-xs text-[#1C2820]/85 leading-relaxed">{u.current.desc}</p>
                       <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
                         <div className="px-2.5 py-1.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]/80">
-                          <span className="text-[#1C2820]/60">الطبيعة: </span>
-                          <span className="font-bold">{u.landFormLabel}</span>
+                          <span className="text-[#1C2820]/60">{t.natureLabel} </span>
+                          <span className="font-bold">{LAND_FORM_LABELS[lang][u.landForm] || u.landFormLabel}</span>
                         </div>
                         <div className="px-2.5 py-1.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]/80">
-                          <span className="text-[#1C2820]/60">القانوني: </span>
-                          <span className="font-bold">{u.legalStatusLabel}</span>
+                          <span className="text-[#1C2820]/60">{t.legalLabel} </span>
+                          <span className="font-bold">{LEGAL_LABELS[lang][u.legalStatus] || u.legalStatusLabel}</span>
                         </div>
                       </div>
                     </div>
@@ -810,7 +881,7 @@ export default function FarmawiPortalClient({
                         }}
                         className="px-4 py-2 rounded-xl bg-[#1C2820] hover:bg-[#314437] text-white text-xs font-bold transition"
                       >
-                        فتح الموقع المصغر
+                        {t.openMiniSite}
                       </button>
                       <span className="font-mono text-[11px] text-[#1C2820]/60 truncate">#unit/{u.slug}</span>
                     </div>
@@ -821,6 +892,7 @@ export default function FarmawiPortalClient({
 
             {/* Investment Simulator & Asset Comparison */}
             <FarmawiInvestmentSimulator
+              lang={lang}
               onRequestAdvisory={(vision) => {
                 setAdvisoryPrefill(vision);
                 setAdvisoryOpen(true);
@@ -843,11 +915,11 @@ export default function FarmawiPortalClient({
                         href={activeSector.siwifyPath}
                         className="px-4 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] text-xs font-bold text-[#1E6B63] hover:bg-[#E2D9C5]/50 transition"
                       >
-                        تصفح في بوابة SiWiFy ↗
+                        {t.browseSiwify}
                       </a>
                     )}
                     <button type="button" onClick={() => setActiveSectorId(null)} className="px-4 py-2 rounded-xl bg-[#1C2820] text-white text-xs font-bold">
-                      ← العودة إلى الزراعة
+                      {t.backToAgri}
                     </button>
                   </div>
                 </div>
@@ -862,12 +934,12 @@ export default function FarmawiPortalClient({
                       <button
                         type="button"
                         onClick={() => {
-                          setAdvisoryPrefill(`طلب خدمة ضمن قطاع "${activeSector.title}": ${srv.name}`);
+                          setAdvisoryPrefill(`${activeSector.title}: ${srv.name}`);
                           setAdvisoryOpen(true);
                         }}
                         className="self-start px-3.5 py-1.5 rounded-xl bg-[#1E6B63] text-white font-bold hover:opacity-95 transition"
                       >
-                        طلب هذه الخدمة
+                        {t.requestService}
                       </button>
                     </div>
                   ))}
@@ -877,7 +949,7 @@ export default function FarmawiPortalClient({
 
             {blogs.length > 0 && (
               <div className="bg-white rounded-3xl border border-[#E2D9C5] p-6 space-y-4 shadow-sm">
-                <h2 className="font-extrabold text-xl">المدونة والتقارير الميدانية</h2>
+                <h2 className="font-extrabold text-xl">{t.blogHeading}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {blogs.map((b) => (
                     <div key={b.id} className="p-4 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] space-y-1.5">
@@ -901,7 +973,7 @@ export default function FarmawiPortalClient({
                 }}
                 className="px-4 py-2 rounded-xl bg-[#1C2820] text-white text-xs font-bold"
               >
-                ← العودة إلى جميع الوحدات
+                {t.backToAllUnits}
               </button>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-3 py-1.5 rounded-xl bg-[#F6F2E9] font-mono text-[#1C2820]/80">#unit/{activeUnit.slug}</span>
@@ -909,11 +981,11 @@ export default function FarmawiPortalClient({
                   type="button"
                   onClick={() => {
                     navigator.clipboard?.writeText(shareUrl);
-                    notify('تم نسخ رابط الوحدة');
+                    notify(t.linkCopied);
                   }}
                   className="px-3.5 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-bold"
                 >
-                  نسخ رابط الوحدة
+                  {t.copyUnitLink}
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(`${activeUnit.title} - ${shareUrl}`)}`}
@@ -921,7 +993,7 @@ export default function FarmawiPortalClient({
                   rel="noopener noreferrer"
                   className="px-3.5 py-2 rounded-xl bg-[#1E6B63] text-white font-bold"
                 >
-                  مشاركة واتساب
+                  {t.shareWhatsapp}
                 </a>
               </div>
             </div>
@@ -940,7 +1012,7 @@ export default function FarmawiPortalClient({
                   <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/65 text-white text-xs font-mono">
                     {carouselIdx + 1} / {activeUnit.media.length}
                   </div>
-                  <button type="button" onClick={() => setLightboxOpen(true)} className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/90 text-[#1C2820] text-xs font-bold">تكبير (Lightbox)</button>
+                  <button type="button" onClick={() => setLightboxOpen(true)} className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/90 text-[#1C2820] text-xs font-bold">{t.zoomLightbox}</button>
                 </div>
                 <div className="flex gap-2.5 overflow-x-auto pb-1">
                   {activeUnit.media.map((m, idx) => (
@@ -959,39 +1031,39 @@ export default function FarmawiPortalClient({
               <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E2D9C5] p-6 space-y-4 shadow-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`px-3 py-1 rounded-full text-xs font-bold ${activeUnit.listingType === 'subscription' ? 'bg-[#E3F2F0] text-[#1E6B63]' : 'bg-[#1C2820] text-white'}`}>
-                    {activeUnit.listingType === 'subscription' ? 'عرض مباشر باشتراك' : 'وساطة محمية (OTK)'}
+                    {activeUnit.listingType === 'subscription' ? t.listingSubscription : t.listingManaged}
                   </span>
                   {activeUnit.isRecommended && (
-                    <span className="px-3 py-1 rounded-full bg-[#C0903C] text-[#1C2820] text-xs font-extrabold">★ مُرشّح من بلا حدود</span>
+                    <span className="px-3 py-1 rounded-full bg-[#C0903C] text-[#1C2820] text-xs font-extrabold">{t.recommendedBadge}</span>
                   )}
                 </div>
                 <h2 className="font-extrabold text-2xl leading-snug">{activeUnit.title}</h2>
                 <p className="text-sm text-[#1C2820]/75">{activeUnit.location}</p>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[#1C2820]/60">طبيعة الأرض</div>
-                    <div className="font-bold mt-0.5">{activeUnit.landFormLabel}</div>
+                    <div className="text-[#1C2820]/60">{t.specNature}</div>
+                    <div className="font-bold mt-0.5">{LAND_FORM_LABELS[lang][activeUnit.landForm] || activeUnit.landFormLabel}</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[#1C2820]/60">الموقف القانوني</div>
-                    <div className="font-bold mt-0.5">{activeUnit.legalStatusLabel}</div>
+                    <div className="text-[#1C2820]/60">{t.specLegal}</div>
+                    <div className="font-bold mt-0.5">{LEGAL_LABELS[lang][activeUnit.legalStatus] || activeUnit.legalStatusLabel}</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[#1C2820]/60">حالة الصفقة</div>
+                    <div className="text-[#1C2820]/60">{t.specStatus}</div>
                     <div className="font-bold mt-0.5">{activeUnit.statusLabel}</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[#1C2820]/60">التربة والمياه</div>
-                    <div className="font-bold mt-0.5 truncate">{activeUnit.soilType || 'سيوة'}</div>
+                    <div className="text-[#1C2820]/60">{t.specSoil}</div>
+                    <div className="font-bold mt-0.5 truncate">{activeUnit.soilType || 'Siwa'}</div>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold">المقارنة الفورية</span>
+                    <span className="text-xs font-extrabold">{t.compareTitle}</span>
                     <div className="inline-flex rounded-xl bg-white p-1 border border-[#E2D9C5] text-xs font-bold">
-                      <button type="button" onClick={() => setComparisonMode('current')} className={`px-3 py-1 rounded-lg ${comparisonMode === 'current' ? 'bg-[#1C2820] text-white' : 'text-[#1C2820]'}`}>كما هي</button>
-                      <button type="button" onClick={() => setComparisonMode('vision')} className={`px-3 py-1 rounded-lg ${comparisonMode === 'vision' ? 'bg-[#1C2820] text-white' : 'text-[#1C2820]'}`}>خارج الصندوق</button>
+                      <button type="button" onClick={() => setComparisonMode('current')} className={`px-3 py-1 rounded-lg ${comparisonMode === 'current' ? 'bg-[#1C2820] text-white' : 'text-[#1C2820]'}`}>{t.modeCurrent}</button>
+                      <button type="button" onClick={() => setComparisonMode('vision')} className={`px-3 py-1 rounded-lg ${comparisonMode === 'vision' ? 'bg-[#1C2820] text-white' : 'text-[#1C2820]'}`}>{t.modeVision}</button>
                     </div>
                   </div>
                   <div className="text-sm font-bold text-[#1E6B63]">
@@ -1005,33 +1077,33 @@ export default function FarmawiPortalClient({
                 <div className="p-4 rounded-2xl border border-[#E2D9C5] bg-[#F6F2E9]/60 space-y-3">
                   {activeUnit.listingType === 'subscription' ? (
                     <>
-                      <div className="font-extrabold text-sm text-[#1E6B63]">بيانات العارض المشترك (مفتوحة)</div>
+                      <div className="font-extrabold text-sm text-[#1E6B63]">{t.subOpenTitle}</div>
                       {activeUnit.showCoordinates && activeUnit.coordinates && (
-                        <div className="text-xs font-mono">الإحداثيات: {activeUnit.coordinates}</div>
+                        <div className="text-xs font-mono">{t.coordsLabel} {activeUnit.coordinates}</div>
                       )}
                       {activeUnit.showContactButton && activeUnit.contactPhone && (
-                        <a href={`https://wa.me/${encodeURIComponent(activeUnit.contactPhone)}`} target="_blank" rel="noopener noreferrer" className="inline-block px-4 py-2 rounded-xl bg-[#1E6B63] text-white text-xs font-bold">تواصل مباشر مع العارض</a>
+                        <a href={`https://wa.me/${encodeURIComponent(activeUnit.contactPhone)}`} target="_blank" rel="noopener noreferrer" className="inline-block px-4 py-2 rounded-xl bg-[#1E6B63] text-white text-xs font-bold">{t.contactDirect}</a>
                       )}
-                      <p className="text-[11px] text-[#1C2820]/70">عرض مباشر باشتراك من العارض؛ التعامل المباشر على مسؤولية الطرفين ما لم تُطلب وساطة المنصة.</p>
+                      <p className="text-[11px] text-[#1C2820]/70">{t.subDisclaimer}</p>
                     </>
                   ) : unlockedCoords[activeUnit.slug] ? (
                     <div className="space-y-1.5 text-xs">
-                      <div className="font-extrabold text-[#1E6B63]">تم فتح التفاصيل المحمية عبر رمز OTK</div>
-                      <div className="font-mono">الإحداثيات: {unlockedCoords[activeUnit.slug]}</div>
+                      <div className="font-extrabold text-[#1E6B63]">{t.otkUnlockedTitle}</div>
+                      <div className="font-mono">{t.coordsLabel} {unlockedCoords[activeUnit.slug]}</div>
                     </div>
                   ) : (
                     <>
-                      <div className="font-extrabold text-sm">بوابة الدخول المحمية (OTK)</div>
-                      <p className="text-xs text-[#1C2820]/80">لمنع العبث والالتفاف، اختر أحد المسارات الثلاثة للوصول للتفاصيل الدقيقة:</p>
+                      <div className="font-extrabold text-sm">{t.otkTitle}</div>
+                      <p className="text-xs text-[#1C2820]/80">{t.otkDesc}</p>
                       <div className="flex gap-2">
                         <input type="text" value={otkInput} onChange={(e) => setOtkInput(e.target.value)} placeholder="OTK-XXXX-XXXX" className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#E2D9C5] text-xs font-mono" />
-                        <button type="button" onClick={handleOtkVerify} className="px-3.5 py-2 rounded-xl bg-[#1C2820] text-white text-xs font-bold">تحقق</button>
+                        <button type="button" onClick={handleOtkVerify} className="px-3.5 py-2 rounded-xl bg-[#1C2820] text-white text-xs font-bold">{t.verifyBtn}</button>
                       </div>
                       {otkError && <div className="text-xs font-bold text-red-700">{otkError}</div>}
                       <div className="flex flex-wrap gap-2 text-xs">
-                        <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-3 py-1.5 rounded-xl bg-[#C0903C] text-[#1C2820] font-bold">1. سداد رسوم المعاينة</button>
-                        <button type="button" onClick={() => setIntakeOpen(true)} className="px-3 py-1.5 rounded-xl bg-white border border-[#E2D9C5] font-bold">2. تحدث مع مسؤول الموقع</button>
-                        <button type="button" onClick={() => setContractOpen(true)} className="px-3 py-1.5 rounded-xl bg-[#1E6B63] text-white font-bold">3. عقد شراء بالعمولة</button>
+                        <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-3 py-1.5 rounded-xl bg-[#C0903C] text-[#1C2820] font-bold">{t.otkPath1}</button>
+                        <button type="button" onClick={() => setIntakeOpen(true)} className="px-3 py-1.5 rounded-xl bg-white border border-[#E2D9C5] font-bold">{t.otkPath2}</button>
+                        <button type="button" onClick={() => setContractOpen(true)} className="px-3 py-1.5 rounded-xl bg-[#1E6B63] text-white font-bold">{t.otkPath3}</button>
                       </div>
                     </>
                   )}
@@ -1042,24 +1114,24 @@ export default function FarmawiPortalClient({
             <section className="bg-white rounded-3xl border border-[#E2D9C5] p-6 space-y-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2D9C5] pb-4">
                 <div>
-                  <div className="text-xs font-bold text-[#1E6B63]">توزيع ذاتي مع إعلان ضمني لمنصة بلا حدود وشريك النجاح siwify.com</div>
-                  <h3 className="font-extrabold text-xl">مولّد منشورات الوحدة وبطاقة المشاركة PNG</h3>
+                  <div className="text-xs font-bold text-[#1E6B63]">{t.postGenSub}</div>
+                  <h3 className="font-extrabold text-xl">{t.postGenTitle}</h3>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
-                  <button type="button" onClick={() => setPostTpl('whatsapp')} className={`px-3.5 py-2 rounded-xl ${postTpl === 'whatsapp' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9] border border-[#E2D9C5]'}`}>واتساب / تيليجرام</button>
-                  <button type="button" onClick={() => setPostTpl('facebook')} className={`px-3.5 py-2 rounded-xl ${postTpl === 'facebook' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9] border border-[#E2D9C5]'}`}>فيسبوك</button>
-                  <button type="button" onClick={() => setPostTpl('social')} className={`px-3.5 py-2 rounded-xl ${postTpl === 'social' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9] border border-[#E2D9C5]'}`}>إنستغرام / X</button>
+                  <button type="button" onClick={() => setPostTpl('whatsapp')} className={`px-3.5 py-2 rounded-xl ${postTpl === 'whatsapp' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9] border border-[#E2D9C5]'}`}>{t.tplWhatsapp}</button>
+                  <button type="button" onClick={() => setPostTpl('facebook')} className={`px-3.5 py-2 rounded-xl ${postTpl === 'facebook' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9] border border-[#E2D9C5]'}`}>{t.tplFacebook}</button>
+                  <button type="button" onClick={() => setPostTpl('social')} className={`px-3.5 py-2 rounded-xl ${postTpl === 'social' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9] border border-[#E2D9C5]'}`}>{t.tplSocial}</button>
                 </div>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div className="lg:col-span-6 space-y-3">
                   <textarea readOnly rows={7} value={generatedPost} className="w-full p-3.5 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] text-xs leading-relaxed" />
                   <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" onClick={() => { navigator.clipboard?.writeText(generatedPost); notify('تم نسخ المنشور'); }} className="px-4 py-2.5 rounded-xl bg-[#1C2820] text-white text-xs font-bold">نسخ المنشور</button>
-                    <button type="button" onClick={() => { if (!canvasRef.current) return; const a = document.createElement('a'); a.download = `${activeUnit.slug}-share.png`; a.href = canvasRef.current.toDataURL('image/png'); a.click(); }} className="px-4 py-2.5 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-bold">توليد وتنزيل بطاقة PNG</button>
+                    <button type="button" onClick={() => { navigator.clipboard?.writeText(generatedPost); notify(t.postCopied); }} className="px-4 py-2.5 rounded-xl bg-[#1C2820] text-white text-xs font-bold">{t.copyPost}</button>
+                    <button type="button" onClick={() => { if (!canvasRef.current) return; const a = document.createElement('a'); a.download = `${activeUnit.slug}-share.png`; a.href = canvasRef.current.toDataURL('image/png'); a.click(); }} className="px-4 py-2.5 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-bold">{t.downloadPng}</button>
                     <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] text-xs font-bold cursor-pointer">
                       <input type="checkbox" checked={includeSiwifyCredit} onChange={(e) => setIncludeSiwifyCredit(e.target.checked)} />
-                      تضمين siwify.com
+                      {t.includeSiwify}
                     </label>
                   </div>
                 </div>
@@ -1075,12 +1147,12 @@ export default function FarmawiPortalClient({
       <footer className="mt-12 bg-[#1C2820] text-[#F6F2E9] border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
           <div className="space-y-1">
-            <div className="font-extrabold text-sm text-white">{businessName}</div>
-            <div className="text-[#F6F2E9]/75">تخصص زراعي متكامل في واحة سيوة • غرفة عقد خاصة محجوبة عن العامة</div>
+            <div className="font-extrabold text-sm text-white">{lang === 'ar' ? businessName : t.brandFallback}</div>
+            <div className="text-[#F6F2E9]/75">{t.footerSub}</div>
           </div>
           <div className="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 space-y-1">
-            <div className="font-bold text-[#C0903C]">شريك تقني ونجاح للدعاية والإعلان: siwify.com</div>
-            <div className="text-[#F6F2E9]/80">دعم الحملات الإعلانية وتوزيع المحتوى — siwify.com</div>
+            <div className="font-bold text-[#C0903C]">{t.footerPartner}</div>
+            <div className="text-[#F6F2E9]/80">{t.footerPartnerDesc}</div>
           </div>
         </div>
       </footer>
@@ -1088,7 +1160,7 @@ export default function FarmawiPortalClient({
       {lightboxOpen && activeUnit && (
         <div className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
           <div className="relative max-w-4xl w-full bg-[#1C2820] rounded-3xl p-4 border border-white/15">
-            <button type="button" onClick={() => setLightboxOpen(false)} className="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white text-[#1C2820] text-xs font-bold">إغلاق ✕</button>
+            <button type="button" onClick={() => setLightboxOpen(false)} className="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white text-[#1C2820] text-xs font-bold">{t.closeBtn}</button>
             <img src={activeUnit.media[carouselIdx]?.src} alt={activeUnit.media[carouselIdx]?.label} className="w-full max-h-[78vh] object-contain rounded-2xl mx-auto" />
             <div className="text-center text-xs text-[#F6F2E9] mt-3">{activeUnit.media[carouselIdx]?.label}</div>
           </div>
@@ -1099,25 +1171,25 @@ export default function FarmawiPortalClient({
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
           <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
             <div className="flex items-center justify-between border-b border-[#E2D9C5] pb-3">
-              <h3 className="font-extrabold text-lg">طلب إدخال وحدة جديدة (قيد المراجعة)</h3>
+              <h3 className="font-extrabold text-lg">{t.intakeTitle}</h3>
               <button type="button" onClick={() => setIntakeOpen(false)} className="p-2 rounded-xl bg-[#F6F2E9] text-xs font-bold">✕</button>
             </div>
             <form onSubmit={handleIntakeSubmit} className="space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input name="ownerName" required placeholder="اسم المالك أو العارض" className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
-                <input name="phone" required placeholder="رقم الهاتف / واتساب" className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
-                <input name="location" required placeholder="المنطقة في سيوة (مثال: المراقي)" className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
-                <input name="area" required placeholder="المساحة (مثال: 15 فدان)" className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+                <input name="ownerName" required placeholder={t.intakeOwner} className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+                <input name="phone" required placeholder={t.intakePhone} className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+                <input name="location" required placeholder={t.intakeLocation} className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+                <input name="area" required placeholder={t.intakeArea} className="px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
                 <select name="listingType" className="px-3 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                  <option value="managed">وساطة محمية (OTK)</option>
-                  <option value="subscription">عرض مباشر باشتراك</option>
+                  <option value="managed">{t.listingManaged}</option>
+                  <option value="subscription">{t.listingSubscription}</option>
                 </select>
                 <select name="legalStatus" className="px-3 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                  {LEGAL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  {LEGAL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{LEGAL_LABELS[lang][o.value] || o.label}</option>)}
                 </select>
               </div>
-              <textarea name="notes" rows={3} placeholder="تفاصيل التربة والمياه والملاحظات..." className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
-              <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#1C2820] text-white font-bold">إرسال الطلب للأدمن</button>
+              <textarea name="notes" rows={3} placeholder={t.intakeNotes} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+              <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#1C2820] text-white font-bold">{t.intakeSubmit}</button>
               {intakeMsg && <div className="font-bold text-[#1E6B63]">{intakeMsg}</div>}
             </form>
           </div>
@@ -1128,15 +1200,15 @@ export default function FarmawiPortalClient({
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
           <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 space-y-4 shadow-2xl overflow-x-hidden">
             <div className="flex items-center justify-between border-b border-[#E2D9C5] pb-3">
-              <h3 className="font-extrabold text-lg">الخدمة الاستشارية الزراعية (ADV-...)</h3>
+              <h3 className="font-extrabold text-lg">{t.advisoryTitle}</h3>
               <button type="button" onClick={() => setAdvisoryOpen(false)} className="p-2 rounded-xl bg-[#F6F2E9] text-xs font-bold">✕</button>
             </div>
             <form onSubmit={handleAdvisorySubmit} className="space-y-3 text-xs">
-              <input name="clientName" required placeholder="الاسم الكامل" className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
-              <input name="contact" required placeholder="وسيلة التواصل (واتساب / بريد)" className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
-              <input name="unitSlug" defaultValue={activeUnit?.slug || ''} placeholder="Slug الوحدة المرتبطة (اختياري)" className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-mono" />
-              <textarea name="vision" required rows={4} defaultValue={advisoryPrefill} key={advisoryPrefill} placeholder="اشرح رؤيتك الاستثمارية أو طلب البحث..." className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
-              <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#1C2820] text-white font-bold">تسجيل الطلب الاستشاري</button>
+              <input name="clientName" required placeholder={t.advisoryName} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+              <input name="contact" required placeholder={t.advisoryContact} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+              <input name="unitSlug" defaultValue={activeUnit?.slug || ''} placeholder={t.advisorySlug} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-mono" />
+              <textarea name="vision" required rows={4} defaultValue={advisoryPrefill} key={advisoryPrefill} placeholder={t.advisoryVision} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]" />
+              <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#1C2820] text-white font-bold">{t.advisorySubmit}</button>
               {advisoryMsg && <div className="font-bold text-[#1E6B63]">{advisoryMsg}</div>}
             </form>
           </div>
@@ -1148,8 +1220,8 @@ export default function FarmawiPortalClient({
           <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
             <div className="flex items-center justify-between border-b border-[#E2D9C5] pb-3">
               <div>
-                <h3 className="font-extrabold text-lg">غرفة العقد الخاصة (محجوبة عن العامة)</h3>
-                <p className="text-[11px] text-[#1C2820]/70">يُفتح العقد برمز وصول خاص يبدأ بـ CONTR- (مثال: CONTR-2026)</p>
+                <h3 className="font-extrabold text-lg">{t.contractTitle}</h3>
+                <p className="text-[11px] text-[#1C2820]/70">{t.contractSub}</p>
               </div>
               <button type="button" onClick={() => setContractOpen(false)} className="p-2 rounded-xl bg-[#F6F2E9] text-xs font-bold">✕</button>
             </div>
@@ -1157,35 +1229,33 @@ export default function FarmawiPortalClient({
               <div className="space-y-3 text-xs">
                 <div className="flex gap-2">
                   <input type="text" value={contractCode} onChange={(e) => setContractCode(e.target.value)} placeholder="CONTR-2026" className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-mono" />
-                  <button type="button" onClick={handleContractUnlock} className="px-4 py-2.5 rounded-xl bg-[#1E6B63] text-white font-bold">دخول الغرفة</button>
+                  <button type="button" onClick={handleContractUnlock} className="px-4 py-2.5 rounded-xl bg-[#1E6B63] text-white font-bold">{t.contractEnter}</button>
                 </div>
                 {contractGateErr && <div className="text-red-700 font-bold">{contractGateErr}</div>}
               </div>
             ) : (
               <div className="space-y-4 text-xs border border-[#E2D9C5] rounded-2xl p-5 bg-[#F6F2E9]/40">
                 <div className="flex items-center justify-between">
-                  <div className="font-extrabold text-base">مسودة عقد وساطة وعمولة — بلا حدود</div>
+                  <div className="font-extrabold text-base">{t.contractDraftTitle}</div>
                   <span className="font-mono font-bold text-[#1E6B63]">{contractCode.toUpperCase()}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="space-y-1">
-                    <span>قيمة الصفقة التقديرية (ج.م)</span>
+                    <span>{t.contractDealValue}</span>
                     <input type="number" value={dealValue} onChange={(e) => setDealValue(Number(e.target.value || 0))} className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2D9C5] font-mono" />
                   </label>
                   <label className="space-y-1">
-                    <span>نسبة العمولة (%)</span>
+                    <span>{t.contractCommRate}</span>
                     <input type="number" step="0.5" value={commissionRate} onChange={(e) => setCommissionRate(Number(e.target.value || 0))} className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2D9C5] font-mono" />
                   </label>
                 </div>
                 <div className="p-3 rounded-xl bg-white border border-[#E2D9C5] font-bold">
-                  العمولة التقديرية: <span className="font-mono text-[#1E6B63]">{((dealValue * commissionRate) / 100).toLocaleString('ar-EG')} ج.م</span>
+                  {t.contractEstComm} <span className="font-mono text-[#1E6B63]">{((dealValue * commissionRate) / 100).toLocaleString(t.localeNum)} {t.currency}</span>
                 </div>
-                <p className="leading-relaxed text-[#1C2820]/85">
-                  بند استرداد المصروفات: في حال إتمام البيع من خارج المنصة بعد إشعار تسويقي موثق، يلتزم الطرف المعني برد المصروفات الإعلانية الموثقة وفق الملحق المعتمد.
-                </p>
+                <p className="leading-relaxed text-[#1C2820]/85">{t.contractClause}</p>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={handleContractSave} className="px-4 py-2 rounded-xl bg-[#1C2820] text-white font-bold">حفظ طلب غرفة العقد</button>
-                  <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-xl bg-[#C0903C] text-[#1C2820] font-bold">طباعة</button>
+                  <button type="button" onClick={handleContractSave} className="px-4 py-2 rounded-xl bg-[#1C2820] text-white font-bold">{t.contractSave}</button>
+                  <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-xl bg-[#C0903C] text-[#1C2820] font-bold">{t.printBtn}</button>
                 </div>
               </div>
             )}
@@ -1204,12 +1274,12 @@ export default function FarmawiPortalClient({
                   <span>•</span>
                   <span>{businessSlug}</span>
                 </div>
-                <h3 className="font-extrabold text-xl">لوحة التحكم الإدارية — بلا حدود للاستثمار</h3>
+                <h3 className="font-extrabold text-xl">{t.cpanelTitle}</h3>
               </div>
               <div className="flex items-center gap-2">
                 {adminUnlocked && (
                   <button type="button" onClick={exportBackupJson} className="px-3.5 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] text-xs font-bold">
-                    تصدير نسخة JSON
+                    {t.exportJson}
                   </button>
                 )}
                 <button type="button" onClick={() => setAdminOpen(false)} className="p-2 rounded-xl bg-[#F6F2E9] text-xs font-bold">✕</button>
@@ -1230,9 +1300,9 @@ export default function FarmawiPortalClient({
                 }}
                 className="max-w-sm mx-auto py-8 space-y-3 text-xs"
               >
-                <div className="font-bold text-center text-sm">أدخل رمز الدخول الإداري (الافتراضي: 2026)</div>
-                <input type="password" value={adminPin} onChange={(e) => setAdminPin(e.target.value)} placeholder="رمز الدخول" className="w-full px-4 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] text-center font-mono" />
-                <button type="submit" className="w-full py-2.5 rounded-xl bg-[#1C2820] text-white font-bold">دخول لوحة الإدارة</button>
+                <div className="font-bold text-center text-sm">{t.adminPinPrompt}</div>
+                <input type="password" value={adminPin} onChange={(e) => setAdminPin(e.target.value)} placeholder={t.adminPinPlaceholder} className="w-full px-4 py-2.5 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] text-center font-mono" />
+                <button type="submit" className="w-full py-2.5 rounded-xl bg-[#1C2820] text-white font-bold">{t.adminLoginBtn}</button>
                 {adminGateErr && <div className="text-center text-red-700 font-bold">{adminGateErr}</div>}
               </form>
             ) : (
@@ -1240,39 +1310,39 @@ export default function FarmawiPortalClient({
                 {/* CPanel KPI Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   <div className="p-3.5 rounded-2xl bg-[#1C2820] text-white">
-                    <div className="text-[11px] text-white/70">الوحدات</div>
+                    <div className="text-[11px] text-white/70">{t.kpiAdminUnits}</div>
                     <div className="text-xl font-extrabold mt-0.5">{units.length}</div>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[11px] text-[#1C2820]/65">مُرشّحة</div>
+                    <div className="text-[11px] text-[#1C2820]/65">{t.kpiAdminRec}</div>
                     <div className="text-xl font-extrabold text-[#C0903C] mt-0.5">{stats.recommended}</div>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[11px] text-[#1C2820]/65">طلبات معلقة</div>
+                    <div className="text-[11px] text-[#1C2820]/65">{t.kpiAdminPending}</div>
                     <div className="text-xl font-extrabold mt-0.5">{adminRequests.filter((r) => r.status === 'pending_review').length}</div>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[11px] text-[#1C2820]/65">رموز OTK نشطة</div>
+                    <div className="text-[11px] text-[#1C2820]/65">{t.kpiAdminOtk}</div>
                     <div className="text-xl font-extrabold text-[#1E6B63] mt-0.5">{adminOtks.filter((t) => t.status === 'active').length}</div>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5]">
-                    <div className="text-[11px] text-[#1C2820]/65">غرف العقود</div>
+                    <div className="text-[11px] text-[#1C2820]/65">{t.kpiAdminContracts}</div>
                     <div className="text-xl font-extrabold mt-0.5">{adminContracts.length}</div>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#E3F2F0] border border-[#1E6B63]/20">
-                    <div className="text-[11px] text-[#1E6B63]">استرداد الإعلانات</div>
-                    <div className="text-lg font-extrabold text-[#1E6B63] mt-0.5">{totalRecoveryEgp.toLocaleString('ar-EG')} ج.م</div>
+                    <div className="text-[11px] text-[#1E6B63]">{t.kpiAdminRecovery}</div>
+                    <div className="text-lg font-extrabold text-[#1E6B63] mt-0.5">{totalRecoveryEgp.toLocaleString(t.localeNum)} {t.currency}</div>
                   </div>
                 </div>
 
                 {/* CPanel Tabs */}
                 <div className="flex flex-wrap gap-2 border-b border-[#E2D9C5] pb-3 font-bold">
-                  <button type="button" onClick={() => setAdminTab('units')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'units' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>الوحدات والتحقق ({units.length})</button>
-                  <button type="button" onClick={() => setAdminTab('slides')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'slides' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>الكاروسيل ويوتيوب ({slides.length})</button>
-                  <button type="button" onClick={() => setAdminTab('intake')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'intake' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>الطلبات ({adminRequests.length})</button>
-                  <button type="button" onClick={() => setAdminTab('otk')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'otk' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>رموز OTK ({adminOtks.length})</button>
-                  <button type="button" onClick={() => setAdminTab('contracts')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'contracts' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>غرف العقود ({adminContracts.length})</button>
-                  <button type="button" onClick={() => setAdminTab('recovery')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'recovery' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>استرداد الإعلانات</button>
+                  <button type="button" onClick={() => setAdminTab('units')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'units' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>{t.tabUnits} ({units.length})</button>
+                  <button type="button" onClick={() => setAdminTab('slides')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'slides' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>{t.tabSlides} ({slides.length})</button>
+                  <button type="button" onClick={() => setAdminTab('intake')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'intake' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>{t.tabRequests} ({adminRequests.length})</button>
+                  <button type="button" onClick={() => setAdminTab('otk')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'otk' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>{t.tabOtk} ({adminOtks.length})</button>
+                  <button type="button" onClick={() => setAdminTab('contracts')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'contracts' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>{t.tabContracts} ({adminContracts.length})</button>
+                  <button type="button" onClick={() => setAdminTab('recovery')} className={`px-3.5 py-2 rounded-xl ${adminTab === 'recovery' ? 'bg-[#1C2820] text-white' : 'bg-[#F6F2E9]'}`}>{t.tabRecovery}</button>
                 </div>
 
                 {/* Tab 1: Units CRUD & Verification */}
@@ -1425,10 +1495,10 @@ export default function FarmawiPortalClient({
                             onChange={(e) => setEditUnit({ ...editUnit, verification: { ...editUnit.verification, verificationStatus: e.target.value as any } })}
                             className="px-3 py-2 rounded-xl bg-white border border-[#E2D9C5]"
                           >
-                            <option value="unverified">غير مُتحقق</option>
-                            <option value="pending_review">قيد المراجعة</option>
-                            <option value="verified">مُعتمد (verified)</option>
-                            <option value="suspended">معلّق</option>
+                            <option value="unverified">{VERIFICATION_STATUS_LABELS[lang].unverified}</option>
+                            <option value="pending_review">{VERIFICATION_STATUS_LABELS[lang].pending_review}</option>
+                            <option value="verified">{VERIFICATION_STATUS_LABELS[lang].verified}</option>
+                            <option value="suspended">{VERIFICATION_STATUS_LABELS[lang].suspended}</option>
                           </select>
                           <input
                             type="date"
@@ -1453,7 +1523,7 @@ export default function FarmawiPortalClient({
                                   })
                                 }
                               />
-                              <span>{c.label}</span>
+                              <span>{CHECK_LABELS_I18N[lang][c.key] || c.label}</span>
                             </label>
                           ))}
                         </div>

@@ -1,3 +1,5 @@
+import type { FarmawiLang } from '@/lib/farmawi-i18n';
+
 export interface FarmawiServiceCategory {
   id: string;
   title: string;
@@ -193,3 +195,202 @@ export const FARMAWI_MENU_CATEGORIES: FarmawiServiceCategory[] = [
     ],
   },
 ];
+
+const SECTOR_TRANSLATIONS: Record<
+  'en' | 'nl',
+  Record<string, Pick<FarmawiServiceCategory, 'title' | 'subtitle' | 'desc' | 'badge'>>
+> = {
+  en: {
+    agriculture_industry: {
+      title: 'Agriculture, Natural Resources & Production',
+      subtitle: 'Core Focus — Seeds, Soil & Water',
+      desc: 'Integrated agricultural and industrial ecosystem in Siwa from soil & water testing to processing, packaging, and export.',
+      badge: 'Core',
+    },
+    investment_parent: {
+      title: 'Investment & Capital Development',
+      subtitle: 'Deal Structuring & Value Creation',
+      desc: 'Transforming farmland into income-generating assets outperforming real estate, gold, and deposits over time.',
+      badge: 'Invest',
+    },
+    real_estate: {
+      title: 'Real Estate & Developments',
+      subtitle: 'Land, Warehouses & Commercial Units',
+      desc: 'Commercial spaces, logistics warehouses, and residential developments supporting oasis investments.',
+      badge: 'Partner',
+    },
+    logistics: {
+      title: 'Logistics & Transport',
+      subtitle: 'Connecting Farms to Markets & Ports',
+      desc: 'Freight transport for crops, equipment, and 4x4 field inspection transfers to and from Siwa Oasis.',
+      badge: 'Logistics',
+    },
+    accommodation: {
+      title: 'Accommodation & Eco-Lodges',
+      subtitle: 'Agri-Integrated Eco-Tourism',
+      desc: 'Traditional kershef eco-lodges, desert camps, and guesthouses supporting investor and tourist visits.',
+      badge: 'Tourism',
+    },
+    food: {
+      title: 'Food & Beverage',
+      subtitle: 'Farm to Siwan Table',
+      desc: 'Traditional Siwan kitchens and cafes powered by local organic olives, dates, and herbs.',
+      badge: 'Dining',
+    },
+    adventure: {
+      title: 'Travel & Excursions',
+      subtitle: 'Oasis & Sand Sea Exploration',
+      desc: '4x4 desert safaris, salt lake tours, and organized investor field visits across Siwa.',
+      badge: 'Tours',
+    },
+    wellness: {
+      title: 'Health & Wellness',
+      subtitle: 'Therapeutic Tourism in Siwa',
+      desc: 'World-renowned sand baths, salt caves, and natural hot springs.',
+      badge: 'Wellness',
+    },
+    retreats: {
+      title: 'Retreats & Recovery',
+      subtitle: 'Wellness & Eco-Farm Stays',
+      desc: 'Quiet retreats surrounded by palm and olive groves away from city noise.',
+      badge: 'Retreats',
+    },
+    crafts: {
+      title: 'Trade & Crafts',
+      subtitle: 'Siwan Products & Artisan Export',
+      desc: 'Supporting traditional Siwan crafts, palm weaving, and rock salt products.',
+      badge: 'Trade',
+    },
+    arts_culture: {
+      title: 'Arts, Culture & Heritage',
+      subtitle: 'Shali Heritage, Temples & Nature',
+      desc: 'Historical heritage tours, bird watching, and cultural activities in the oasis.',
+      badge: 'Heritage',
+    },
+    education_research: {
+      title: 'Education, Research & Field Studies',
+      subtitle: 'Soil, Water & Crop Research',
+      desc: 'Scientific field studies improving yield per acre and water efficiency.',
+      badge: 'Research',
+    },
+    events_entertainment: {
+      title: 'Events & Festivals',
+      subtitle: 'Harvest Seasons & Investor Forums',
+      desc: 'Date & olive festivals and live investor showcase meetings in Siwa.',
+      badge: 'Events',
+    },
+    media_content: {
+      title: 'Media, Content & Digital Marketing',
+      subtitle: 'Media Partnership with siwify.com',
+      desc: 'Drone/video documentation, ad campaigns, and content distribution for listings.',
+      badge: 'Media',
+    },
+    services_professional: {
+      title: 'Professional & Business Services',
+      subtitle: 'Legal Licensing & Engineering',
+      desc: 'Legal licensing support, contracts, valuation, and solar irrigation systems.',
+      badge: 'Pro',
+    },
+  },
+  nl: {
+    agriculture_industry: {
+      title: 'Landbouw, Natuurlijke Hulpbronnen & Productie',
+      subtitle: 'Kernfocus — Zaden, Bodem & Water',
+      desc: 'Geïntegreerd agrarisch en industrieel ecosysteem in Siwa van bodem- en wateronderzoek tot verwerking en export.',
+      badge: 'Kern',
+    },
+    investment_parent: {
+      title: 'Investeringen & Kapitaalontwikkeling',
+      subtitle: 'Dealstructurering & Waardecreatie',
+      desc: 'Landbouwgrond omzetten in rendabele bezittingen die vastgoed, goud en deposito’s op termijn overtreffen.',
+      badge: 'Investeren',
+    },
+    real_estate: {
+      title: 'Vastgoed & Projectontwikkeling',
+      subtitle: 'Grond, Magazijnen & Commerciële Ruimte',
+      desc: 'Commerciële units, logistieke opslag en woonprojecten ter ondersteuning van investeringen in de oase.',
+      badge: 'Partner',
+    },
+    logistics: {
+      title: 'Logistiek & Transport',
+      subtitle: 'Boerderijen Verbinden met Markten & Havens',
+      desc: 'Transport voor oogst, machines en 4x4 terreinritten voor bezichtigingen in de Siwa-oase.',
+      badge: 'Logistiek',
+    },
+    accommodation: {
+      title: 'Accommodatie & Eco-Lodges',
+      subtitle: 'Agrarisch Eco-Toerisme',
+      desc: 'Traditionele kershef eco-lodges, woestijnkampen en gastenverblijven voor investeerders en bezoekers.',
+      badge: 'Toerisme',
+    },
+    food: {
+      title: 'Eten & Drinken',
+      subtitle: 'Van Boerderij tot Tafel',
+      desc: 'Traditionele Siwa-keukens en cafés met lokale biologische olijven, dadels en kruiden.',
+      badge: 'Horeca',
+    },
+    adventure: {
+      title: 'Reizen & Excursies',
+      subtitle: 'Ontdek de Oase & Zandzee',
+      desc: '4x4 woestijnsafari’s, zoutmeren en georganiseerde veldbezoeken in Siwa.',
+      badge: 'Tours',
+    },
+    wellness: {
+      title: 'Gezondheid & Wellness',
+      subtitle: 'Therapeutisch Toerisme in Siwa',
+      desc: 'Wereldberoemde zandbaden, zoutgrotten en natuurlijke warmwaterbronnen.',
+      badge: 'Wellness',
+    },
+    retreats: {
+      title: 'Retraites & Herstel',
+      subtitle: 'Wellness & Eco-Boerderij Verblijven',
+      desc: 'Rustgevende retraites tussen palm- en olijfgaarden, ver van de drukte.',
+      badge: 'Retraites',
+    },
+    crafts: {
+      title: 'Handel & Ambachten',
+      subtitle: 'Siwa-producten & Ambachtelijke Export',
+      desc: 'Ondersteuning van traditionele Siwa-ambachten, palmvlechtwerk en steenzoutproducten.',
+      badge: 'Handel',
+    },
+    arts_culture: {
+      title: 'Kunst, Cultuur & Erfgoed',
+      subtitle: 'Shali-erfgoed, Tempels & Natuur',
+      desc: 'Historische rondleidingen, vogelspotten en culturele activiteiten in de oase.',
+      badge: 'Erfgoed',
+    },
+    education_research: {
+      title: 'Onderwijs, Onderzoek & Veldstudies',
+      subtitle: 'Bodem-, Water- & Gewasonderzoek',
+      desc: 'Wetenschappelijke veldstudies om opbrengst en waterefficiëntie te verbeteren.',
+      badge: 'Onderzoek',
+    },
+    events_entertainment: {
+      title: 'Evenementen & Festivals',
+      subtitle: 'Oogstseizoenen & Investeerdersforums',
+      desc: 'Dadel- en olijvenfestivals en bijeenkomsten voor investeerders in Siwa.',
+      badge: 'Events',
+    },
+    media_content: {
+      title: 'Media, Content & Digitale Marketing',
+      subtitle: 'Mediapartnerschap met siwify.com',
+      desc: 'Drone- en videodocumentatie, advertentiecampagnes en contentdistributie.',
+      badge: 'Media',
+    },
+    services_professional: {
+      title: 'Professionele & Zakelijke Diensten',
+      subtitle: 'Juridische Vergunningen & Techniek',
+      desc: 'Juridische ondersteuning, contracten, taxaties en zonne-irrigatiesystemen.',
+      badge: 'Pro',
+    },
+  },
+};
+
+export function getLocalizedSectors(lang: FarmawiLang): FarmawiServiceCategory[] {
+  if (lang === 'ar') return FARMAWI_MENU_CATEGORIES;
+  const map = SECTOR_TRANSLATIONS[lang];
+  return FARMAWI_MENU_CATEGORIES.map((cat) => {
+    const tr = map[cat.id];
+    return tr ? { ...cat, ...tr } : cat;
+  });
+}

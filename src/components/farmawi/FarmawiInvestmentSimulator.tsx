@@ -1,18 +1,19 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { FARMAWI_UI, type FarmawiLang } from '@/lib/farmawi-i18n';
 
 type MarketScenario = 'stable' | 'inflation' | 'value_added';
 type CropFocus = 'olives_palms' | 'medicinal_herbs' | 'integrated_reclamation';
 
 interface FarmawiInvestmentSimulatorProps {
+  lang?: FarmawiLang;
   onRequestAdvisory: (prefillVision: string) => void;
 }
 
 const SCENARIO_CONFIG: Record<
   MarketScenario,
   {
-    label: string;
     inflationRate: number;
     agriAppreciation: number;
     agriYield: number;
@@ -20,11 +21,9 @@ const SCENARIO_CONFIG: Record<
     realEstateYield: number;
     goldGrowth: number;
     depositRate: number;
-    note: string;
   }
 > = {
   stable: {
-    label: 'نمو مستقر للسوق',
     inflationRate: 0.12,
     agriAppreciation: 0.16,
     agriYield: 0.14,
@@ -32,10 +31,8 @@ const SCENARIO_CONFIG: Record<
     realEstateYield: 0.06,
     goldGrowth: 0.13,
     depositRate: 0.18,
-    note: 'في السوق المستقر يجمع الأصل الزراعي بين نمو قيمة الأرض وتدفق نقدي سنوي متزايد من المحاصيل.',
   },
   inflation: {
-    label: 'تضخم مرتفع وتقلب العملة',
     inflationRate: 0.24,
     agriAppreciation: 0.27,
     agriYield: 0.18,
@@ -43,10 +40,8 @@ const SCENARIO_CONFIG: Record<
     realEstateYield: 0.05,
     goldGrowth: 0.25,
     depositRate: 0.2,
-    note: 'في فترات التضخم، تحافظ البذور والتربة والمياه على قيمتها الحقيقية لأن الغذاء والزيتون والتمور تُسعّر بالأسعار الجارية.',
   },
   value_added: {
-    label: 'قيمة مضافة + تصنيع زراعي + طاقة شمسية',
     inflationRate: 0.16,
     agriAppreciation: 0.22,
     agriYield: 0.24,
@@ -54,17 +49,24 @@ const SCENARIO_CONFIG: Record<
     realEstateYield: 0.06,
     goldGrowth: 0.16,
     depositRate: 0.19,
-    note: 'دمج عصر الزيتون أو التجفيف الشمسي والنباتات الطبية يضاعف صافي العائد مقارنة ببيع المحصول خاماً.',
   },
 };
 
-const CROP_MULTIPLIER: Record<CropFocus, { label: string; yieldBoost: number }> = {
-  olives_palms: { label: 'زيتون ونخيل سيوة', yieldBoost: 1.0 },
-  medicinal_herbs: { label: 'نباتات طبية وعطرية', yieldBoost: 1.18 },
-  integrated_reclamation: { label: 'استصلاح متكامل + طاقة شمسية', yieldBoost: 1.12 },
+const CROP_MULTIPLIER: Record<CropFocus, number> = {
+  olives_palms: 1.0,
+  medicinal_herbs: 1.18,
+  integrated_reclamation: 1.12,
 };
 
-export default function FarmawiInvestmentSimulator({ onRequestAdvisory }: FarmawiInvestmentSimulatorProps) {
+export default function FarmawiInvestmentSimulator({
+  lang = 'ar',
+  onRequestAdvisory,
+}: FarmawiInvestmentSimulatorProps) {
+  const t = FARMAWI_UI[lang].sim;
+  const numLocale = FARMAWI_UI[lang].localeNum;
+  const currency = FARMAWI_UI[lang].currency;
+  const isRtl = lang === 'ar';
+
   const [capital, setCapital] = useState(2500000);
   const [years, setYears] = useState(5);
   const [scenario, setScenario] = useState<MarketScenario>('value_added');
@@ -72,123 +74,108 @@ export default function FarmawiInvestmentSimulator({ onRequestAdvisory }: Farmaw
 
   const projection = useMemo(() => {
     const cfg = SCENARIO_CONFIG[scenario];
-    const boost = CROP_MULTIPLIER[cropFocus].yieldBoost;
+    const boost = CROP_MULTIPLIER[cropFocus];
     const inflationFactor = Math.pow(1 + cfg.inflationRate, years);
 
-    // 1. Agriculture (Land appreciation + compounding crop yield)
     const agriLandValue = capital * Math.pow(1 + cfg.agriAppreciation, years);
     let agriCumulativeYield = 0;
     for (let y = 1; y <= years; y++) {
-      // Productive maturity ramps up in years 1-3, then compounds
       const maturity = y === 1 ? 0.55 : y === 2 ? 0.8 : 1.0;
-      agriCumulativeYield += capital * cfg.agriYield * boost * maturity * Math.pow(1 + cfg.inflationRate * 0.6, y - 1);
+      agriCumulativeYield +=
+        capital * cfg.agriYield * boost * maturity * Math.pow(1 + cfg.inflationRate * 0.6, y - 1);
     }
     const agriTotal = Math.round(agriLandValue + agriCumulativeYield);
-
-    // 2. Real Estate (Appreciation + net rental yield)
     const realEstateTotal = Math.round(
       capital * Math.pow(1 + cfg.realEstateGrowth, years) + capital * cfg.realEstateYield * years
     );
-
-    // 3. Gold (Appreciation only, 0 recurring cashflow)
     const goldTotal = Math.round(capital * Math.pow(1 + cfg.goldGrowth, years));
-
-    // 4. Bank Deposits (Compounded nominal interest)
     const depositTotal = Math.round(capital * Math.pow(1 + cfg.depositRate, years));
+
+    const formattedYield = Math.round(agriCumulativeYield).toLocaleString(numLocale);
 
     const items = [
       {
         id: 'agri',
-        name: 'الاستثمار الزراعي — بلا حدود',
-        badge: 'البذور + التربة + المياه',
+        name: t.assets.agri.name,
+        badge: t.assets.agri.badge,
         total: agriTotal,
         realValue: Math.round(agriTotal / inflationFactor),
-        cashflowNote: `عائد محصولي تراكمي ≈ ${Math.round(agriCumulativeYield).toLocaleString('ar-EG')} ج.م`,
+        cashflowNote: t.assets.agri.note(formattedYield),
         color: 'bg-[#1E6B63]',
         highlight: true,
       },
       {
         id: 'realestate',
-        name: 'العقار التقليدي',
-        badge: 'أصل + إيجار',
+        name: t.assets.realestate.name,
+        badge: t.assets.realestate.badge,
         total: realEstateTotal,
         realValue: Math.round(realEstateTotal / inflationFactor),
-        cashflowNote: 'سيولة أبطأ + مصاريف صيانة وتشطيب',
+        cashflowNote: t.assets.realestate.note,
         color: 'bg-[#1C2820]',
         highlight: false,
       },
       {
         id: 'gold',
-        name: 'الذهب',
-        badge: 'حفظ قيمة فقط',
+        name: t.assets.gold.name,
+        badge: t.assets.gold.badge,
         total: goldTotal,
         realValue: Math.round(goldTotal / inflationFactor),
-        cashflowNote: 'بدون تدفق نقدي سنوي (0% عائد جاري)',
+        cashflowNote: t.assets.gold.note,
         color: 'bg-[#C0903C]',
         highlight: false,
       },
       {
         id: 'deposit',
-        name: 'الودائع البنكية',
-        badge: 'عائد اسمي ثابت',
+        name: t.assets.deposit.name,
+        badge: t.assets.deposit.badge,
         total: depositTotal,
         realValue: Math.round(depositTotal / inflationFactor),
-        cashflowNote: 'تتآكل القوة الشرائية لأصل المبلغ مع التضخم',
+        cashflowNote: t.assets.deposit.note,
         color: 'bg-slate-500',
         highlight: false,
       },
     ];
 
     const maxTotal = Math.max(...items.map((x) => x.total), 1);
-    return { cfg, items, maxTotal, agriCumulativeYield: Math.round(agriCumulativeYield) };
-  }, [capital, years, scenario, cropFocus]);
+    return { items, maxTotal };
+  }, [capital, years, scenario, cropFocus, t, numLocale]);
 
   return (
     <section id="simulator" className="bg-white rounded-3xl border border-[#E2D9C5] p-6 sm:p-8 shadow-sm space-y-7">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2D9C5] pb-5">
         <div className="space-y-1.5 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E3F2F0] text-[#1E6B63] text-xs font-extrabold">
-            محاكي الاستثمار والخبرة الزراعية • القيمة المضافة عبر الزمن
+            {t.badge}
           </div>
-          <h2 className="font-extrabold text-2xl sm:text-3xl text-[#1C2820]">
-            العملة الجديدة: البذور والتربة والمياه
-          </h2>
-          <p className="text-xs sm:text-sm text-[#1C2820]/80 leading-relaxed">
-            قارن أثر الزمن وتغيرات السوق على رأس مالك بين الاستثمار الزراعي المدار بالخبرة والاستشارات، وبين العقار والذهب والودائع البنكية.
-          </p>
+          <h2 className="font-extrabold text-2xl sm:text-3xl text-[#1C2820]">{t.title}</h2>
+          <p className="text-xs sm:text-sm text-[#1C2820]/80 leading-relaxed">{t.subtitle}</p>
         </div>
         <button
           type="button"
           onClick={() =>
             onRequestAdvisory(
-              `محاكاة استثمارية: رأس مال ${capital.toLocaleString('ar-EG')} ج.م لمدة ${years} سنوات (${SCENARIO_CONFIG[scenario].label} - ${CROP_MULTIPLIER[cropFocus].label}). أرغب في دراسة جدوى واستشارة زراعية لتحقيق القيمة المضافة.`
+              `${t.badge}: ${capital.toLocaleString(numLocale)} ${currency} · ${years} ${t.yearsUnit} (${t.scenarios[scenario].label} - ${t.crops[cropFocus]})`
             )
           }
           className="px-4 py-2.5 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-extrabold shadow-sm hover:opacity-95 transition"
         >
-          اطلب دراسة جدوى واستشارة زراعية
+          {t.cta}
         </button>
       </div>
 
       {/* 3 Pillars: Seeds, Soil, Water */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] space-y-1.5">
-          <div className="text-xs font-extrabold text-[#1E6B63]">1. البذور والشتلات المنتقاة</div>
-          <p className="text-xs text-[#1C2820]/80 leading-relaxed">
-            أصل حي يتضاعف إنتاجه سنوياً مع النضج (الزيتون السيوي، التمور الفاخرة، والأعشاب الطبية) ليصنع تدفقاً نقدياً متجدداً.
-          </p>
+          <div className="text-xs font-extrabold text-[#1E6B63]">{t.pillar1Title}</div>
+          <p className="text-xs text-[#1C2820]/80 leading-relaxed">{t.pillar1Desc}</p>
         </div>
         <div className="p-4 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] space-y-1.5">
-          <div className="text-xs font-extrabold text-[#1E6B63]">2. التربة الموثقة والمقننة</div>
-          <p className="text-xs text-[#1C2820]/80 leading-relaxed">
-            أصل عقاري وإنتاجي في آنٍ واحد؛ ترتفع قيمته الرأسمالية مع الاستصلاح والبنية التحتية وتقنين الأوضاع القانونية.
-          </p>
+          <div className="text-xs font-extrabold text-[#1E6B63]">{t.pillar2Title}</div>
+          <p className="text-xs text-[#1C2820]/80 leading-relaxed">{t.pillar2Desc}</p>
         </div>
         <div className="p-4 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] space-y-1.5">
-          <div className="text-xs font-extrabold text-[#1E6B63]">3. المياه والطاقة الشمسية</div>
-          <p className="text-xs text-[#1C2820]/80 leading-relaxed">
-            المصدر المستدام للتشغيل بتكلفة منخفضة، مما يحمي هامش الربح أمام تقلبات أسعار الوقود والأسواق.
-          </p>
+          <div className="text-xs font-extrabold text-[#1E6B63]">{t.pillar3Title}</div>
+          <p className="text-xs text-[#1C2820]/80 leading-relaxed">{t.pillar3Desc}</p>
         </div>
       </div>
 
@@ -197,8 +184,10 @@ export default function FarmawiInvestmentSimulator({ onRequestAdvisory }: Farmaw
         <div className="lg:col-span-5 bg-[#F6F2E9] rounded-2xl border border-[#E2D9C5] p-5 space-y-4 text-xs">
           <div className="space-y-1.5">
             <div className="flex justify-between font-bold">
-              <span>رأس المال الاستثماري (ج.م)</span>
-              <span className="font-mono text-[#1E6B63]">{capital.toLocaleString('ar-EG')} ج.م</span>
+              <span>{t.capitalLabel}</span>
+              <span className="font-mono text-[#1E6B63]">
+                {capital.toLocaleString(numLocale)} {currency}
+              </span>
             </div>
             <input
               type="range"
@@ -213,8 +202,10 @@ export default function FarmawiInvestmentSimulator({ onRequestAdvisory }: Farmaw
 
           <div className="space-y-1.5">
             <div className="flex justify-between font-bold">
-              <span>الأفق الزمني</span>
-              <span className="font-mono text-[#1E6B63]">{years} سنوات</span>
+              <span>{t.yearsLabel}</span>
+              <span className="font-mono text-[#1E6B63]">
+                {years} {t.yearsUnit}
+              </span>
             </div>
             <input
               type="range"
@@ -228,34 +219,38 @@ export default function FarmawiInvestmentSimulator({ onRequestAdvisory }: Farmaw
           </div>
 
           <div className="space-y-1.5">
-            <label className="font-bold block">تغيرات السوق (السيناريو)</label>
+            <label className="font-bold block">{t.scenarioLabel}</label>
             <select
               value={scenario}
               onChange={(e) => setScenario(e.target.value as MarketScenario)}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E2D9C5] font-bold"
             >
-              {Object.entries(SCENARIO_CONFIG).map(([k, v]) => (
-                <option key={k} value={k}>{v.label}</option>
+              {(Object.keys(SCENARIO_CONFIG) as MarketScenario[]).map((k) => (
+                <option key={k} value={k}>
+                  {t.scenarios[k].label}
+                </option>
               ))}
             </select>
           </div>
 
           <div className="space-y-1.5">
-            <label className="font-bold block">النشاط الزراعي والقيمة المضافة</label>
+            <label className="font-bold block">{t.cropLabel}</label>
             <select
               value={cropFocus}
               onChange={(e) => setCropFocus(e.target.value as CropFocus)}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E2D9C5] font-bold"
             >
-              {Object.entries(CROP_MULTIPLIER).map(([k, v]) => (
-                <option key={k} value={k}>{v.label}</option>
+              {(Object.keys(CROP_MULTIPLIER) as CropFocus[]).map((k) => (
+                <option key={k} value={k}>
+                  {t.crops[k]}
+                </option>
               ))}
             </select>
           </div>
 
           <div className="p-3.5 rounded-xl bg-white border border-[#E2D9C5] text-[11px] leading-relaxed text-[#1C2820]/85">
-            <strong className="text-[#1E6B63]">رؤية الخبير: </strong>
-            {projection.cfg.note}
+            <strong className="text-[#1E6B63]">{t.expertLabel}</strong>
+            {t.scenarios[scenario].note}
           </div>
         </div>
 
@@ -274,16 +269,20 @@ export default function FarmawiInvestmentSimulator({ onRequestAdvisory }: Farmaw
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-extrabold text-sm">{item.name}</span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${item.highlight ? 'bg-[#1E6B63] text-white' : 'bg-white border border-[#E2D9C5]'}`}>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        item.highlight ? 'bg-[#1E6B63] text-white' : 'bg-white border border-[#E2D9C5]'
+                      }`}
+                    >
                       {item.badge}
                     </span>
                   </div>
-                  <div className="text-left">
+                  <div className={isRtl ? 'text-left' : 'text-right'}>
                     <div className="font-mono font-extrabold text-sm text-[#1C2820]">
-                      {item.total.toLocaleString('ar-EG')} ج.م
+                      {item.total.toLocaleString(numLocale)} {currency}
                     </div>
                     <div className="text-[10px] text-[#1C2820]/65 font-mono">
-                      القيمة الحقيقية بعد التضخم: {item.realValue.toLocaleString('ar-EG')} ج.م
+                      {t.realValueLabel} {item.realValue.toLocaleString(numLocale)} {currency}
                     </div>
                   </div>
                 </div>
