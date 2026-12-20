@@ -117,7 +117,7 @@ INSERT IGNORE INTO businesses (
   1,
   1,
   1,
-  'farmawibelahodod.com',
+  'farmawibelahdod.com',
   1,
   JSON_OBJECT(
     'minisite_vertical', 'farmawi',
