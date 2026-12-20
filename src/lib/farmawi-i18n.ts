@@ -256,6 +256,12 @@ export const FARMAWI_UI = {
       yearsUnit: 'سنوات',
       scenarioLabel: 'تغيرات السوق (السيناريو)',
       cropLabel: 'النشاط الزراعي والقيمة المضافة',
+      realEstateLabel: 'نوع العقار للمقارنة',
+      realEstateOptions: {
+        residential: 'سكني تقليدي (شقة / فيلا)',
+        commercial: 'تجاري / إداري (عائد إيجاري أعلى)',
+        coastal_chalet: 'سياحي / ساحلي (موسمي)',
+      },
       expertLabel: 'رؤية الخبير: ',
       realValueLabel: 'القيمة الحقيقية بعد التضخم:',
       scenarios: {
@@ -417,6 +423,12 @@ export const FARMAWI_UI = {
       yearsUnit: 'years',
       scenarioLabel: 'Market Scenario',
       cropLabel: 'Agricultural Activity & Value Add',
+      realEstateLabel: 'Real Estate Type to Compare',
+      realEstateOptions: {
+        residential: 'Residential (Apartment / Villa)',
+        commercial: 'Commercial / Retail (Higher Rent)',
+        coastal_chalet: 'Touristic / Coastal Chalet',
+      },
       expertLabel: 'Expert Insight: ',
       realValueLabel: 'Inflation-Adjusted Real Value:',
       scenarios: {
@@ -578,6 +590,12 @@ export const FARMAWI_UI = {
       yearsUnit: 'jaar',
       scenarioLabel: 'Marktscenario',
       cropLabel: 'Landbouwactiviteit & Toegevoegde Waarde',
+      realEstateLabel: 'Type Vastgoed om te Vergelijken',
+      realEstateOptions: {
+        residential: 'Woning / Appartement',
+        commercial: 'Commercieel / Winkel (Hoger Huurrendement)',
+        coastal_chalet: 'Vakantiewoning / Chalet',
+      },
       expertLabel: 'Expertinzicht: ',
       realValueLabel: 'Reële waarde na inflatie:',
       scenarios: {

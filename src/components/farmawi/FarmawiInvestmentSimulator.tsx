@@ -5,6 +5,7 @@ import { FARMAWI_UI, type FarmawiLang } from '@/lib/farmawi-i18n';
 
 type MarketScenario = 'stable' | 'inflation' | 'value_added';
 type CropFocus = 'olives_palms' | 'medicinal_herbs' | 'integrated_reclamation';
+type RealEstateFocus = 'residential' | 'commercial' | 'coastal_chalet';
 
 interface FarmawiInvestmentSimulatorProps {
   lang?: FarmawiLang;
@@ -58,6 +59,12 @@ const CROP_MULTIPLIER: Record<CropFocus, number> = {
   integrated_reclamation: 1.12,
 };
 
+const REAL_ESTATE_FACTOR: Record<RealEstateFocus, { growthMult: number; yieldMult: number }> = {
+  residential: { growthMult: 1.0, yieldMult: 1.0 },
+  commercial: { growthMult: 0.95, yieldMult: 1.5 },
+  coastal_chalet: { growthMult: 1.15, yieldMult: 1.2 },
+};
+
 export default function FarmawiInvestmentSimulator({
   lang = 'ar',
   onRequestAdvisory,
@@ -71,10 +78,12 @@ export default function FarmawiInvestmentSimulator({
   const [years, setYears] = useState(5);
   const [scenario, setScenario] = useState<MarketScenario>('value_added');
   const [cropFocus, setCropFocus] = useState<CropFocus>('olives_palms');
+  const [realEstateFocus, setRealEstateFocus] = useState<RealEstateFocus>('residential');
 
   const projection = useMemo(() => {
     const cfg = SCENARIO_CONFIG[scenario];
     const boost = CROP_MULTIPLIER[cropFocus];
+    const reFactor = REAL_ESTATE_FACTOR[realEstateFocus];
     const inflationFactor = Math.pow(1 + cfg.inflationRate, years);
 
     const agriLandValue = capital * Math.pow(1 + cfg.agriAppreciation, years);
@@ -86,7 +95,8 @@ export default function FarmawiInvestmentSimulator({
     }
     const agriTotal = Math.round(agriLandValue + agriCumulativeYield);
     const realEstateTotal = Math.round(
-      capital * Math.pow(1 + cfg.realEstateGrowth, years) + capital * cfg.realEstateYield * years
+      capital * Math.pow(1 + cfg.realEstateGrowth * reFactor.growthMult, years) +
+        capital * (cfg.realEstateYield * reFactor.yieldMult) * years
     );
     const goldTotal = Math.round(capital * Math.pow(1 + cfg.goldGrowth, years));
     const depositTotal = Math.round(capital * Math.pow(1 + cfg.depositRate, years));
@@ -138,7 +148,7 @@ export default function FarmawiInvestmentSimulator({
 
     const maxTotal = Math.max(...items.map((x) => x.total), 1);
     return { items, maxTotal };
-  }, [capital, years, scenario, cropFocus, t, numLocale]);
+  }, [capital, years, scenario, cropFocus, realEstateFocus, t, numLocale]);
 
   return (
     <section id="simulator" className="bg-white rounded-3xl border border-[#E2D9C5] p-6 sm:p-8 shadow-sm space-y-7">
@@ -243,6 +253,21 @@ export default function FarmawiInvestmentSimulator({
               {(Object.keys(CROP_MULTIPLIER) as CropFocus[]).map((k) => (
                 <option key={k} value={k}>
                   {t.crops[k]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="font-bold block">{t.realEstateLabel}</label>
+            <select
+              value={realEstateFocus}
+              onChange={(e) => setRealEstateFocus(e.target.value as RealEstateFocus)}
+              className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E2D9C5] font-bold"
+            >
+              {(Object.keys(REAL_ESTATE_FACTOR) as RealEstateFocus[]).map((k) => (
+                <option key={k} value={k}>
+                  {t.realEstateOptions[k]}
                 </option>
               ))}
             </select>
