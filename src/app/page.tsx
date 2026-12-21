@@ -26,6 +26,7 @@ import type { Metadata } from 'next';
 import DynamicHomepageRenderer from '@/components/DynamicHomepageRenderer';
 import MarketplaceHeader, { type NavLink } from '@/components/MarketplaceHeader';
 import HomeRibbon, { type RibbonSettings } from '@/components/home/HomeRibbon';
+import HubHeroCarousel from '@/components/home/HubHeroCarousel';
 import { getWebsiteTemplate } from '@/lib/cache';
 import { optimizeImageUrlsDeep } from '@/lib/image-url';
 import { BRAND_MARK_URL, BRAND_LOCKUP_URL } from '@/lib/brand-assets';
@@ -469,9 +470,18 @@ export default async function Home() {
           : [...rawBody.slice(0, heroIdx + 1), gateway, ...rawBody.slice(heroIdx + 1)];
       })();
 
+  // On the national platform door, our modern HubHeroCarousel showcases every
+  // service of the hub at the top, so strip any older static hero block below it
+  // to avoid rendering two stacked heroes.
+  const filteredBody: LayoutSection[] = platform
+    ? bodyLayout.filter(
+        (s) => s?.type !== 'egypt_hero' && s?.type !== 'market_hero' && s?.type !== 'hero_carousel'
+      )
+    : bodyLayout;
+
   const layout: LayoutSection[] = [
     ...(template?.header_components || []),
-    ...bodyLayout,
+    ...filteredBody,
     ...(template?.footer_components || []),
   ];
 
@@ -498,6 +508,15 @@ export default async function Home() {
           brandImage={settings?.logo_url || BRAND_MARK_URL}
           logoHeight={settings?.logo_height || 34}
           ar={ar}
+        />
+      )}
+
+      {/* 🌐 MODERN ALL-ACTIVITIES HUB HERO CAROUSEL */}
+      {platform && (
+        <HubHeroCarousel
+          ar={ar}
+          totalMarkets={markets.length}
+          totalListings={inventory}
         />
       )}
 
