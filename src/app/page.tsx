@@ -27,6 +27,14 @@ import DynamicHomepageRenderer from '@/components/DynamicHomepageRenderer';
 import MarketplaceHeader, { type NavLink } from '@/components/MarketplaceHeader';
 import HomeRibbon, { type RibbonSettings } from '@/components/home/HomeRibbon';
 import HubHeroCarousel from '@/components/home/HubHeroCarousel';
+import SiwaAccommodationsShowcase, {
+  type SiwaStayListing,
+  type SiwaStayType,
+} from '@/components/home/SiwaAccommodationsShowcase';
+import { query, normalizeCustomData } from '@/lib/db';
+
+/** Flip to `false` later when expanding the homepage beyond Siwa Oasis. */
+const SIWA_ONLY_FOCUS = true;
 import { getWebsiteTemplate } from '@/lib/cache';
 import { optimizeImageUrlsDeep } from '@/lib/image-url';
 import { BRAND_MARK_URL, BRAND_LOCKUP_URL } from '@/lib/brand-assets';
@@ -323,12 +331,20 @@ export async function generateMetadata(): Promise<Metadata> {
   // The platform root speaks for Egypt, not one oasis — this is the primary
   // signal that unties siwify.com from "Siwa" in search. Individual market
   // doors (/siwa, /el-alamein, ...) keep their own localised titles.
-  const title = ar
-    ? 'Siwify — سوق العقارات والسياحة في مصر'
-    : 'Siwify — Egypt\u2019s marketplace for properties & tourism';
-  const description = ar
-    ? 'منتجعات، شاليهات، فنادق، مخيمات صحراوية ورحلات موثّقة في كل أنحاء مصر. تواصل مباشر مع الملاك بدون وسيط.'
-    : 'Verified resorts, chalets, hotels, desert camps and tours all over Egypt. Egypt\u2019s marketplace for properties and tourism — book direct with owners, no middleman.';
+  const title = SIWA_ONLY_FOCUS
+    ? ar
+      ? 'Siwify — بوابة واحة سيوة للأنشطة والإقامة والاستثمار'
+      : 'Siwify — Siwa Oasis Hub for Stays, Safaris & Investment'
+    : ar
+      ? 'Siwify — سوق العقارات والسياحة في مصر'
+      : 'Siwify — Egypt\u2019s marketplace for properties & tourism';
+  const description = SIWA_ONLY_FOCUS
+    ? ar
+      ? 'نزل بيئية، مخيمات صحراوية، فنادق، سفاري دفع رباعي، وأصول زراعية موثقة في واحة سيوة — تواصل مباشر بدون عمولة.'
+      : 'Eco-lodges, desert camps, boutique hotels, 4x4 safaris, and verified agricultural assets in Siwa Oasis — book direct with 0% commission.'
+    : ar
+      ? 'منتجعات، شاليهات، فنادق، مخيمات صحراوية ورحلات موثّقة في كل أنحاء مصر. تواصل مباشر مع الملاك بدون وسيط.'
+      : 'Verified resorts, chalets, hotels, desert camps and tours all over Egypt. Egypt\u2019s marketplace for properties and tourism — book direct with owners, no middleman.';
 
   return {
     title,
@@ -362,16 +378,79 @@ export default async function Home() {
   const { market, locale, platform } = await currentMarket();
   const ar = locale === 'ar';
 
-  const activeSlugs = (await listMarkets({ activeOnly: true })).map((m) => m.slug);
-  const [markets, allMarkets, categories, listings, developerGroups] = await Promise.all([
+  const allActiveMarkets = await listMarkets({ activeOnly: true });
+  const activeSlugs = SIWA_ONLY_FOCUS
+    ? ['siwa']
+    : allActiveMarkets.map((m) => m.slug);
+
+  const [rawMarkets, rawAllMarkets, categories, listings, developerGroups, stayTypeRows, stayBizRows] = await Promise.all([
     listMarkets({ activeOnly: true }),
     listMarkets({ activeOnly: false }),
-    platform ? listCountryCategories(activeSlugs, 8) : listMarketCategories(market.slug, 8),
-    platform ? listCountryListings(activeSlugs, { limit: 6 }) : listMarketListings(market.slug, { limit: 6 }),
-    platform
-      ? Promise.all(activeSlugs.map((s) => listDevelopersByMarket(s)))
-      : listDevelopersByMarket(market.slug).then((d) => [d]),
+    SIWA_ONLY_FOCUS
+      ? listMarketCategories('siwa', 16)
+      : platform
+        ? listCountryCategories(activeSlugs, 8)
+        : listMarketCategories(market.slug, 8),
+    SIWA_ONLY_FOCUS
+      ? listMarketListings('siwa', { limit: 12 })
+      : platform
+        ? listCountryListings(activeSlugs, { limit: 6 })
+        : listMarketListings(market.slug, { limit: 6 }),
+    SIWA_ONLY_FOCUS
+      ? listDevelopersByMarket('siwa').then((d) => [d])
+      : platform
+        ? Promise.all(activeSlugs.map((s) => listDevelopersByMarket(s)))
+        : listDevelopersByMarket(market.slug).then((d) => [d]),
+    query<any>(
+      `SELECT bt.id, bt.name, bt.name_ar, COUNT(b.id) AS listings
+       FROM business_types bt
+       LEFT JOIN businesses b ON b.type_id = bt.id AND b.market_id = 'siwa' AND b.active = 1
+       WHERE bt.parent_id = 'accommodation' OR bt.id = 'accommodation'
+       GROUP BY bt.id, bt.name, bt.name_ar
+       ORDER BY listings DESC, bt.sort_order ASC`
+    ).catch(() => []),
+    query<any>(
+      `SELECT b.id, b.slug, b.name, b.name_ar, b.type_id, b.custom_data, b.vendor_phone,
+              bt.name AS type_name, bt.name_ar AS type_name_ar
+       FROM businesses b
+       JOIN business_types bt ON bt.id = b.type_id
+       WHERE b.market_id = 'siwa' AND b.active = 1 AND (bt.parent_id = 'accommodation' OR bt.id = 'accommodation')
+       ORDER BY b.is_recommended DESC, b.views DESC
+       LIMIT 12`
+    ).catch(() => []),
   ]);
+
+  const markets = SIWA_ONLY_FOCUS ? rawMarkets.filter((m) => m.slug === 'siwa') : rawMarkets;
+  const allMarkets = SIWA_ONLY_FOCUS ? rawAllMarkets.filter((m) => m.slug === 'siwa') : rawAllMarkets;
+
+  const siwaStayTypes: SiwaStayType[] = (stayTypeRows || []).map((r: any) => ({
+    id: String(r.id),
+    name: String(r.name),
+    nameAr: r.name_ar ? String(r.name_ar) : null,
+    listings: Number(r.listings || 0),
+  }));
+
+  const siwaStayListings: SiwaStayListing[] = (stayBizRows || []).map((b: any) => {
+    const cd = normalizeCustomData(b.custom_data);
+    const identity = { ...(cd?.business_info || {}), ...(cd?.sec_1_identity || {}), ...(cd?.basic || {}) };
+    const coverImage =
+      identity.cover_image ||
+      identity.hero_image ||
+      cd?.cover_image ||
+      'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?q=80&w=1200&auto=format&fit=crop';
+    return {
+      id: String(b.id),
+      slug: String(b.slug || b.id),
+      name: String(b.name),
+      nameAr: b.name_ar ? String(b.name_ar) : null,
+      typeId: String(b.type_id),
+      typeName: String(b.type_name || 'Accommodation'),
+      typeNameAr: b.type_name_ar ? String(b.type_name_ar) : null,
+      coverImage: String(coverImage),
+      tagline: identity.tagline || cd?.tagline || null,
+      phone: b.vendor_phone ? String(b.vendor_phone) : null,
+    };
+  });
 
   // The national door folds every live market into one Egypt view: developers
   // are de-duplicated by id and their project counts summed across markets.
@@ -475,7 +554,11 @@ export default async function Home() {
   // to avoid rendering two stacked heroes.
   const filteredBody: LayoutSection[] = platform
     ? bodyLayout.filter(
-        (s) => s?.type !== 'egypt_hero' && s?.type !== 'market_hero' && s?.type !== 'hero_carousel'
+        (s) =>
+          s?.type !== 'egypt_hero' &&
+          s?.type !== 'market_hero' &&
+          s?.type !== 'hero_carousel' &&
+          !(SIWA_ONLY_FOCUS && (s?.type === 'egypt_destinations' || s?.type === 'markets_showcase'))
       )
     : bodyLayout;
 
@@ -517,6 +600,16 @@ export default async function Home() {
           ar={ar}
           totalMarkets={markets.length}
           totalListings={inventory}
+          siwaOnly={SIWA_ONLY_FOCUS}
+        />
+      )}
+
+      {/* 🌴 SIWA ACCOMMODATIONS HUB — ALL STAY TYPES */}
+      {platform && (
+        <SiwaAccommodationsShowcase
+          ar={ar}
+          accommodationTypes={siwaStayTypes}
+          stayListings={siwaStayListings}
         />
       )}
 

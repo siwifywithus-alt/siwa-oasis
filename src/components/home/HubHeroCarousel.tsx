@@ -8,6 +8,7 @@ interface HubHeroCarouselProps {
   ar: boolean;
   totalMarkets?: number;
   totalListings?: number;
+  siwaOnly?: boolean;
 }
 
 interface HubSlideDef {
@@ -23,83 +24,83 @@ interface HubSlideDef {
 
 const HUB_SLIDES: HubSlideDef[] = [
   {
-    id: 'hub-agriculture',
-    type: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1600&auto=format&fit=crop',
-    animation: 'kenburns',
-    overlayOpacity: 0.48,
-    ctaLink: '/belahdood',
-    ar: {
-      caption: 'الزراعة والاستثمار • بلا حدود',
-      title: 'البذور والتربة والمياه — العملة الحقيقية الجديدة',
-      subtitle: 'أصول ومزارع موثقة في واحة سيوة مع بوابة دخول محمية (OTK)، محاكي استثمار تفاعلي، وغرفة عقد خاصة.',
-      ctaText: 'استكشف بلا حدود (belahdood)',
-    },
-    en: {
-      caption: 'Agriculture & Investment • Belahdood',
-      title: 'Seeds, Soil & Water — The New Real Currency',
-      subtitle: 'Verified farms and agricultural land in Siwa Oasis with OTK-protected access, an interactive investment simulator, and a private contract room.',
-      ctaText: 'Explore Belahdood',
-    },
-  },
-  {
-    id: 'hub-properties',
-    type: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop',
-    animation: 'zoom',
-    overlayOpacity: 0.48,
-    ctaLink: '/properties',
-    ar: {
-      caption: 'العقارات والمشروعات',
-      title: 'كمبوندات وفيلات وشاليهات في أبرز وجهات مصر',
-      subtitle: 'قارن الأسعار وخطط السداد والمطورين العقاريين في العلمين الجديدة، رأس الحكمة، القاهرة الجديدة، وزايد.',
-      ctaText: 'تصفح العقارات والمشروعات',
-    },
-    en: {
-      caption: 'Properties & Developments',
-      title: 'Compounds, Villas & Chalets Across Egypt',
-      subtitle: 'Compare prices, payment plans, and top developers across El Alamein, Ras El Hekma, New Cairo, and Sheikh Zayed.',
-      ctaText: 'Browse Properties',
-    },
-  },
-  {
     id: 'hub-tourism',
     type: 'image',
     mediaUrl: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?q=80&w=1600&auto=format&fit=crop',
-    animation: 'fade',
+    animation: 'kenburns',
     overlayOpacity: 0.46,
-    ctaLink: '/tourism',
+    ctaLink: '/accommodations',
     ar: {
-      caption: 'السياحة والإقامة',
-      title: 'نزل بيئية، فنادق، ومخيمات صحراوية بدون عمولة',
-      subtitle: 'تواصل مباشر عبر واتساب مع أصحاب الفنادق والنزل البيئية المبنية بالكرشيف والمنتجعات السياحية.',
-      ctaText: 'اكتشف السياحة والإقامة',
+      caption: 'الإقامة والضيافة في سيوة • 0% عمولة',
+      title: 'نزل بيئية بالكرشيف، مخيمات صحراوية، وفنادق سيوة',
+      subtitle: 'تواصل مباشر عبر واتساب مع أصحاب النزل البيئية والمخيمات والمنتجعات والفلل الخاصة في قلب الواحة.',
+      ctaText: 'اكتشف إقامات سيوة',
     },
     en: {
-      caption: 'Tourism & Stays',
-      title: 'Eco-Lodges, Hotels & Desert Camps — 0% Commission',
-      subtitle: 'Book directly on WhatsApp with owners of traditional eco-lodges, boutique hotels, and coastal resorts.',
-      ctaText: 'Explore Tourism & Stays',
+      caption: 'Siwa Stays & Hospitality • 0% Commission',
+      title: 'Kershef Eco-Lodges, Desert Camps & Boutique Hotels',
+      subtitle: 'Book directly on WhatsApp with owners of traditional eco-lodges, desert camps, resorts, and private pool villas in Siwa Oasis.',
+      ctaText: 'Explore Siwa Stays',
+    },
+  },
+  {
+    id: 'hub-agriculture',
+    type: 'image',
+    mediaUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1600&auto=format&fit=crop',
+    animation: 'zoom',
+    overlayOpacity: 0.48,
+    ctaLink: '/belahdood',
+    ar: {
+      caption: 'الزراعة والاستثمار في سيوة • بلا حدود',
+      title: 'البذور والتربة والمياه — العملة الحقيقية الجديدة',
+      subtitle: 'أصول ومزارع زيتون ونخيل موثقة في واحة سيوة مع بوابة دخول محمية (OTK)، محاكي استثمار، وغرفة عقد خاصة.',
+      ctaText: 'استكشف بلا حدود (belahdood)',
+    },
+    en: {
+      caption: 'Siwa Agriculture & Investment • Belahdood',
+      title: 'Seeds, Soil & Water — The New Real Currency',
+      subtitle: 'Verified olive and palm farms in Siwa Oasis with OTK-protected access, an interactive investment simulator, and a private contract room.',
+      ctaText: 'Explore Belahdood',
     },
   },
   {
     id: 'hub-safari',
     type: 'image',
     mediaUrl: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?q=80&w=1600&auto=format&fit=crop',
-    animation: 'kenburns',
+    animation: 'fade',
     overlayOpacity: 0.48,
     ctaLink: '/activities',
     ar: {
-      caption: 'السفاري والتجارب',
-      title: 'رحلات دفع رباعي وبحيرات الملح ومغامرات الصحراء',
-      subtitle: 'استكشف بحر الرمال الأعظم وجولات التراث التاريخي ومراقبة النجوم مع منظمين محليين موثقين.',
-      ctaText: 'استكشف الرحلات والتجارب',
+      caption: 'السفاري وتجارب سيوة',
+      title: 'رحلات دفع رباعي، بحيرات الملح، وبحر الرمال الأعظم',
+      subtitle: 'جولات التراث التاريخي، قلعة شالي، ومراقبة النجوم مع منظمين محليين موثقين في سيوة.',
+      ctaText: 'استكشف رحلات سيوة',
     },
     en: {
-      caption: 'Safaris & Experiences',
-      title: '4x4 Desert Safaris, Salt Lakes & Heritage Tours',
-      subtitle: 'Discover the Great Sand Sea, crystal salt lakes, and stargazing expeditions with trusted local operators.',
-      ctaText: 'Explore Experiences',
+      caption: 'Siwa Safaris & Experiences',
+      title: '4x4 Desert Safaris, Salt Lakes & Great Sand Sea',
+      subtitle: 'Historical tours of Shali Fortress, crystal salt lakes, and stargazing expeditions with trusted local operators.',
+      ctaText: 'Explore Siwa Experiences',
+    },
+  },
+  {
+    id: 'hub-wellness',
+    type: 'image',
+    mediaUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600&auto=format&fit=crop',
+    animation: 'kenburns',
+    overlayOpacity: 0.46,
+    ctaLink: '/siwa-retreats',
+    ar: {
+      caption: 'الاستشفاء والعافية والخلوات',
+      title: 'الحمام الرملي بجبل الدكرور، كهوف الملح، والعيون الساخنة',
+      subtitle: 'برامج استشفاء طبيعية وخلوات هادئة وسط بساتين النخيل والزيتون في واحة سيوة.',
+      ctaText: 'برامج العافية والخلوات',
+    },
+    en: {
+      caption: 'Siwa Wellness & Retreats',
+      title: 'Sand Baths, Salt Caves & Natural Hot Springs',
+      subtitle: 'Rejuvenating retreats and therapeutic experiences surrounded by palm groves and desert stillness.',
+      ctaText: 'Explore Retreats',
     },
   },
   {
@@ -110,55 +111,35 @@ const HUB_SLIDES: HubSlideDef[] = [
     overlayOpacity: 0.48,
     ctaLink: '/transportation',
     ar: {
-      caption: 'النقل واللوجستيات',
-      title: 'تحويلات خاصة، نقل دفع رباعي، وشحن للمشروعات',
-      subtitle: 'حلول تنقل مريحة بين القاهرة والإسكندرية ومرسى مطروح وسيوة، مع خدمات لوجستية وشحن بضائع.',
-      ctaText: 'خدمات النقل واللوجستيات',
+      caption: 'النقل واللوجستيات في سيوة',
+      title: 'تحويلات القاهرة ومرسى مطروح، دفع رباعي، وتنقلات محلية',
+      subtitle: 'حلول تنقل مريحة للزوار والمستثمرين، وتوك توك ونقل دفع رباعي وشحن بضائع داخل الواحة.',
+      ctaText: 'خدمات النقل في سيوة',
     },
     en: {
-      caption: 'Transport & Logistics',
-      title: 'Private Transfers, 4x4 Mobility & Freight Logistics',
-      subtitle: 'Reliable intercity transfers, oasis 4x4 rides, and freight logistics connecting markets and ports.',
+      caption: 'Siwa Transport & Mobility',
+      title: 'Cairo & Matruh Transfers, 4x4 Rides & Local Mobility',
+      subtitle: 'Reliable intercity transfers, oasis 4x4 rides, and freight logistics connecting Siwa to major cities.',
       ctaText: 'Explore Transport',
-    },
-  },
-  {
-    id: 'hub-wellness',
-    type: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600&auto=format&fit=crop',
-    animation: 'fade',
-    overlayOpacity: 0.46,
-    ctaLink: '/siwa-retreats',
-    ar: {
-      caption: 'الصحة والعافية والخلوات',
-      title: 'الحمام الرملي، كهوف الملح، والعيون الساخنة',
-      subtitle: 'برامج استشفاء وخلوات هادئة وسط الطبيعة وبساتين النخيل والزيتون.',
-      ctaText: 'برامج العافية والخلوات',
-    },
-    en: {
-      caption: 'Wellness & Retreats',
-      title: 'Sand Baths, Salt Therapy & Natural Hot Springs',
-      subtitle: 'Rejuvenating retreats and therapeutic experiences surrounded by palm groves and desert stillness.',
-      ctaText: 'Explore Retreats',
     },
   },
   {
     id: 'hub-dining',
     type: 'image',
     mediaUrl: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1600&auto=format&fit=crop',
-    animation: 'kenburns',
+    animation: 'fade',
     overlayOpacity: 0.48,
     ctaLink: '/restaurants',
     ar: {
-      caption: 'الطعام والمشروبات',
-      title: 'المطبخ السيوي الأصيل ومن المزرعة إلى المائدة',
-      subtitle: 'مطاعم ومقاهي ومخابز تقدم أطباقاً محلية من زيتون وتمور وأعشاب عضوية طازجة.',
-      ctaText: 'اكتشف المطاعم والكافيهات',
+      caption: 'المطبخ السيوي والطعام',
+      title: 'أصالة المطبخ السيوي ومن المزرعة إلى المائدة',
+      subtitle: 'مطاعم ومقاهي ومخابز تقدم أطباقاً تقليدية من زيتون وتمور وأعشاب سيوة العضوية.',
+      ctaText: 'اكتشف مطاعم سيوة',
     },
     en: {
-      caption: 'Food & Dining',
+      caption: 'Siwan Kitchen & Dining',
       title: 'Authentic Siwan Kitchen & Farm-to-Table Dining',
-      subtitle: 'Local restaurants, cafes, and bakeries celebrating organic olives, dates, and desert herbs.',
+      subtitle: 'Local restaurants, cafes, and bakeries celebrating organic Siwa olives, dates, and desert herbs.',
       ctaText: 'Explore Dining',
     },
   },
@@ -166,19 +147,19 @@ const HUB_SLIDES: HubSlideDef[] = [
     id: 'hub-crafts',
     type: 'image',
     mediaUrl: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?q=80&w=1600&auto=format&fit=crop',
-    animation: 'zoom',
+    animation: 'kenburns',
     overlayOpacity: 0.48,
     ctaLink: '/siwa-craft',
     ar: {
-      caption: 'التجارة والحرف والإنتاج',
-      title: 'منتجات سيوة الطبيعية، التمور، الزيوت، والحرف اليدوية',
-      subtitle: 'معاصر زيتون، مصانع تمور وأعشاب طبية، وحرف تراثية عالية الجودة للتصدير والسوق المحلي.',
-      ctaText: 'تصفح المنتجات والحرف',
+      caption: 'التجارة والحرف والإنتاج السيوي',
+      title: 'معاصر الزيتون، مصانع التمور والأعشاب، والحرف اليدوية',
+      subtitle: 'منتجات سيوة الطبيعية من زيت الزيتون والتمور والملح الصخري وحرف السعف للتصدير والسوق المحلي.',
+      ctaText: 'تصفح منتجات سيوة',
     },
     en: {
-      caption: 'Trade, Crafts & Production',
-      title: 'Natural Dates, Olive Oil & Artisan Crafts',
-      subtitle: 'Olive mills, organic herbal factories, and authentic heritage crafts built for local and export markets.',
+      caption: 'Siwa Trade, Crafts & Production',
+      title: 'Olive Mills, Date Factories & Artisan Crafts',
+      subtitle: 'Natural Siwa olive oil, dates, rock salt, and heritage crafts built for local and export markets.',
       ctaText: 'Explore Crafts & Products',
     },
   },
@@ -186,25 +167,25 @@ const HUB_SLIDES: HubSlideDef[] = [
     id: 'hub-minisite',
     type: 'image',
     mediaUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1600&auto=format&fit=crop',
-    animation: 'fade',
+    animation: 'zoom',
     overlayOpacity: 0.52,
     ctaLink: '/vendor/login',
     ar: {
-      caption: 'منصة الأعمال والشركاء',
-      title: 'أنشئ موقعك المصغّر مع رابط خاص ودومين مستقل',
-      subtitle: 'كاروسيل فيديو وصور، مدونة، كتالوج خدمات، ولوحة تحكم متكاملة على siwify.com/<slug> أو دومينك الخاص.',
-      ctaText: 'ابدأ موقعك المصغّر الآن',
+      caption: 'لأصحاب الأنشطة والفنادق في سيوة',
+      title: 'أنشئ موقعك المصغّر على SiWiFy واجذب عملاءك مباشرة',
+      subtitle: 'احصل على كاروسيل فيديو وصور، مدونة، باقات، وربط دومين خاص مع تواصل واتساب مباشر بدون عمولة.',
+      ctaText: 'أضف نشاطك في سيوة الآن',
     },
     en: {
-      caption: 'Partner & Business Platform',
-      title: 'Launch Your Own Minisite & Custom Domain',
-      subtitle: 'Get a full carousel, blog, services catalog, and CPanel at siwify.com/<slug> or connect your own custom domain.',
-      ctaText: 'Launch Your Minisite',
+      caption: 'For Siwa Businesses & Stays',
+      title: 'Launch Your Minisite on SiWiFy & Reach Clients Direct',
+      subtitle: 'Get a full carousel, blog, inventory, and custom domain with 0% commission direct WhatsApp leads.',
+      ctaText: 'List Your Siwa Business',
     },
   },
 ];
 
-export default function HubHeroCarousel({ ar, totalMarkets = 0, totalListings = 0 }: HubHeroCarouselProps) {
+export default function HubHeroCarousel({ ar, totalListings = 0, siwaOnly = true }: HubHeroCarouselProps) {
   const slides = useMemo(
     () =>
       HUB_SLIDES.map((s) => {
@@ -229,26 +210,26 @@ export default function HubHeroCarousel({ ar, totalMarkets = 0, totalListings = 
     () =>
       ar
         ? [
-            { label: 'الزراعة والاستثمار', href: '/belahdood', accent: true },
-            { label: 'العقارات', href: '/properties' },
-            { label: 'السياحة والإقامة', href: '/tourism' },
+            { label: 'إقامات سيوة', href: '/accommodations', accent: true },
+            { label: 'الزراعة والاستثمار (بلا حدود)', href: '/belahdood' },
+            { label: 'السياحة', href: '/tourism' },
             { label: 'السفاري والرحلات', href: '/activities' },
-            { label: 'النقل واللوجستيات', href: '/transportation' },
+            { label: 'النقل والمواصلات', href: '/transportation' },
             { label: 'العافية والخلوات', href: '/siwa-retreats' },
             { label: 'المطاعم', href: '/restaurants' },
             { label: 'الحرف والإنتاج', href: '/siwa-craft' },
-            { label: 'خطّط رحلتك', href: '/plan' },
+            { label: 'أضف نشاطك +', href: '/vendor/login' },
           ]
         : [
-            { label: 'Agriculture & Invest', href: '/belahdood', accent: true },
-            { label: 'Properties', href: '/properties' },
-            { label: 'Tourism & Stays', href: '/tourism' },
+            { label: 'Siwa Stays', href: '/accommodations', accent: true },
+            { label: 'Agriculture (Belahdood)', href: '/belahdood' },
+            { label: 'Tourism', href: '/tourism' },
             { label: 'Safaris & Tours', href: '/activities' },
             { label: 'Transport', href: '/transportation' },
             { label: 'Wellness & Retreats', href: '/siwa-retreats' },
             { label: 'Dining', href: '/restaurants' },
             { label: 'Crafts & Trade', href: '/siwa-craft' },
-            { label: 'Plan Journey', href: '/plan' },
+            { label: '+ List Business', href: '/vendor/login' },
           ],
     [ar]
   );
@@ -262,11 +243,10 @@ export default function HubHeroCarousel({ ar, totalMarkets = 0, totalListings = 
         paddingBottom: '1.5rem',
       }}
     >
-      {/* Full-bleed Hub Hero Carousel */}
       <div style={{ width: '100%', position: 'relative' }}>
         <AdvancedHeroCarousel
           slides={slides}
-          carouselName={ar ? 'بوابة SiWiFy — جميع الأنشطة والخدمات' : 'SiWiFy Hub — All Activities & Services'}
+          carouselName={ar ? 'بوابة واحة سيوة — جميع الأنشطة والخدمات' : 'Siwa Oasis Hub — All Activities & Services'}
           autoPlayInterval={6500}
           showIndicators
           showArrows
@@ -278,12 +258,11 @@ export default function HubHeroCarousel({ ar, totalMarkets = 0, totalListings = 
           visualSettings={{
             titleColor: '#FFFFFF',
             contentAlign: ar ? 'right' : 'left',
-            watermarkText: 'SIWIFY HUB',
+            watermarkText: siwaOnly ? 'SIWIFY • SIWA OASIS' : 'SIWIFY HUB',
           }}
         />
       </div>
 
-      {/* Modern Service Navigation Bar + Live Hub Stats */}
       <div
         style={{
           maxWidth: 1240,
@@ -317,7 +296,6 @@ export default function HubHeroCarousel({ ar, totalMarkets = 0, totalListings = 
                   border: chip.accent ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.16)',
                   background: chip.accent ? '#D4AF37' : 'rgba(255,255,255,0.08)',
                   color: chip.accent ? '#0f172a' : '#f8fafc',
-                  transition: 'opacity 0.2s ease',
                 }}
               >
                 {chip.label}
@@ -325,31 +303,26 @@ export default function HubHeroCarousel({ ar, totalMarkets = 0, totalListings = 
             ))}
           </div>
 
-          {(totalMarkets > 0 || totalListings > 0) && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.85rem',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                color: '#cbd5e1',
-              }}
-            >
-              {totalMarkets > 0 && (
-                <span>
-                  <strong style={{ color: '#D4AF37' }}>{totalMarkets}</strong>{' '}
-                  {ar ? 'وجهات نشطة' : 'active markets'}
-                </span>
-              )}
-              {totalListings > 0 && (
-                <span>
-                  <strong style={{ color: '#34d399' }}>{totalListings}+</strong>{' '}
-                  {ar ? 'نشاط وخدمة' : 'listings & services'}
-                </span>
-              )}
-            </div>
-          )}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.85rem',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              color: '#cbd5e1',
+            }}
+          >
+            <span>
+              <strong style={{ color: '#D4AF37' }}>{ar ? 'واحة سيوة' : 'Siwa Oasis'}</strong>
+            </span>
+            {totalListings > 0 && (
+              <span>
+                <strong style={{ color: '#34d399' }}>{totalListings}+</strong>{' '}
+                {ar ? 'نشاط وخدمة' : 'listings & services'}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </section>
