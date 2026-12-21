@@ -8,6 +8,8 @@ import { languageAlternates, pathLocale, type SiteLocale } from '@/lib/site-loca
 import { listMarkets, listMarketCategories, marketName, type Market, type MarketCategoryFacet } from '@/lib/markets';
 import { query } from '@/lib/db';
 import TourismHeroCarousel from '@/components/pillars/TourismHeroCarousel';
+import SocialShareBar from '@/components/SocialShareBar';
+import { BRAND_OG_IMAGE_ABSOLUTE_URL } from '@/lib/brand-assets';
 
 /**
  * `/tourism` — the Egypt-wide travel pillar. A market is a place; this is the
@@ -52,7 +54,13 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: `https://siwify.com${locale === 'en' ? '/en/tourism' : '/tourism'}`,
       languages: languageAlternates('https://siwify.com', '/tourism'),
     },
-    openGraph: { title, description, type: 'website' },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      images: [{ url: BRAND_OG_IMAGE_ABSOLUTE_URL, width: 1200, height: 630, alt: title }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [BRAND_OG_IMAGE_ABSOLUTE_URL] },
   };
 }
 
@@ -186,6 +194,12 @@ export default async function TourismPage() {
   return (
     <>
       <TourismHeroCarousel ar={ar} />
+      <SocialShareBar
+        ar={ar}
+        title={ar ? 'السياحة والخلوات والأنشطة في واحة سيوة' : 'Siwa Oasis Tourism, Retreats & Safaris'}
+        subtitle={ar ? 'خلوات علاجية، سفاري، نقل، ومطاعم سيوة مباشرة' : 'Retreats, 4x4 safaris, transfers & dining in Siwa'}
+        path={ar ? '/tourism' : '/en/tourism'}
+      />
       <PillarChrome
         locale={locale}
         activePath={pillarUrl('tourism', locale)}

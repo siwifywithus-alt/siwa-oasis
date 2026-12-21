@@ -31,6 +31,8 @@ import SiwaAccommodationsShowcase, {
   type SiwaStayListing,
   type SiwaStayType,
 } from '@/components/home/SiwaAccommodationsShowcase';
+import SocialShareBar from '@/components/SocialShareBar';
+import { BRAND_OG_IMAGE_ABSOLUTE_URL } from '@/lib/brand-assets';
 import { query, normalizeCustomData } from '@/lib/db';
 
 /** Flip to `false` later when expanding the homepage beyond Siwa Oasis. */
@@ -357,8 +359,14 @@ export async function generateMetadata(): Promise<Metadata> {
         'x-default': 'https://siwify.com',
       },
     },
-    openGraph: { title, description, url: `https://siwify.com${path}`, type: 'website' },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: {
+      title,
+      description,
+      url: `https://siwify.com${path}`,
+      type: 'website',
+      images: [{ url: BRAND_OG_IMAGE_ABSOLUTE_URL, width: 1200, height: 630, alt: title }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [BRAND_OG_IMAGE_ABSOLUTE_URL] },
   };
 }
 
@@ -610,6 +618,16 @@ export default async function Home() {
           ar={ar}
           accommodationTypes={siwaStayTypes}
           stayListings={siwaStayListings}
+        />
+      )}
+
+      {/* 📱 SOCIAL SHARE BAR (Facebook, WhatsApp, Instagram Story PNG) */}
+      {platform && (
+        <SocialShareBar
+          ar={ar}
+          title={ar ? 'Siwify — بوابة واحة سيوة للأنشطة والإقامة' : 'Siwify — Siwa Oasis Stays, Safaris & Investment'}
+          subtitle={ar ? 'إقامة بيئية، سفاري، خلوات، واستثمار زراعي بدون عمولة' : 'Eco-lodges, 4x4 safaris, retreats & investment — 0% commission'}
+          path={ar ? '/' : '/en'}
         />
       )}
 

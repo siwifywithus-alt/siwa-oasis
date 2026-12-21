@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
 import GlobalJourneyFloater from '@/components/GlobalJourneyFloater';
+import PwaInstallBanner from '@/components/PwaInstallBanner';
 import {
   BRAND_CANONICAL_ORIGIN,
   BRAND_DESCRIPTION_AR,
@@ -225,6 +226,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <AnalyticsTracker />
         <GlobalJourneyFloater />
+        <PwaInstallBanner ar={locale === 'ar'} />
       </body>
     </html>
   );

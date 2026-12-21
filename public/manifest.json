@@ -1,13 +1,15 @@
 {
-  "name": "SiWiFy — لوحة تحكم الشركاء وسيوة",
-  "short_name": "SiWiFy Vendor",
-  "description": "تطبيق إدارة النشاط التجاري وحجوزات واحة سيوة وبطاقة الأعمال الرقمية",
-  "start_url": "/vendor/app",
+  "id": "/",
+  "name": "SiWiFy — واحة سيوة للأنشطة والإقامة والاستثمار",
+  "short_name": "SiWiFy",
+  "description": "بوابة واحة سيوة للإقامة البيئية، السفاري، الخلوات العلاجية، النقل، والاستثمار الزراعي — حجز وتواصل مباشر بدون عمولة",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#070B12",
+  "background_color": "#0b1116",
   "theme_color": "#D4AF37",
+  "categories": ["travel", "lifestyle", "business"],
   "icons": [
     {
       "src": "/favicon-48x48.png?v=siwify-gold-2026",
@@ -32,6 +34,28 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Siwa Stays & Eco-Lodges",
+      "short_name": "Stays",
+      "url": "/accommodations"
+    },
+    {
+      "name": "Siwa Tourism & Retreats",
+      "short_name": "Tourism",
+      "url": "/tourism"
+    },
+    {
+      "name": "Belahdood Investment",
+      "short_name": "Belahdood",
+      "url": "/belahdood"
+    },
+    {
+      "name": "Vendor Hub",
+      "short_name": "Vendor",
+      "url": "/vendor/app"
     }
   ]
 }
