@@ -229,6 +229,8 @@ export default function FarmawiPortalClient({
   const [recAmount, setRecAmount] = useState('');
   const [newMediaLabel, setNewMediaLabel] = useState('');
   const [newMediaUrl, setNewMediaUrl] = useState('');
+  const [uploadingUnitMedia, setUploadingUnitMedia] = useState(false);
+  const [uploadingSlideImage, setUploadingSlideImage] = useState(false);
   const [editUnit, setEditUnit] = useState<FarmawiUnit | null>(initialUnits[0] || null);
 
   function notify(msg: string) {
@@ -525,6 +527,78 @@ export default function FarmawiPortalClient({
     a.href = URL.createObjectURL(blob);
     a.download = `farmawi-cpanel-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
+  }
+
+  function extractYouTubeThumb(url: string): string | null {
+    const match = String(url || '').match(
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([^&\s?]+)|^([a-zA-Z0-9_-]{11})$/
+    );
+    const id = match?.[1] || match?.[2];
+    return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+  }
+
+  async function uploadImageFile(file: File, sectionName: string): Promise<string | null> {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('businessName', businessSlug);
+    fd.append('sectionName', sectionName);
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !(data?.url || data?.localUrl)) {
+      throw new Error(data?.error || (lang === 'ar' ? 'تعذر رفع الصورة' : lang === 'nl' ? 'Uploaden mislukt' : 'Image upload failed'));
+    }
+    return String(data.url || data.localUrl);
+  }
+
+  async function handleUnitMediaFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length || !editUnit) return;
+    setUploadingUnitMedia(true);
+    try {
+      const added: Array<{ label: string; src: string }> = [];
+      for (const file of files) {
+        const url = await uploadImageFile(file, 'units');
+        if (url) {
+          const cleanLabel = newMediaLabel.trim() || file.name.replace(/\.[^.]+$/, '') || (lang === 'ar' ? 'صورة' : 'Image');
+          added.push({ label: cleanLabel, src: url });
+        }
+      }
+      if (added.length > 0) {
+        setEditUnit((prev) => (prev ? { ...prev, media: [...prev.media, ...added] } : prev));
+        setNewMediaLabel('');
+        notify(
+          lang === 'ar'
+            ? `تم رفع ${added.length} صورة — اضغط حفظ الوحدة لتثبيت التغييرات`
+            : lang === 'nl'
+              ? `${added.length} afbeelding(en) geüpload — sla het perceel op`
+              : `Uploaded ${added.length} image(s) — save the unit to persist`
+        );
+      }
+    } catch (err: any) {
+      notify(err?.message || (lang === 'ar' ? 'حدث خطأ أثناء الرفع' : 'Upload failed'));
+    } finally {
+      setUploadingUnitMedia(false);
+    }
+  }
+
+  async function handleSlideImageFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingSlideImage(true);
+    try {
+      const url = await uploadImageFile(file, 'carousel');
+      if (url) {
+        setNewSlideType('image');
+        setNewSlideUrl(url);
+        notify(lang === 'ar' ? 'تم رفع الصورة بنجاح — يمكنك المعاينة والحفظ' : lang === 'nl' ? 'Afbeelding geüpload' : 'Image uploaded — ready to preview & save');
+      }
+    } catch (err: any) {
+      notify(err?.message || (lang === 'ar' ? 'حدث خطأ أثناء الرفع' : 'Upload failed'));
+    } finally {
+      setUploadingSlideImage(false);
+    }
   }
 
   async function saveSlidesToServer(nextSlides: FarmawiSlideItem[]) {
@@ -1439,43 +1513,101 @@ export default function FarmawiPortalClient({
                       </div>
 
                       {/* Media Gallery Editor */}
-                      <div className="border-t border-[#E2D9C5] pt-3 space-y-2">
-                        <div className="font-extrabold">صور الكاروسيل ({editUnit.media.length})</div>
-                        <div className="space-y-1.5">
+                      <div className="border-t border-[#E2D9C5] pt-3 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="font-extrabold">
+                            {lang === 'ar' ? `صور الكاروسيل (${editUnit.media.length})` : lang === 'nl' ? `Carrouselfoto’s (${editUnit.media.length})` : `Carousel Photos (${editUnit.media.length})`}
+                          </div>
+                          <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E6B63] text-white font-bold cursor-pointer hover:opacity-95 transition ${uploadingUnitMedia ? 'opacity-60 pointer-events-none' : ''}`}>
+                            <span>
+                              {uploadingUnitMedia
+                                ? (lang === 'ar' ? 'جارٍ الرفع...' : lang === 'nl' ? 'Uploaden...' : 'Uploading...')
+                                : (lang === 'ar' ? '📷 رفع من الهاتف / الجهاز' : lang === 'nl' ? '📷 Uploaden vanaf apparaat' : '📷 Upload from Mobile / Device')}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={handleUnitMediaFiles}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+
+                        {/* Thumbnail Preview Grid */}
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                           {editUnit.media.map((m, idx) => (
-                            <div key={`${m.src}-${idx}`} className="flex items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#E2D9C5]">
-                              <span className="truncate font-medium">{m.label} — <span className="font-mono text-[10px] text-[#1C2820]/60">{m.src}</span></span>
-                              {editUnit.media.length > 1 && (
-                                <button
-                                  type="button"
-                                  onClick={() => setEditUnit({ ...editUnit, media: editUnit.media.filter((_, i) => i !== idx) })}
-                                  className="text-red-700 font-bold shrink-0"
-                                >
-                                  حذف
-                                </button>
-                              )}
+                            <div key={`${m.src}-${idx}`} className="bg-white rounded-xl border border-[#E2D9C5] overflow-hidden flex flex-col">
+                              <div className="relative aspect-[16/10] bg-[#1C2820]">
+                                <img src={m.src} alt={m.label} className="w-full h-full object-cover" />
+                                {idx === 0 && (
+                                  <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#C0903C] text-[#1C2820] text-[10px] font-extrabold">
+                                    {lang === 'ar' ? 'الرئيسية' : lang === 'nl' ? 'Omslag' : 'Cover'}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="p-2 space-y-1.5">
+                                <div className="text-[11px] font-bold truncate" title={m.label}>{m.label}</div>
+                                <div className="flex items-center justify-between gap-1 text-[10px]">
+                                  {idx > 0 ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const next = [...editUnit.media];
+                                        const [item] = next.splice(idx, 1);
+                                        next.unshift(item);
+                                        setEditUnit({ ...editUnit, media: next });
+                                      }}
+                                      className="px-2 py-0.5 rounded-lg bg-[#F6F2E9] text-[#1E6B63] font-bold"
+                                    >
+                                      {lang === 'ar' ? 'تعيين كرئيسية' : lang === 'nl' ? 'Als omslag' : 'Set cover'}
+                                    </button>
+                                  ) : (
+                                    <span className="text-[#1C2820]/50 font-mono">#{idx + 1}</span>
+                                  )}
+                                  {editUnit.media.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditUnit({ ...editUnit, media: editUnit.media.filter((_, i) => i !== idx) })}
+                                      className="px-2 py-0.5 rounded-lg bg-red-100 text-red-800 font-bold"
+                                    >
+                                      {lang === 'ar' ? 'حذف' : lang === 'nl' ? 'Verwijder' : 'Delete'}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
                             </div>
                           ))}
                         </div>
+
+                        {/* Optional URL Add + Live Preview */}
                         <div className="flex flex-wrap gap-2">
-                          <input value={newMediaLabel} onChange={(e) => setNewMediaLabel(e.target.value)} placeholder="وصف الصورة" className="px-3 py-1.5 rounded-xl bg-white border border-[#E2D9C5]" />
-                          <input value={newMediaUrl} onChange={(e) => setNewMediaUrl(e.target.value)} placeholder="رابط الصورة https://..." className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-white border border-[#E2D9C5] font-mono" />
+                          <input value={newMediaLabel} onChange={(e) => setNewMediaLabel(e.target.value)} placeholder={lang === 'ar' ? 'وصف الصورة' : lang === 'nl' ? 'Bijschrift' : 'Photo label'} className="px-3 py-1.5 rounded-xl bg-white border border-[#E2D9C5]" />
+                          <input value={newMediaUrl} onChange={(e) => setNewMediaUrl(e.target.value)} placeholder={lang === 'ar' ? 'أو الصق رابط الصورة https://...' : 'Or paste image URL https://...'} className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-white border border-[#E2D9C5] font-mono" />
                           <button
                             type="button"
                             onClick={() => {
                               if (!newMediaUrl.trim()) return;
                               setEditUnit({
                                 ...editUnit,
-                                media: [...editUnit.media, { label: newMediaLabel.trim() || 'صورة', src: newMediaUrl.trim() }],
+                                media: [...editUnit.media, { label: newMediaLabel.trim() || (lang === 'ar' ? 'صورة' : 'Image'), src: newMediaUrl.trim() }],
                               });
                               setNewMediaLabel('');
                               setNewMediaUrl('');
                             }}
                             className="px-3 py-1.5 rounded-xl bg-[#1C2820] text-white font-bold"
                           >
-                            + إضافة صورة
+                            {lang === 'ar' ? '+ إضافة رابط' : '+ Add URL'}
                           </button>
                         </div>
+                        {newMediaUrl.trim() && (
+                          <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-[#E2D9C5]">
+                            <img src={newMediaUrl.trim()} alt="Preview" className="w-20 h-14 object-cover rounded-lg bg-[#F6F2E9]" />
+                            <div className="text-[11px] text-[#1C2820]/70">
+                              {lang === 'ar' ? 'معاينة الصورة قبل الإضافة' : lang === 'nl' ? 'Voorbeeld vóór toevoegen' : 'Live preview before adding'}
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* 6-Point Verification & Lock */}
@@ -1555,11 +1687,23 @@ export default function FarmawiPortalClient({
                 {adminTab === 'slides' && (
                   <div className="space-y-4">
                     <div className="bg-[#F6F2E9] p-4 rounded-2xl border border-[#E2D9C5] space-y-3">
-                      <div className="font-extrabold text-sm">إضافة شريحة جديدة (فيديو يوتيوب أو صورة)</div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="font-extrabold text-sm">
+                          {lang === 'ar' ? 'إضافة شريحة جديدة (فيديو يوتيوب أو صورة)' : lang === 'nl' ? 'Nieuwe dia toevoegen (YouTube of afbeelding)' : 'Add New Slide (YouTube or Image)'}
+                        </div>
+                        <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1C2820] text-white text-xs font-bold cursor-pointer hover:opacity-95 transition ${uploadingSlideImage ? 'opacity-60 pointer-events-none' : ''}`}>
+                          <span>
+                            {uploadingSlideImage
+                              ? (lang === 'ar' ? 'جارٍ الرفع...' : lang === 'nl' ? 'Uploaden...' : 'Uploading...')
+                              : (lang === 'ar' ? '📷 رفع صورة من الهاتف / الجهاز' : lang === 'nl' ? '📷 Afbeelding uploaden' : '📷 Upload Image from Device')}
+                          </span>
+                          <input type="file" accept="image/*" onChange={handleSlideImageFile} className="hidden" />
+                        </label>
+                      </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <select value={newSlideType} onChange={(e) => setNewSlideType(e.target.value as 'youtube' | 'image')} className="px-3 py-2 rounded-xl bg-white border border-[#E2D9C5]">
                           <option value="youtube">فيديو يوتيوب (YouTube)</option>
-                          <option value="image">صورة (Image URL)</option>
+                          <option value="image">صورة (Image URL / Upload)</option>
                         </select>
                         <input value={newSlideUrl} onChange={(e) => setNewSlideUrl(e.target.value)} placeholder={newSlideType === 'youtube' ? 'رابط يوتيوب أو Video ID' : 'رابط الصورة https://...'} className="px-3 py-2 rounded-xl bg-white border border-[#E2D9C5] font-mono" />
                         <input value={newSlideTitle} onChange={(e) => setNewSlideTitle(e.target.value)} placeholder="عنوان الشريحة (الخدمة الزراعية)" className="px-3 py-2 rounded-xl bg-white border border-[#E2D9C5]" />
@@ -1573,6 +1717,19 @@ export default function FarmawiPortalClient({
                           <option value="#intake">فتح طلب إدخال وحدة (#intake)</option>
                         </select>
                       </div>
+                      {newSlideUrl.trim() && (
+                        <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-[#E2D9C5]">
+                          <img
+                            src={newSlideType === 'youtube' ? (extractYouTubeThumb(newSlideUrl) || '') : newSlideUrl.trim()}
+                            alt="Slide preview"
+                            className="w-28 h-16 object-cover rounded-lg bg-[#1C2820]"
+                          />
+                          <div className="text-[11px] space-y-0.5 min-w-0">
+                            <div className="font-bold truncate">{newSlideTitle || (lang === 'ar' ? 'معاينة الشريحة' : 'Slide preview')}</div>
+                            <div className="text-[#1C2820]/65 font-mono truncate">{newSlideUrl.trim()}</div>
+                          </div>
+                        </div>
+                      )}
                       <button
                         type="button"
                         onClick={async () => {
@@ -1605,23 +1762,29 @@ export default function FarmawiPortalClient({
                     </div>
 
                     <div className="space-y-2">
-                      {slides.map((s) => (
-                        <div key={s.id} className="p-3.5 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] flex flex-wrap items-center justify-between gap-2">
-                          <div className="space-y-0.5 min-w-0 flex-1">
-                            <div className="font-bold truncate">
-                              [{s.type === 'youtube' ? 'YouTube' : 'Image'}] {s.title}
+                      {slides.map((s) => {
+                        const thumb = s.type === 'youtube' ? extractYouTubeThumb(s.mediaUrl) : s.mediaUrl;
+                        return (
+                          <div key={s.id} className="p-3 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] flex items-center gap-3">
+                            {thumb && (
+                              <img src={thumb} alt={s.title} className="w-24 h-14 object-cover rounded-xl bg-[#1C2820] shrink-0" />
+                            )}
+                            <div className="space-y-0.5 min-w-0 flex-1">
+                              <div className="font-bold truncate">
+                                [{s.type === 'youtube' ? 'YouTube' : 'Image'}] {s.title}
+                              </div>
+                              <div className="text-[11px] text-[#1C2820]/70 truncate font-mono">{s.mediaUrl}</div>
                             </div>
-                            <div className="text-[11px] text-[#1C2820]/70 truncate font-mono">{s.mediaUrl}</div>
+                            <button
+                              type="button"
+                              onClick={() => saveSlidesToServer(slides.filter((x) => x.id !== s.id))}
+                              className="px-3 py-1 rounded-lg bg-red-100 text-red-900 font-bold shrink-0"
+                            >
+                              حذف
+                            </button>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => saveSlidesToServer(slides.filter((x) => x.id !== s.id))}
-                            className="px-3 py-1 rounded-lg bg-red-100 text-red-900 font-bold"
-                          >
-                            حذف
-                          </button>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
