@@ -444,8 +444,8 @@ export default function AdvancedHeroCarousel({
             padding: 'clamp(4rem, 12vh, 7rem) clamp(1.25rem, 6vw, 4rem) clamp(2rem, 5vh, 3rem)', 
             color: '#fff',
             textDecoration: 'none',
-            cursor: isEmbedSlide ? 'default' : 'pointer',
-            pointerEvents: isEmbedSlide ? 'none' : 'auto',
+            cursor: isEmbedSlide || isYouTubeSlide ? 'default' : 'pointer',
+            pointerEvents: isEmbedSlide || isYouTubeSlide ? 'none' : 'auto',
           }}
         >
           <div dir={slideDir} style={{
@@ -453,7 +453,7 @@ export default function AdvancedHeroCarousel({
             opacity: isTransitioning ? 0 : 1,
             transform: isTransitioning ? 'translateY(18px)' : 'translateY(0)',
             transition: 'all 0.5s ease-out',
-            pointerEvents: isEmbedSlide ? 'auto' : 'inherit',
+            pointerEvents: isEmbedSlide || isYouTubeSlide ? 'auto' : 'inherit',
           }}>
             {slide.showCaption !== false && slide.caption && (
               <div dir={slideCaptionDir} style={{
@@ -530,14 +530,16 @@ export default function AdvancedHeroCarousel({
             textAlign: slideAlign, 
             padding: 'clamp(4rem, 12vh, 7rem) clamp(1.25rem, 6vw, 4rem) clamp(2rem, 5vh, 3rem)', 
             color: '#fff',
-            cursor: 'default'
+            cursor: 'default',
+            pointerEvents: isYouTubeSlide ? 'none' : 'auto',
           }}
         >
           <div dir={slideDir} style={{
             maxWidth: '1100px',
             opacity: isTransitioning ? 0 : 1,
             transform: isTransitioning ? 'translateY(18px)' : 'translateY(0)',
-            transition: 'all 0.5s ease-out'
+            transition: 'all 0.5s ease-out',
+            pointerEvents: isYouTubeSlide ? 'auto' : 'inherit',
           }}>
             {slide.showCaption !== false && slide.caption && (
               <div dir={slideCaptionDir} style={{

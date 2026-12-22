@@ -286,18 +286,22 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
           p.playVideo?.();
           setIsPlaying(true);
 
-          // Mobile Safari/Chrome fallback: if browser still blocks cross-origin unMute,
-          // reload current video at current time with mute=0 inside the active session.
-          setTimeout(() => {
-            try {
-              if (playerRef.current && typeof playerRef.current.isMuted === 'function' && playerRef.current.isMuted()) {
-                const t = typeof playerRef.current.getCurrentTime === 'function' ? Math.floor(playerRef.current.getCurrentTime()) : 0;
-                playerRef.current.unMute?.();
-                playerRef.current.setVolume?.(100);
-                playerRef.current.loadVideoById?.({ videoId, startSeconds: t });
-              }
-            } catch { /* ignore */ }
-          }, 260);
+          // On Android Chrome / iOS Safari, cross-origin postMessage unMute() is often
+          // ignored because the user gesture doesn't cross into the youtube.com iframe.
+          // Synchronously reloading the iframe src inside the click handler with mute=0
+          // carries the user gesture so Android Chrome plays with full sound immediately.
+          const isTouchDevice =
+            typeof window !== 'undefined' &&
+            ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+          if (isTouchDevice) {
+            const t = typeof p.getCurrentTime === 'function' ? Math.floor(p.getCurrentTime()) : 0;
+            const iframe = typeof p.getIframe === 'function' ? p.getIframe() : null;
+            if (iframe && typeof iframe.src === 'string') {
+              const origin = encodeURIComponent(window.location.origin);
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&playsinline=1&controls=1&modestbranding=1&rel=0&enablejsapi=1&origin=${origin}&start=${t}`;
+            }
+          }
         }
       } catch { /* ignore */ }
     },
