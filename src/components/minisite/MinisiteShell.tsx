@@ -9,6 +9,7 @@ import { label, pick, type MinisiteLang } from '@/lib/minisite-i18n';
 import { MINISITE_VERTICAL_THEMES, type CtaKey, type MinisiteVertical } from '@/lib/minisite-verticals';
 import { normalizePhoneValue } from '@/lib/egypt-phone';
 import { PILLARS, pillarLabel, pillarUrl } from '@/lib/pillars';
+import { SOCIAL_PLATFORM_META, type SlideSocialLink } from '@/lib/slide-typography';
 import {
   BRAND_MARK_ALT_AR,
   BRAND_MARK_ALT_EN,
@@ -130,6 +131,9 @@ export interface MinisiteShellProps {
   initialLang?: MinisiteLang;
   showPlatformNav?: boolean;
   showPlatformFooter?: boolean;
+  /** Website-level WhatsApp & social media links + optional admin toggle. */
+  socialLinks?: SlideSocialLink[];
+  showSocialBar?: boolean;
   platform?: MinisiteShellPlatform;
   /** Page-opening hero — the surface's own, rendered above the sticky chrome. */
   hero?: React.ReactNode;
@@ -229,6 +233,8 @@ function MinisiteShellChrome({
   contact,
   showPlatformNav = true,
   showPlatformFooter = true,
+  socialLinks = [],
+  showSocialBar = true,
   platform,
   hero,
   onShare,
@@ -615,6 +621,87 @@ function MinisiteShellChrome({
       )}
 
       <main>{children}</main>
+
+      {showSocialBar && ((socialLinks && socialLinks.length > 0) || digits) && (
+        <section
+          aria-label={ar ? 'تواصل عبر واتساب ومنصات التواصل' : 'WhatsApp & Social Media'}
+          style={{
+            borderTop: '1px solid var(--border)',
+            background: '#f8fafc',
+            padding: '1.5rem clamp(1rem, 3vw, 2rem)',
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 1240,
+              margin: '0 auto',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.85rem',
+            }}
+          >
+            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f172a' }}>
+              {ar ? 'تواصل مباشر عبر واتساب ومنصات التواصل' : 'Connect on WhatsApp & Social Media'}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+              {digits && !(socialLinks || []).some(l => l.platform === 'whatsapp') && (
+                <a
+                  href={`https://wa.me/${digits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    padding: '0.5rem 1rem',
+                    borderRadius: 999,
+                    background: '#16a34a',
+                    color: '#fff',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <i className="fab fa-whatsapp" />
+                  <span>{ar ? 'واتساب مباشر' : 'WhatsApp'}</span>
+                </a>
+              )}
+              {(socialLinks || [])
+                .filter(l => l && l.url && l.url.trim())
+                .map(item => {
+                  const meta = SOCIAL_PLATFORM_META[item.platform] || SOCIAL_PLATFORM_META.website;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      dir={item.textDir || 'auto'}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.45rem',
+                        padding: '0.5rem 1rem',
+                        borderRadius: 999,
+                        background: item.bgColor || '#ffffff',
+                        border: `1px solid ${meta.color}55`,
+                        color: item.color && item.color !== '#ffffff' ? item.color : '#0f172a',
+                        fontSize: item.fontSize && item.fontSize > 0 ? `${item.fontSize}rem` : '0.78rem',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                      }}
+                    >
+                      <i className={meta.icon} style={{ color: meta.color }} />
+                      <span>{item.label?.trim() || meta.label}</span>
+                    </a>
+                  );
+                })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {showPlatformFooter && (
         <footer style={{ borderTop: '1px solid var(--border)', background: '#fff', padding: '2.5rem clamp(1rem, 3vw, 2rem)', color: 'var(--text-light)' }}>

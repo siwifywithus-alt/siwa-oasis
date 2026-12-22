@@ -913,7 +913,8 @@ export default async function CanonicalVanityPage({
       // shell's WhatsApp button opens a dead chat.
       const whatsappDigits =
         normalizePhoneValue(
-          identity.whatsapp ||
+          cd?.social_whatsapp ||
+            identity.whatsapp ||
             identity.whatsapp_number ||
             cd?.whatsapp ||
             business.vendor_phone ||
@@ -949,6 +950,8 @@ export default async function CanonicalVanityPage({
               }}
               showPlatformNav={ss.show_platform_nav !== false}
               showPlatformFooter={ss.show_platform_footer !== false}
+              socialLinks={Array.isArray(cd?.website_social_links) ? cd.website_social_links : []}
+              showSocialBar={cd?.show_website_social_bar !== false}
               platform={{ name: 'SiWiFy' }}
             >
               <MinisiteBuilderRenderer

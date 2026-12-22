@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { SOCIAL_PLATFORM_META, type SocialPlatform, type SlideSocialLink } from '@/lib/slide-typography';
 
 interface SectionControl {
   id: string;
@@ -25,6 +26,9 @@ interface MinisiteSettings {
   social_title?: string;
   social_description?: string;
   social_show_siwify_badge?: boolean;
+  show_website_social_bar?: boolean;
+  social_whatsapp?: string;
+  website_social_links?: SlideSocialLink[];
 }
 
 const COLOR_PRESETS = [
@@ -124,6 +128,9 @@ export default function VendorMinisitePage() {
         social_title: customDataInit.social_title || biz.name_ar || biz.name || '',
         social_description: customDataInit.social_description || customDataInit.tagline || '',
         social_show_siwify_badge: customDataInit.social_show_siwify_badge !== false,
+        show_website_social_bar: customDataInit.show_website_social_bar !== false,
+        social_whatsapp: customDataInit.social_whatsapp || customDataInit.whatsapp || '',
+        website_social_links: Array.isArray(customDataInit.website_social_links) ? customDataInit.website_social_links : [],
       });
 
       const settingsResponse = await fetch('/api/vendor/minisite/settings');
@@ -136,6 +143,9 @@ export default function VendorMinisitePage() {
           social_title: savedSettings.social_title || current.social_title,
           social_description: savedSettings.social_description || current.social_description,
           social_show_siwify_badge: savedSettings.social_show_siwify_badge ?? current.social_show_siwify_badge,
+          show_website_social_bar: savedSettings.show_website_social_bar ?? current.show_website_social_bar,
+          social_whatsapp: savedSettings.social_whatsapp ?? current.social_whatsapp,
+          website_social_links: Array.isArray(savedSettings.website_social_links) ? savedSettings.website_social_links : current.website_social_links,
         } : current);
       }
 
@@ -216,6 +226,9 @@ export default function VendorMinisitePage() {
           social_title: settings?.social_title,
           social_description: settings?.social_description,
           social_show_siwify_badge: settings?.social_show_siwify_badge !== false,
+          show_website_social_bar: settings?.show_website_social_bar !== false,
+          social_whatsapp: settings?.social_whatsapp || '',
+          website_social_links: settings?.website_social_links || [],
         }),
       });
       setSavedMsg('✓ Settings saved');
@@ -434,6 +447,124 @@ export default function VendorMinisitePage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Website WhatsApp & Social Media Links (Optional Dashboard Toggle) */}
+        <div className="ms-card">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+            <div>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0f172a', marginBottom: '0.2rem' }}>
+                💬 Website WhatsApp & Social Media Bar (Optional)
+              </h2>
+              <p style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, margin: 0 }}>
+                Enable or disable direct WhatsApp & social media buttons on your public website.
+              </p>
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.78rem', fontWeight: 800, color: '#0f172a', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={settings?.show_website_social_bar !== false}
+                onChange={e => setSettings(p => p ? { ...p, show_website_social_bar: e.target.checked } : p)}
+              />
+              Show on Website
+            </label>
+          </div>
+
+          <div style={{ marginBottom: '0.9rem' }}>
+            <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#334155', marginBottom: '0.35rem' }}>
+              Direct WhatsApp Number (with country code, e.g. 2010xxxxxxxx)
+            </label>
+            <input
+              type="text"
+              value={settings?.social_whatsapp || ''}
+              onChange={e => setSettings(p => p ? { ...p, social_whatsapp: e.target.value } : p)}
+              placeholder="2010xxxxxxxx"
+              style={{ width: '100%', maxWidth: 360, padding: '0.55rem 0.75rem', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.78rem' }}
+            />
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.8rem' }}>
+            {(['whatsapp', 'facebook', 'instagram', 'youtube', 'tiktok', 'x', 'linkedin', 'website'] as SocialPlatform[]).map(plat => {
+              const meta = SOCIAL_PLATFORM_META[plat];
+              return (
+                <button
+                  key={plat}
+                  type="button"
+                  onClick={() => {
+                    const next: SlideSocialLink = {
+                      id: `wsoc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+                      platform: plat,
+                      url: '',
+                      label: meta.label,
+                    };
+                    setSettings(p => p ? { ...p, website_social_links: [...(p.website_social_links || []), next] } : p);
+                  }}
+                  style={{
+                    background: '#f8fafc',
+                    border: `1px solid ${meta.color}55`,
+                    color: '#0f172a',
+                    padding: '0.35rem 0.75rem',
+                    borderRadius: 999,
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                  }}
+                >
+                  <i className={meta.icon} style={{ color: meta.color }} /> + {meta.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {(settings?.website_social_links || []).length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {(settings?.website_social_links || []).map((link, idx) => {
+                const meta = SOCIAL_PLATFORM_META[link.platform] || SOCIAL_PLATFORM_META.website;
+                const updateLink = (patch: Partial<SlideSocialLink>) => {
+                  setSettings(p => p ? {
+                    ...p,
+                    website_social_links: (p.website_social_links || []).map((item, i) => (i === idx ? { ...item, ...patch } : item)),
+                  } : p);
+                };
+                return (
+                  <div key={link.id} style={{ display: 'grid', gridTemplateColumns: '130px 1.5fr 1fr 34px', gap: '0.45rem', alignItems: 'center' }}>
+                    <select
+                      value={link.platform}
+                      onChange={e => updateLink({ platform: e.target.value as SocialPlatform })}
+                      style={{ padding: '0.45rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.76rem' }}
+                    >
+                      {(Object.keys(SOCIAL_PLATFORM_META) as SocialPlatform[]).map(k => (
+                        <option key={k} value={k}>{SOCIAL_PLATFORM_META[k].label}</option>
+                      ))}
+                    </select>
+                    <input
+                      value={link.url}
+                      onChange={e => updateLink({ url: e.target.value })}
+                      placeholder={meta.placeholder}
+                      style={{ padding: '0.45rem 0.65rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.76rem' }}
+                    />
+                    <input
+                      value={link.label || ''}
+                      onChange={e => updateLink({ label: e.target.value })}
+                      placeholder={meta.label}
+                      style={{ padding: '0.45rem 0.65rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.76rem' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSettings(p => p ? { ...p, website_social_links: (p.website_social_links || []).filter((_, i) => i !== idx) } : p)}
+                      style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: 8, height: 32, cursor: 'pointer', fontWeight: 800 }}
+                      title="Remove"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Section Visibility & Ordering */}

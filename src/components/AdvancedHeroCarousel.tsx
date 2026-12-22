@@ -40,6 +40,7 @@ interface Slide extends SlideTextStyling, YouTubeCaptionSettings {
   blocks?: SlideBlock[];
   /** Optional per-slide social media links added by admin. */
   socialLinks?: SlideSocialLink[];
+  showSocialLinks?: boolean;
 }
 
 interface AdvancedCarouselProps {
@@ -513,7 +514,7 @@ export default function AdvancedHeroCarousel({
                 {slide.ctaText} <span aria-hidden="true">{slideCtaDir === 'rtl' ? '←' : '→'}</span>
               </div>
             )}
-            <SlideSocialLinksBar links={slide.socialLinks} align={slideAlign} insideAnchor />
+            <SlideSocialLinksBar links={slide.showSocialLinks === false ? [] : slide.socialLinks} align={slideAlign} insideAnchor />
           </div>
         </a>
       ) : (
@@ -597,7 +598,7 @@ export default function AdvancedHeroCarousel({
                 {slide.ctaText} <span aria-hidden="true">{slideCtaDir === 'rtl' ? '←' : '→'}</span>
               </div>
             )}
-            <SlideSocialLinksBar links={slide.socialLinks} align={slideAlign} insideAnchor={false} />
+            <SlideSocialLinksBar links={slide.showSocialLinks === false ? [] : slide.socialLinks} align={slideAlign} insideAnchor={false} />
           </div>
         </div>
       )}

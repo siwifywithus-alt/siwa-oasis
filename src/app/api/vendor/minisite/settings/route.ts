@@ -34,6 +34,9 @@ export async function PATCH(req: NextRequest) {
       social_title,
       social_description,
       social_show_siwify_badge,
+      show_website_social_bar,
+      social_whatsapp,
+      website_social_links,
     } = await req.json();
 
     let canEditLabels = false;
@@ -62,6 +65,9 @@ export async function PATCH(req: NextRequest) {
       ...(social_title !== undefined ? { social_title: typeof social_title === 'string' ? social_title.trim().slice(0, 120) : '' } : {}),
       ...(social_description !== undefined ? { social_description: typeof social_description === 'string' ? social_description.trim().slice(0, 260) : '' } : {}),
       ...(social_show_siwify_badge !== undefined ? { social_show_siwify_badge: Boolean(social_show_siwify_badge) } : {}),
+      ...(show_website_social_bar !== undefined ? { show_website_social_bar: Boolean(show_website_social_bar) } : {}),
+      ...(social_whatsapp !== undefined ? { social_whatsapp: typeof social_whatsapp === 'string' ? social_whatsapp.trim().slice(0, 40) : '' } : {}),
+      ...(Array.isArray(website_social_links) ? { website_social_links: website_social_links.slice(0, 10) } : {}),
     };
 
     const normalizedDomain = typeof custom_domain === 'string' && custom_domain.trim()
@@ -137,6 +143,9 @@ export async function GET(req: NextRequest) {
       social_title: customData.social_title || '',
       social_description: customData.social_description || customData.tagline || '',
       social_show_siwify_badge: customData.social_show_siwify_badge !== false,
+      show_website_social_bar: customData.show_website_social_bar !== false,
+      social_whatsapp: customData.social_whatsapp || customData.whatsapp || '',
+      website_social_links: Array.isArray(customData.website_social_links) ? customData.website_social_links : [],
       minisite_color:  biz.minisite_color || '#D4AF37',
       minisite_font:   biz.minisite_font  || 'Inter',
       is_published:    !!biz.is_published,

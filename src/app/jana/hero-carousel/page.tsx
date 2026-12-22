@@ -45,6 +45,7 @@ interface CarouselSlide extends SlideTextStyling, YouTubeCaptionSettings {
   // rendered by SlideInfoBlocksOverlay on the live minisite.
   blocks?: SlideBlock[];
   socialLinks?: SlideSocialLink[];
+  showSocialLinks?: boolean;
   // source tracks where this slide came from (for display only)
   _source?: 'manual' | 'business' | 'journey' | 'investment' | 'workflow';
   isOverride?: boolean;
@@ -862,6 +863,7 @@ function HeroCarouselManagerContent() {
     ytTranslationDir: 'rtl',
     blocks: [],
     socialLinks: [],
+    showSocialLinks: true,
   };
 
   const [formData, setFormData] = useState<Partial<CarouselSlide>>(defaultFormData);
@@ -2001,8 +2003,14 @@ function HeroCarouselManagerContent() {
               {/* ── PER-SLIDE SOCIAL MEDIA LINKS ─────────────────────── */}
               <div style={{ gridColumn: '1 / -1', background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: '1rem' }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                  <div style={{ color: '#D4AF37', fontSize: '0.72rem', fontWeight: 900, letterSpacing: '1.5px' }}>
-                    🔗 {t('SOCIAL MEDIA LINKS ON THIS SLIDE (Optional — 1 or more)', 'روابط التواصل الاجتماعي على هذه الشريحة (اختياري — رابط أو أكثر)')}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+                    <div style={{ color: '#D4AF37', fontSize: '0.72rem', fontWeight: 900, letterSpacing: '1.5px' }}>
+                      🔗 {t('SOCIAL MEDIA & WHATSAPP ON THIS SLIDE (Optional)', 'روابط التواصل والواتساب على هذه الشريحة (اختياري)')}
+                    </div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#e2e8f0', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                      <input type="checkbox" checked={formData.showSocialLinks !== false} onChange={e => setFormData(p => ({ ...p, showSocialLinks: e.target.checked }))} />
+                      {t('Show on Slide', 'إظهار على الشريحة')}
+                    </label>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                     {(['facebook', 'instagram', 'whatsapp', 'youtube', 'tiktok', 'website'] as SocialPlatform[]).map((plat) => {
