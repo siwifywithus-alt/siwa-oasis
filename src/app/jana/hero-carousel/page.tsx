@@ -14,9 +14,12 @@ import {
   CAROUSEL_FONT_OPTIONS,
   YOUTUBE_CAPTION_LANGUAGES,
   YOUTUBE_TRANSLATION_LANGUAGES,
+  SOCIAL_PLATFORM_META,
   type SlideTextStyling,
   type YouTubeCaptionSettings,
   type TextDirection,
+  type SocialPlatform,
+  type SlideSocialLink,
 } from '@/lib/slide-typography';
 
 interface CarouselSlide extends SlideTextStyling, YouTubeCaptionSettings {
@@ -41,6 +44,7 @@ interface CarouselSlide extends SlideTextStyling, YouTubeCaptionSettings {
   // Admin-placed info blocks (caption pill / field labels / values / pairs)
   // rendered by SlideInfoBlocksOverlay on the live minisite.
   blocks?: SlideBlock[];
+  socialLinks?: SlideSocialLink[];
   // source tracks where this slide came from (for display only)
   _source?: 'manual' | 'business' | 'journey' | 'investment' | 'workflow';
   isOverride?: boolean;
@@ -857,6 +861,7 @@ function HeroCarouselManagerContent() {
     ytTranslationFont: "'Cairo', sans-serif",
     ytTranslationDir: 'rtl',
     blocks: [],
+    socialLinks: [],
   };
 
   const [formData, setFormData] = useState<Partial<CarouselSlide>>(defaultFormData);
@@ -1991,6 +1996,131 @@ function HeroCarouselManagerContent() {
                 <input type="range" min="0" max="1" step="0.05" value={formData.overlayOpacity ?? 0.4} onChange={e => setFormData(p => ({ ...p, overlayOpacity: parseFloat(e.target.value) }))}
                   style={{ width: '100%', accentColor: '#D4AF37' }} />
                 <div style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '0.25rem' }}>{Math.round((formData.overlayOpacity ?? 0.4) * 100)}% dark overlay</div>
+              </div>
+
+              {/* ── PER-SLIDE SOCIAL MEDIA LINKS ─────────────────────── */}
+              <div style={{ gridColumn: '1 / -1', background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: '1rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                  <div style={{ color: '#D4AF37', fontSize: '0.72rem', fontWeight: 900, letterSpacing: '1.5px' }}>
+                    🔗 {t('SOCIAL MEDIA LINKS ON THIS SLIDE (Optional — 1 or more)', 'روابط التواصل الاجتماعي على هذه الشريحة (اختياري — رابط أو أكثر)')}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                    {(['facebook', 'instagram', 'whatsapp', 'youtube', 'tiktok', 'website'] as SocialPlatform[]).map((plat) => {
+                      const meta = SOCIAL_PLATFORM_META[plat];
+                      return (
+                        <button
+                          key={plat}
+                          type="button"
+                          onClick={() => {
+                            const next: SlideSocialLink = {
+                              id: `soc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+                              platform: plat,
+                              url: '',
+                              label: meta.label,
+                              color: '#ffffff',
+                              bgColor: 'rgba(15, 23, 42, 0.72)',
+                              fontSize: 0.78,
+                              textDir: 'auto',
+                            };
+                            setFormData(p => ({ ...p, socialLinks: [...(p.socialLinks || []), next] }));
+                          }}
+                          style={{
+                            background: 'rgba(255,255,255,0.06)',
+                            border: `1px solid ${meta.color}66`,
+                            color: '#f8fafc',
+                            padding: '0.3rem 0.6rem',
+                            borderRadius: 999,
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.3rem',
+                          }}
+                        >
+                          <i className={meta.icon} style={{ color: meta.color }}></i> + {meta.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {(formData.socialLinks || []).length === 0 ? (
+                  <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>
+                    {t('No social links on this slide yet. Click any platform button above to add one or more.', 'لا توجد روابط تواصل على هذه الشريحة بعد. اضغط على أي منصة أعلاه لإضافة رابط أو أكثر.')}
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                    {(formData.socialLinks || []).map((link, idx) => {
+                      const meta = SOCIAL_PLATFORM_META[link.platform] || SOCIAL_PLATFORM_META.website;
+                      const updateLink = (patch: Partial<SlideSocialLink>) => {
+                        setFormData(p => ({
+                          ...p,
+                          socialLinks: (p.socialLinks || []).map((item, i) => (i === idx ? { ...item, ...patch } : item)),
+                        }));
+                      };
+                      return (
+                        <div key={link.id} style={{ display: 'grid', gridTemplateColumns: '130px 1.4fr 1fr 70px 70px 75px 34px', gap: '0.45rem', alignItems: 'center', background: 'rgba(2,6,23,0.45)', padding: '0.5rem', borderRadius: 8, border: '1px solid rgba(255,255,255,0.06)' }}>
+                          <select
+                            value={link.platform}
+                            onChange={e => updateLink({ platform: e.target.value as SocialPlatform })}
+                            style={{ padding: '0.4rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#fff', fontSize: '0.74rem' }}
+                          >
+                            {(Object.keys(SOCIAL_PLATFORM_META) as SocialPlatform[]).map(k => (
+                              <option key={k} value={k}>{SOCIAL_PLATFORM_META[k].label}</option>
+                            ))}
+                          </select>
+                          <input
+                            value={link.url}
+                            onChange={e => updateLink({ url: e.target.value })}
+                            placeholder={meta.placeholder}
+                            style={{ padding: '0.4rem 0.55rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#fff', fontSize: '0.74rem' }}
+                          />
+                          <input
+                            value={link.label || ''}
+                            onChange={e => updateLink({ label: e.target.value })}
+                            placeholder={meta.label}
+                            style={{ padding: '0.4rem 0.55rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#fff', fontSize: '0.74rem' }}
+                          />
+                          <input
+                            type="color"
+                            title="Text color"
+                            value={link.color || '#ffffff'}
+                            onChange={e => updateLink({ color: e.target.value })}
+                            style={{ width: '100%', height: 30, border: 'none', borderRadius: 4, background: 'none', cursor: 'pointer' }}
+                          />
+                          <input
+                            type="number"
+                            min="0.5"
+                            max="2"
+                            step="0.05"
+                            title="Font size (rem)"
+                            value={link.fontSize ?? 0.78}
+                            onChange={e => updateLink({ fontSize: parseFloat(e.target.value) || 0.78 })}
+                            style={{ padding: '0.4rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#fff', fontSize: '0.74rem' }}
+                          />
+                          <select
+                            value={link.textDir || 'auto'}
+                            onChange={e => updateLink({ textDir: e.target.value as TextDirection })}
+                            style={{ padding: '0.4rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}
+                          >
+                            <option value="auto">Auto</option>
+                            <option value="rtl">RTL</option>
+                            <option value="ltr">LTR</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => setFormData(p => ({ ...p, socialLinks: (p.socialLinks || []).filter((_, i) => i !== idx) }))}
+                            style={{ background: 'rgba(239,68,68,0.15)', color: '#fca5a5', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 6, height: 30, cursor: 'pointer', fontWeight: 800 }}
+                            title="Remove link"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* ── TEXT STYLING (EVERY TEXT ON CAROUSEL & SLIDE) ────── */}

@@ -6,7 +6,8 @@ import YouTubeCarouselPlayer from './YouTubeCarouselPlayer';
 import SlideInfoBlocksOverlay from './SlideInfoBlocksOverlay';
 import type { SlideBlock, SlideFieldsIndex, FlatFieldsIndex } from '@/lib/slide-blocks';
 import type { ListingKind } from '@/lib/listing-kind';
-import type { SlideTextStyling, YouTubeCaptionSettings, CarouselVisualSettings } from '@/lib/slide-typography';
+import type { SlideTextStyling, YouTubeCaptionSettings, CarouselVisualSettings, SlideSocialLink } from '@/lib/slide-typography';
+import { SOCIAL_PLATFORM_META } from '@/lib/slide-typography';
 
 interface Slide extends SlideTextStyling, YouTubeCaptionSettings {
   id: string;
@@ -37,6 +38,8 @@ interface Slide extends SlideTextStyling, YouTubeCaptionSettings {
    * layout). The slide is still a media backdrop — blocks are the overlay.
    */
   blocks?: SlideBlock[];
+  /** Optional per-slide social media links added by admin. */
+  socialLinks?: SlideSocialLink[];
 }
 
 interface AdvancedCarouselProps {
@@ -501,6 +504,7 @@ export default function AdvancedHeroCarousel({
                 {slide.ctaText} <span aria-hidden="true">{slideCtaDir === 'rtl' ? '←' : '→'}</span>
               </div>
             )}
+            <SlideSocialLinksBar links={slide.socialLinks} align={slideAlign} insideAnchor />
           </div>
         </a>
       ) : (
@@ -584,6 +588,7 @@ export default function AdvancedHeroCarousel({
                 {slide.ctaText} <span aria-hidden="true">{slideCtaDir === 'rtl' ? '←' : '→'}</span>
               </div>
             )}
+            <SlideSocialLinksBar links={slide.socialLinks} align={slideAlign} insideAnchor={false} />
           </div>
         </div>
       )}
@@ -853,6 +858,89 @@ function SlideMedia({ slide, animation, isActive, muted, canInitYT = true, water
       backgroundColor: slide.bgColor || '#000',
       animation: isActive && animation === 'kenburns' && !reduceMotion ? 'kenburns-advanced 20s infinite' : 'none'
     }} />
+  );
+}
+
+function SlideSocialLinksBar({
+  links,
+  align,
+  insideAnchor,
+}: {
+  links?: SlideSocialLink[];
+  align: 'center' | 'left' | 'right';
+  insideAnchor: boolean;
+}) {
+  const valid = (links || []).filter((l) => l && typeof l.url === 'string' && l.url.trim().length > 0);
+  if (valid.length === 0) return null;
+
+  const justifyContent = align === 'center' ? 'center' : align === 'left' ? 'flex-start' : 'flex-end';
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '0.5rem',
+        marginTop: '1rem',
+        justifyContent,
+        pointerEvents: 'auto',
+      }}
+    >
+      {valid.map((item) => {
+        const meta = SOCIAL_PLATFORM_META[item.platform] || SOCIAL_PLATFORM_META.website;
+        const label = item.label?.trim() || meta.label;
+        const style: React.CSSProperties = {
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '0.45rem',
+          padding: '0.45rem 0.9rem',
+          borderRadius: '999px',
+          background: item.bgColor || 'rgba(15, 23, 42, 0.72)',
+          border: `1px solid ${meta.color}88`,
+          color: item.color || '#ffffff',
+          fontSize: item.fontSize && item.fontSize > 0 ? `${item.fontSize}rem` : '0.78rem',
+          fontWeight: 700,
+          textDecoration: 'none',
+          backdropFilter: 'blur(8px)',
+          cursor: 'pointer',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+        };
+
+        if (insideAnchor) {
+          return (
+            <button
+              key={item.id}
+              type="button"
+              dir={item.textDir || 'auto'}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                window.open(item.url, '_blank', 'noopener,noreferrer');
+              }}
+              style={style}
+            >
+              <i className={meta.icon} style={{ color: meta.color }}></i>
+              <span>{label}</span>
+            </button>
+          );
+        }
+
+        return (
+          <a
+            key={item.id}
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            dir={item.textDir || 'auto'}
+            onClick={(e) => e.stopPropagation()}
+            style={style}
+          >
+            <i className={meta.icon} style={{ color: meta.color }}></i>
+            <span>{label}</span>
+          </a>
+        );
+      })}
+    </div>
   );
 }
 

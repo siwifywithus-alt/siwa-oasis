@@ -109,3 +109,36 @@ export function resolveDir(dir?: TextDirection, fallback: TextDirection = 'auto'
   if (dir === 'rtl' || dir === 'ltr' || dir === 'auto') return dir;
   return fallback;
 }
+
+export type SocialPlatform =
+  | 'facebook'
+  | 'instagram'
+  | 'whatsapp'
+  | 'youtube'
+  | 'tiktok'
+  | 'x'
+  | 'linkedin'
+  | 'website';
+
+export interface SlideSocialLink {
+  id: string;
+  platform: SocialPlatform;
+  url: string;
+  label?: string;
+  color?: string;
+  bgColor?: string;
+  fontSize?: number;
+  textDir?: TextDirection;
+}
+
+export const SOCIAL_PLATFORM_META: Record<SocialPlatform, { label: string; icon: string; color: string; placeholder: string }> = {
+  facebook:  { label: 'Facebook',  icon: 'fab fa-facebook-f',  color: '#1877F2', placeholder: 'https://facebook.com/...' },
+  instagram: { label: 'Instagram', icon: 'fab fa-instagram',   color: '#E4405F', placeholder: 'https://instagram.com/...' },
+  whatsapp:  { label: 'WhatsApp',  icon: 'fab fa-whatsapp',    color: '#25D366', placeholder: 'https://wa.me/201...' },
+  youtube:   { label: 'YouTube',   icon: 'fab fa-youtube',     color: '#FF0000', placeholder: 'https://youtube.com/@...' },
+  tiktok:    { label: 'TikTok',    icon: 'fab fa-tiktok',      color: '#111111', placeholder: 'https://tiktok.com/@...' },
+  x:         { label: 'X / Twitter', icon: 'fab fa-x-twitter', color: '#0F172A', placeholder: 'https://x.com/...' },
+  linkedin:  { label: 'LinkedIn',  icon: 'fab fa-linkedin-in', color: '#0A66C2', placeholder: 'https://linkedin.com/in/...' },
+  website:   { label: 'Website',   icon: 'fas fa-globe',       color: '#D4AF37', placeholder: 'https://...' },
+};
+
