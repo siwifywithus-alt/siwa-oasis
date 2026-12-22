@@ -12,6 +12,7 @@ import type {
 import AdvancedHeroCarousel from '@/components/AdvancedHeroCarousel';
 import FarmawiInvestmentSimulator from '@/components/farmawi/FarmawiInvestmentSimulator';
 import FarmawiAdvisoryShowcase from '@/components/farmawi/FarmawiAdvisoryShowcase';
+import FarmawiBrokerageContractsSection from '@/components/farmawi/FarmawiBrokerageContractsSection';
 import { getLocalizedSectors } from '@/lib/farmawi-sectors';
 import {
   CHECK_LABELS_I18N,
@@ -979,6 +980,9 @@ export default function FarmawiPortalClient({
               lang={lang}
               defaultSlug=""
             />
+
+            {/* Multi-Template Brokerage Contracts, Percentage/Terms, Unit Media Upload & Execution */}
+            <FarmawiBrokerageContractsSection lang={lang} />
 
             {activeSector && (
               <div id="sector-services-panel" className="bg-white rounded-3xl border border-[#E2D9C5] p-6 sm:p-7 space-y-5 shadow-sm">

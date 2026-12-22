@@ -33,8 +33,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'ownerName and contact are required' }, { status: 400 });
     }
 
-    const prefix = requestType === 'advisory' ? 'ADV' : 'INQ';
+    const prefix = requestType === 'advisory' ? 'ADV' : (body.contractTemplateId ? 'CTR' : 'INQ');
     const refCode = `${prefix}-${Date.now().toString().slice(-6)}`;
+
+    const mediaUrls = Array.isArray(body.mediaUrls) ? body.mediaUrls : [];
+    const contractBlock = body.contractTemplateId
+      ? [
+          `[CONTRACT: ${body.contractTemplateId} | RATE: ${body.commissionRate ?? ''}% | DEAL: ${body.dealValue ?? ''}]`,
+          body.agreedTerms ? `Agreed Terms: ${body.agreedTerms}` : '',
+          mediaUrls.length > 0 ? `MEDIA_JSON:${JSON.stringify(mediaUrls)}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : '';
+
+    const combinedNotes = [body.notes || body.vision || '', contractBlock]
+      .filter(Boolean)
+      .join('\n\n')
+      .trim();
 
     await execute(
       `INSERT INTO farmawi_requests (
@@ -53,7 +69,7 @@ export async function POST(req: NextRequest) {
         body.listingType === 'subscription' ? 'subscription' : 'managed',
         String(body.legalStatus || 'under_licensing'),
         body.unitSlug ? String(body.unitSlug).trim() : null,
-        body.notes || body.vision ? String(body.notes || body.vision).trim() : null,
+        combinedNotes || null,
       ]
     );
 
@@ -82,6 +98,21 @@ export async function PATCH(req: NextRequest) {
     if (reqRow.request_type === 'intake' && reqRow.status !== 'approved') {
       const slug = `unit-${Date.now().toString().slice(-5)}`;
       const title = `${reqRow.area || 'وحدة'} — ${reqRow.location || 'سيوة'}`;
+      let parsedMedia: Array<{ label: string; src: string }> = [
+        { label: title, src: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?q=80&w=1200&auto=format&fit=crop' },
+      ];
+      const mediaMatch = String(reqRow.notes || '').match(/MEDIA_JSON:(\[.*\])/);
+      if (mediaMatch?.[1]) {
+        try {
+          const arr = JSON.parse(mediaMatch[1]);
+          if (Array.isArray(arr) && arr.length > 0) {
+            parsedMedia = arr.map((m: any, idx: number) => ({
+              label: m.label || `${title} #${idx + 1}`,
+              src: m.src,
+            }));
+          }
+        } catch { /* keep fallback */ }
+      }
       await execute(
         `INSERT INTO farmawi_units (
           id, business_id, slug, title, location,
@@ -99,8 +130,8 @@ export async function PATCH(req: NextRequest) {
           reqRow.listing_type === 'subscription' ? 'subscription' : 'managed',
           reqRow.notes || 'سيوة',
           reqRow.notes || 'معتمدة من طلب الإدخال.',
-          JSON.stringify([{ label: title, src: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?q=80&w=1200&auto=format&fit=crop' }]),
-          JSON.stringify({ identity: false, legal: false, boundaries: false, waterSoil: false, access: false, media: false }),
+          JSON.stringify(parsedMedia),
+          JSON.stringify({ identity: false, legal: false, boundaries: false, waterSoil: false, access: false, media: parsedMedia.length > 0 }),
         ]
       );
       await execute(`UPDATE farmawi_requests SET status = 'approved', unit_slug = ? WHERE id = ?`, [slug, id]);
