@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import YouTubeCarouselPlayer from './YouTubeCarouselPlayer';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import YouTubeCarouselPlayer, { type YouTubePlayerHandle } from './YouTubeCarouselPlayer';
 
 interface Slide {
   id: string;
@@ -34,6 +34,7 @@ export default function CinematicHeroCarousel({
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
   const [isMuted, setIsMuted] = useState(true);
+  const ytRef = useRef<YouTubePlayerHandle | null>(null);
 
   // Auto-play
   useEffect(() => {
@@ -118,6 +119,7 @@ export default function CinematicHeroCarousel({
         {slide.type === 'youtube' ? (
           <div style={{ position: 'absolute', inset: 0 }}>
              <YouTubeCarouselPlayer 
+                ref={ytRef}
                 videoId={extractVideoId(slide.mediaUrl)} 
                 isActive={!isTransitioning} 
                 autoplay={true}
@@ -126,7 +128,10 @@ export default function CinematicHeroCarousel({
              />
              {isMuted && (
                 <div 
-                  onClick={() => setIsMuted(false)}
+                  onClick={() => {
+                    ytRef.current?.setMutedSync(false);
+                    setIsMuted(false);
+                  }}
                   style={{ 
                     position: 'absolute', bottom: '10rem', right: '3rem', zIndex: 100,
                     background: 'rgba(212,175,55,0.9)', color: '#fff', padding: '0.5rem 1rem',

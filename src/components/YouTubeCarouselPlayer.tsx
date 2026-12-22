@@ -1,8 +1,13 @@
 'use client';
 // ELITE REBUILD: 2026-05-05-23:55 (Cache Purge)
 
-import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useId, useImperativeHandle, forwardRef } from 'react';
 import type { TextDirection } from '@/lib/slide-typography';
+
+export interface YouTubePlayerHandle {
+  setMutedSync: (nextMuted: boolean) => void;
+  togglePlaySync: () => void;
+}
 
 interface YouTubeCue {
   startSec: number;
@@ -43,7 +48,7 @@ declare global {
   }
 }
 
-export default function YouTubeCarouselPlayer({
+const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPlayerProps>(function YouTubeCarouselPlayer({
   videoId,
   isActive,
   title = 'Video',
@@ -65,7 +70,7 @@ export default function YouTubeCarouselPlayer({
   translationColor = '#FDE68A',
   translationFont,
   translationDir = 'auto',
-}: YouTubeCarouselPlayerProps) {
+}, ref) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -136,9 +141,9 @@ export default function YouTubeCarouselPlayer({
     const el = document.getElementById(containerId.current);
     if (!el) return;
     
-      // Get origin for production compatibility
-      const origin = typeof window !== 'undefined' 
-        ? (process.env.NEXT_PUBLIC_APP_URL || window.location.origin)
+      // Always use exact browser origin so YouTube enablejsapi postMessage commands never mismatch host
+      const origin = typeof window !== 'undefined'
+        ? window.location.origin
         : (process.env.NEXT_PUBLIC_APP_URL || '');
     
     playerRef.current = new window.YT.Player(containerId.current, {
@@ -248,6 +253,34 @@ export default function YouTubeCarouselPlayer({
     }
   }, [muted, isLoaded]);
 
+  useImperativeHandle(ref, () => ({
+    setMutedSync: (nextMuted: boolean) => {
+      const p = playerRef.current;
+      if (!p) return;
+      try {
+        if (nextMuted) {
+          p.mute?.();
+        } else {
+          p.unMute?.();
+          p.setVolume?.(100);
+          p.playVideo?.();
+          setIsPlaying(true);
+        }
+      } catch { /* ignore */ }
+    },
+    togglePlaySync: () => {
+      const p = playerRef.current;
+      if (!p) return;
+      try {
+        if (isPlaying) {
+          p.pauseVideo?.();
+        } else {
+          p.playVideo?.();
+        }
+      } catch { /* ignore */ }
+    },
+  }), [isPlaying]);
+
   const togglePlay = () => {
     if (!playerRef.current) return;
     if (isPlaying) {
@@ -306,8 +339,8 @@ export default function YouTubeCarouselPlayer({
         transition: 'filter 0.8s ease'
       }}></div>
 
-      {/* 🔇 MINIMALIST AUDIO & CC CONTROLS (Bottom Right) */}
-      {!showUpgradeOverlay && (
+      {/* 🔇 MINIMALIST AUDIO & CC CONTROLS (Only when showControls=true; parent carousel renders unified bar when false) */}
+      {!showUpgradeOverlay && showControls && (
         <div
           style={{
             position: 'absolute',
@@ -466,4 +499,6 @@ export default function YouTubeCarouselPlayer({
 
     </div>
   );
-}
+});
+
+export default YouTubeCarouselPlayer;
