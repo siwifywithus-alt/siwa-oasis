@@ -126,6 +126,7 @@ export default function AdvancedHeroCarousel({
   const [isMuted, setIsMuted] = useState(true);
   const [ccEnabled, setCcEnabled] = useState<boolean>(false);
   const activeYtHandleRef = useRef<YouTubePlayerHandle | null>(null);
+  const activeVideoRef = useRef<HTMLVideoElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const progressRef = useRef<NodeJS.Timeout | null>(null);
   const fetchedRef = useRef(false);
@@ -396,6 +397,7 @@ export default function AdvancedHeroCarousel({
               muted={Boolean(isMuted)}
               captionsEnabled={index === currentSlide ? ccEnabled : Boolean(s.ytCaptionsEnabled)}
               ytHandleRef={index === currentSlide ? activeYtHandleRef : undefined}
+              videoRef={index === currentSlide ? activeVideoRef : undefined}
               canInitYT={activeYtRange.has(index)}
               watermarkText={visualSettings.watermarkText}
               reduceMotion={prefersReducedMotion}
@@ -680,35 +682,37 @@ export default function AdvancedHeroCarousel({
           <i className={`fas ${isPaused ? 'fa-play' : 'fa-pause'}`}></i>
         </button>
 
-        {slide.type === 'youtube' && (
+        {(slide.type === 'youtube' || slide.type === 'video' || slide.type === 'embed' || Boolean(slide.embedUrl)) && (
           <>
-            <button
-              type="button"
-              aria-label={ccEnabled ? 'Hide captions' : 'Show captions'}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setCcEnabled((prev) => !prev);
-              }}
-              style={{
-                background: ccEnabled ? '#D4AF37' : 'rgba(15,23,42,0.35)',
-                border: '1px solid rgba(255,255,255,0.22)',
-                color: ccEnabled ? '#0f172a' : '#fff',
-                borderRadius: '999px',
-                cursor: 'pointer',
-                height: '38px',
-                padding: '0 12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backdropFilter: 'blur(8px)',
-                fontSize: '0.72rem',
-                fontWeight: 900,
-              }}
-              title={ccEnabled ? 'Hide captions' : 'Show YouTube captions & translation'}
-            >
-              CC
-            </button>
+            {slide.type === 'youtube' && (
+              <button
+                type="button"
+                aria-label={ccEnabled ? 'Hide captions' : 'Show captions'}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setCcEnabled((prev) => !prev);
+                }}
+                style={{
+                  background: ccEnabled ? '#D4AF37' : 'rgba(15,23,42,0.35)',
+                  border: '1px solid rgba(255,255,255,0.22)',
+                  color: ccEnabled ? '#0f172a' : '#fff',
+                  borderRadius: '999px',
+                  cursor: 'pointer',
+                  height: '38px',
+                  padding: '0 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backdropFilter: 'blur(8px)',
+                  fontSize: '0.72rem',
+                  fontWeight: 900,
+                }}
+                title={ccEnabled ? 'Hide captions' : 'Show YouTube captions & translation'}
+              >
+                CC
+              </button>
+            )}
             <button
               type="button"
               aria-label={isMuted ? 'Unmute video' : 'Mute video'}
@@ -716,7 +720,15 @@ export default function AdvancedHeroCarousel({
                 e.preventDefault();
                 e.stopPropagation();
                 const nextMuted = !isMuted;
-                activeYtHandleRef.current?.setMutedSync(nextMuted);
+                if (slide.type === 'youtube') {
+                  activeYtHandleRef.current?.setMutedSync(nextMuted);
+                } else if (slide.type === 'video' && activeVideoRef.current) {
+                  activeVideoRef.current.muted = nextMuted;
+                  activeVideoRef.current.volume = 1;
+                  if (!nextMuted) {
+                    activeVideoRef.current.play().catch(() => {});
+                  }
+                }
                 setIsMuted(nextMuted);
               }}
               style={{
@@ -764,7 +776,7 @@ export default function AdvancedHeroCarousel({
   );
 }
 
-function SlideMedia({ slide, animation, isActive, muted, captionsEnabled, ytHandleRef, canInitYT = true, watermarkText, reduceMotion = false }: { slide: Slide; animation: string; isActive: boolean; muted: boolean; captionsEnabled?: boolean; ytHandleRef?: React.Ref<YouTubePlayerHandle>; canInitYT?: boolean; watermarkText?: string; reduceMotion?: boolean }) {
+function SlideMedia({ slide, animation, isActive, muted, captionsEnabled, ytHandleRef, videoRef, canInitYT = true, watermarkText, reduceMotion = false }: { slide: Slide; animation: string; isActive: boolean; muted: boolean; captionsEnabled?: boolean; ytHandleRef?: React.Ref<YouTubePlayerHandle>; videoRef?: React.Ref<HTMLVideoElement>; canInitYT?: boolean; watermarkText?: string; reduceMotion?: boolean }) {
   if (slide.type === 'youtube') {
     const ytId = extractYouTubeId(slide.mediaUrl || '');
     if (!ytId) return <div style={{ position: 'absolute', inset: 0, background: '#000' }} />;
@@ -786,7 +798,16 @@ function SlideMedia({ slide, animation, isActive, muted, captionsEnabled, ytHand
     const objectPos = slide.imagePosition || 'center';
     return (
       <div style={{ position: 'absolute', inset: 0, backgroundColor: slide.bgColor || '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <video src={slide.mediaUrl || undefined} autoPlay muted loop style={{ width: '100%', height: '100%', objectFit: objectFit, objectPosition: objectPos }} />
+        <video
+          ref={videoRef}
+          src={slide.mediaUrl || undefined}
+          autoPlay
+          muted={muted}
+          loop
+          playsInline
+          controls={isActive && !muted}
+          style={{ width: '100%', height: '100%', objectFit: objectFit, objectPosition: objectPos }}
+        />
       </div>
     );
   }
@@ -801,7 +822,7 @@ function SlideMedia({ slide, animation, isActive, muted, captionsEnabled, ytHand
     if (isVimeo) {
       const vimeoMatch = embedSrc.match(/vimeo\.com\/(?:video\/)?(\d+)/);
       if (vimeoMatch?.[1]) {
-        vimeoEmbed = `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1&muted=${muted ? 1 : 0}&loop=1&background=1`;
+        vimeoEmbed = `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1&muted=${muted ? 1 : 0}&loop=1`;
       }
     }
 

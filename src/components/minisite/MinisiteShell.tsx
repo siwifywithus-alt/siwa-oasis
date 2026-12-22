@@ -622,7 +622,7 @@ function MinisiteShellChrome({
 
       <main>{children}</main>
 
-      {showSocialBar && ((socialLinks && socialLinks.length > 0) || digits) && (
+      {showSocialBar && ((socialLinks && socialLinks.length > 0) || digits || tel) && (
         <section
           aria-label={ar ? 'تواصل عبر واتساب ومنصات التواصل' : 'WhatsApp & Social Media'}
           style={{
@@ -646,6 +646,26 @@ function MinisiteShellChrome({
               {ar ? 'تواصل مباشر عبر واتساب ومنصات التواصل' : 'Connect on WhatsApp & Social Media'}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+              {tel && (
+                <a
+                  href={`tel:${tel}`}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    padding: '0.5rem 1rem',
+                    borderRadius: 999,
+                    background: '#0f172a',
+                    color: '#D4AF37',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <i className="fas fa-phone-alt" />
+                  <span>{ar ? 'اتصال مباشر' : 'Call Now'}</span>
+                </a>
+              )}
               {digits && !(socialLinks || []).some(l => l.platform === 'whatsapp') && (
                 <a
                   href={`https://wa.me/${digits}`}

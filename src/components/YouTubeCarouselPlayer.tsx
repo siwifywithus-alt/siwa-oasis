@@ -78,6 +78,7 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
   const [cues, setCues] = useState<YouTubeCue[]>([]);
   const [activeCue, setActiveCue] = useState<YouTubeCue | null>(null);
   const playerRef = useRef<any>(null);
+  const skipNextMuteEffectRef = useRef(false);
   const reactId = useId().replace(/:/g, '_');
   const containerId = useRef(`yt-player-${reactId}`);
 
@@ -254,13 +255,16 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
 
   // 4. Handle Mute State Changes
   useEffect(() => {
+    if (skipNextMuteEffectRef.current) {
+      skipNextMuteEffectRef.current = false;
+      return;
+    }
     if (isLoaded && playerRef.current) {
       if (muted) {
-        playerRef.current.mute();
+        playerRef.current.mute?.();
       } else {
-        playerRef.current.unMute();
-        playerRef.current.setVolume(100);
-        console.log("🔊 YouTube Player: unMuted and volume set to 100");
+        playerRef.current.unMute?.();
+        playerRef.current.setVolume?.(100);
       }
     }
   }, [muted, isLoaded]);
@@ -294,6 +298,7 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
             typeof window !== 'undefined' &&
             ('ontouchstart' in window || navigator.maxTouchPoints > 0);
           if (isTouchDevice) {
+            skipNextMuteEffectRef.current = true;
             const t = typeof p.getCurrentTime === 'function' ? Math.floor(p.getCurrentTime()) : 0;
             const iframe = typeof p.getIframe === 'function' ? p.getIframe() : null;
             if (iframe && typeof iframe.src === 'string') {

@@ -1214,9 +1214,32 @@ export default function FarmawiPortalClient({
                       {activeUnit.showCoordinates && activeUnit.coordinates && (
                         <div className="text-xs font-mono">{t.coordsLabel} {activeUnit.coordinates}</div>
                       )}
-                      {activeUnit.showContactButton && activeUnit.contactPhone && (
-                        <a href={`https://wa.me/${encodeURIComponent(activeUnit.contactPhone)}`} target="_blank" rel="noopener noreferrer" className="inline-block px-4 py-2 rounded-xl bg-[#1E6B63] text-white text-xs font-bold">{t.contactDirect}</a>
-                      )}
+                      {activeUnit.showContactButton && activeUnit.contactPhone && (() => {
+                        const cleanDigits = String(activeUnit.contactPhone).replace(/[^\d]/g, '');
+                        const waNum = cleanDigits.startsWith('00')
+                          ? cleanDigits.slice(2)
+                          : cleanDigits.startsWith('0')
+                            ? `2${cleanDigits}`
+                            : cleanDigits;
+                        return (
+                          <div className="flex flex-wrap gap-2">
+                            <a
+                              href={`https://wa.me/${waNum}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16a34a] text-white text-xs font-bold"
+                            >
+                              {t.contactDirect}
+                            </a>
+                            <a
+                              href={`tel:${activeUnit.contactPhone}`}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1C2820] text-[#E6C57B] text-xs font-bold"
+                            >
+                              📞 {lang === 'ar' ? 'اتصال مباشر' : 'Call'}
+                            </a>
+                          </div>
+                        );
+                      })()}
                       <p className="text-[11px] text-[#1C2820]/70">{t.subDisclaimer}</p>
                     </>
                   ) : unlockedCoords[activeUnit.slug] ? (
