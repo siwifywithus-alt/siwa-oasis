@@ -14,7 +14,7 @@ interface UploadedMediaItem {
   label: string;
 }
 
-export default function FarmawiBrokerageContractsSection({ lang }: { lang: FarmawiLang }) {
+export default function FarmawiBrokerageContractsSection({ lang, businessId }: { lang: FarmawiLang; businessId?: string }) {
   const ar = lang === 'ar';
   const [selectedContractId, setSelectedContractId] = useState<string>(BROKERAGE_CONTRACTS[0].id);
   const [expandedId, setExpandedId] = useState<string | null>(BROKERAGE_CONTRACTS[0].id);
@@ -109,6 +109,7 @@ export default function FarmawiBrokerageContractsSection({ lang }: { lang: Farma
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          businessId,
           requestType: 'intake',
           ownerName,
           contact,

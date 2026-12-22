@@ -373,6 +373,7 @@ export default function AdvancedHeroCarousel({
         height,
         position: 'relative',
         overflow: 'hidden',
+        isolation: 'isolate',
         background: '#0f172a',
         fontFamily: slideFontFamily,
         borderRadius: '0',
@@ -403,7 +404,7 @@ export default function AdvancedHeroCarousel({
               reduceMotion={prefersReducedMotion}
             />
             <div style={{
-              position: 'absolute', inset: 0,
+              position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none',
               background: 'linear-gradient(180deg, rgba(15,23,42,0.38) 0%, rgba(15,23,42,0.25) 28%, rgba(15,23,42,0.7) 100%)'
             }} />
           </div>

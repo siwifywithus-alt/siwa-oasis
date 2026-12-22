@@ -374,7 +374,7 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
         inset: 0,
         width: '100%', 
         height: '100%', 
-        pointerEvents: isActive ? 'auto' : 'none',
+        pointerEvents: showControls && isActive ? 'auto' : 'none',
         filter: showUpgradeOverlay ? 'blur(10px) brightness(0.4)' : 'none',
         transition: 'filter 0.8s ease'
       }}></div>

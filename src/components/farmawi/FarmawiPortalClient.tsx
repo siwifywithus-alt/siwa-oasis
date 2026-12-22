@@ -1085,11 +1085,12 @@ export default function FarmawiPortalClient({
             {/* Integrated Agricultural Advisory Article, Per-Service Carousels & Registration */}
             <FarmawiAdvisoryShowcase
               lang={lang}
+              businessId={businessId}
               defaultSlug=""
             />
 
             {/* Multi-Template Brokerage Contracts, Percentage/Terms, Unit Media Upload & Execution */}
-            <FarmawiBrokerageContractsSection lang={lang} />
+            <FarmawiBrokerageContractsSection lang={lang} businessId={businessId} />
 
             {/* Social Media Share Bar (PC & Mobile) */}
             <div id="belahdood-social-share">

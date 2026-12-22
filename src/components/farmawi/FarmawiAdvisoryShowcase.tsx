@@ -595,10 +595,12 @@ const COPY: Record<FarmawiLang, CopyBundle> = {
 
 export default function FarmawiAdvisoryShowcase({
   lang,
+  businessId,
   defaultSlug = '',
   onSuccessRef,
 }: {
   lang: FarmawiLang;
+  businessId?: string;
   defaultSlug?: string;
   onSuccessRef?: (refCode: string) => void;
 }) {
@@ -651,6 +653,7 @@ export default function FarmawiAdvisoryShowcase({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          businessId,
           requestType: 'advisory',
           clientName,
           contact,
