@@ -846,6 +846,8 @@ export default async function CanonicalVanityPage({
           initialUnits={farmawiUnits}
           initialSlides={initialSlides}
           blogs={blogRows}
+          initialCompanyPhone={String(business.vendor_phone || cd?.phone || cd?.basic?.phone || '')}
+          initialCompanyWhatsapp={String(cd?.social_whatsapp || cd?.whatsapp || cd?.basic?.whatsapp || business.vendor_phone || '')}
         />
       );
     }

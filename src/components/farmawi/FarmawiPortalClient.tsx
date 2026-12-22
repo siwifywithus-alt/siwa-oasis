@@ -52,6 +52,8 @@ interface FarmawiPortalClientProps {
   initialSlides?: FarmawiSlideItem[];
   initialUnitSlug?: string | null;
   blogs?: BlogPostItem[];
+  initialCompanyPhone?: string;
+  initialCompanyWhatsapp?: string;
 }
 
 const LAND_FORM_OPTIONS = [
@@ -132,6 +134,8 @@ export default function FarmawiPortalClient({
   initialSlides = [],
   initialUnitSlug = null,
   blogs = [],
+  initialCompanyPhone = '',
+  initialCompanyWhatsapp = '',
 }: FarmawiPortalClientProps) {
   const [lang, setLang] = useState<FarmawiLang>('ar');
   const [units, setUnits] = useState<FarmawiUnit[]>(initialUnits);
@@ -210,6 +214,17 @@ export default function FarmawiPortalClient({
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [adminGateErr, setAdminGateErr] = useState('');
   const [adminTab, setAdminTab] = useState<'units' | 'slides' | 'intake' | 'otk' | 'contracts' | 'recovery'>('units');
+  const [companyPhone, setCompanyPhone] = useState(initialCompanyPhone);
+  const [companyWhatsapp, setCompanyWhatsapp] = useState(initialCompanyWhatsapp);
+  const [savingContact, setSavingContact] = useState(false);
+
+  const companyWaDigits = useMemo(() => {
+    const clean = String(companyWhatsapp || companyPhone || '').replace(/[^\d]/g, '');
+    if (!clean) return '';
+    if (clean.startsWith('00')) return clean.slice(2);
+    if (clean.startsWith('0')) return `2${clean}`;
+    return clean;
+  }, [companyWhatsapp, companyPhone]);
   const [newSlideType, setNewSlideType] = useState<'youtube' | 'image'>('youtube');
   const [newSlideUrl, setNewSlideUrl] = useState('');
   const [newSlideTitle, setNewSlideTitle] = useState('');
@@ -675,6 +690,31 @@ export default function FarmawiPortalClient({
             <button type="button" onClick={() => setIntakeOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">{t.navIntake}</button>
             <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">{t.navAdvisory}</button>
             <button type="button" onClick={() => setContractOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#1E6B63] hover:opacity-95 text-white transition">{t.navContract}</button>
+            {companyWaDigits && (
+              <a
+                href={`https://wa.me/${companyWaDigits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2 rounded-xl bg-[#16a34a] hover:opacity-95 text-white transition"
+              >
+                💬 {lang === 'ar' ? 'واتساب' : 'WhatsApp'}
+              </a>
+            )}
+            {companyPhone && (
+              <a
+                href={`tel:${companyPhone}`}
+                className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition"
+              >
+                📞 {lang === 'ar' ? 'اتصال' : 'Call'}
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('siwify:install-app'))}
+              className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#E6C57B] transition"
+            >
+              📲 {lang === 'ar' ? 'التطبيق' : 'App'}
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -711,6 +751,35 @@ export default function FarmawiPortalClient({
             </div>
           </nav>
           <div className="flex lg:hidden items-center gap-1.5">
+            {companyWaDigits && (
+              <a
+                href={`https://wa.me/${companyWaDigits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2 py-1.5 rounded-xl bg-[#16a34a] text-white text-xs font-extrabold"
+                aria-label="WhatsApp"
+              >
+                💬
+              </a>
+            )}
+            {companyPhone && (
+              <a
+                href={`tel:${companyPhone}`}
+                className="px-2 py-1.5 rounded-xl bg-white/10 text-white text-xs font-extrabold"
+                aria-label="Call"
+              >
+                📞
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('siwify:install-app'))}
+              className="px-2 py-1.5 rounded-xl bg-white/10 text-[#E6C57B] text-xs font-extrabold"
+              aria-label="Install App"
+              title={lang === 'ar' ? 'تثبيت التطبيق' : 'Install App'}
+            >
+              📲
+            </button>
             <div className="inline-flex items-center rounded-xl bg-white/10 p-0.5 border border-white/15" role="group" aria-label="Language switcher">
               {FARMAWI_LANG_OPTIONS.map((opt) => (
                 <button
@@ -1306,9 +1375,23 @@ export default function FarmawiPortalClient({
             <div className="font-extrabold text-sm text-white">{lang === 'ar' ? businessName : t.brandFallback}</div>
             <div className="text-[#F6F2E9]/75">{t.footerSub}</div>
           </div>
-          <div className="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 space-y-1">
+          <div className="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 space-y-2">
             <div className="font-bold text-[#C0903C]">{t.footerPartner}</div>
             <div className="text-[#F6F2E9]/80">{t.footerPartnerDesc}</div>
+            {(companyWaDigits || companyPhone) && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {companyWaDigits && (
+                  <a href={`https://wa.me/${companyWaDigits}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-xl bg-[#16a34a] text-white font-bold">
+                    💬 {lang === 'ar' ? 'واتساب الشركة' : 'Company WhatsApp'}
+                  </a>
+                )}
+                {companyPhone && (
+                  <a href={`tel:${companyPhone}`} className="px-3 py-1.5 rounded-xl bg-white/15 text-white font-bold">
+                    📞 {companyPhone}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </footer>
@@ -1489,6 +1572,38 @@ export default function FarmawiPortalClient({
                     <div className="text-[11px] text-[#1E6B63]">{t.kpiAdminRecovery}</div>
                     <div className="text-lg font-extrabold text-[#1E6B63] mt-0.5">{totalRecoveryEgp.toLocaleString(t.localeNum)} {t.currency}</div>
                   </div>
+                </div>
+
+                {/* Company Direct Phone & WhatsApp Settings */}
+                <div className="p-4 rounded-2xl bg-[#F6F2E9] border border-[#E2D9C5] flex flex-wrap items-end gap-3">
+                  <label className="flex-1 min-w-[180px] space-y-1">
+                    <span className="font-bold text-[#1C2820]">{lang === 'ar' ? 'رقم الاتصال المباشر للشركة' : 'Company Direct Call Phone'}</span>
+                    <input value={companyPhone} onChange={(e) => setCompanyPhone(e.target.value)} placeholder="010xxxxxxxx" className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2D9C5] font-mono" />
+                  </label>
+                  <label className="flex-1 min-w-[180px] space-y-1">
+                    <span className="font-bold text-[#1C2820]">{lang === 'ar' ? 'رقم واتساب الشركة' : 'Company WhatsApp Number'}</span>
+                    <input value={companyWhatsapp} onChange={(e) => setCompanyWhatsapp(e.target.value)} placeholder="2010xxxxxxxx" className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2D9C5] font-mono" />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={savingContact}
+                    onClick={async () => {
+                      setSavingContact(true);
+                      try {
+                        const res = await fetch('/api/farmawi/contact', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json', 'x-farmawi-pin': adminPin },
+                          body: JSON.stringify({ businessId, phone: companyPhone, whatsapp: companyWhatsapp }),
+                        });
+                        if (res.ok) notify(lang === 'ar' ? 'تم حفظ رقم الاتصال والواتساب' : 'Company contact saved');
+                      } finally {
+                        setSavingContact(false);
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-[#1E6B63] text-white font-bold"
+                  >
+                    {savingContact ? '...' : (lang === 'ar' ? 'حفظ أرقام التواصل' : 'Save Contact')}
+                  </button>
                 </div>
 
                 {/* CPanel Tabs */}

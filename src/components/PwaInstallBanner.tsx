@@ -57,8 +57,19 @@ export default function PwaInstallBanner({ ar = true }: { ar?: boolean }) {
     };
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-  }, []);
+    const onOpenInstall = () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt().catch(() => {});
+      } else {
+        setGuideOpen(true);
+      }
+    };
+    window.addEventListener('siwify:install-app', onOpenInstall);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('siwify:install-app', onOpenInstall);
+    };
+  }, [deferredPrompt]);
 
   if (isStandalone) return null;
 
@@ -98,7 +109,7 @@ export default function PwaInstallBanner({ ar = true }: { ar?: boolean }) {
             position: 'fixed',
             bottom: '1rem',
             left: '1rem',
-            zIndex: 9980,
+            zIndex: 9990,
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.45rem',
