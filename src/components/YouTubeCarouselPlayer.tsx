@@ -150,22 +150,34 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
       videoId: videoId,
       playerVars: {
         autoplay: autoplay && isActive ? 1 : 0,
-        controls: 0,
+        controls: 1,
         modestbranding: 1,
         rel: 0,
         showinfo: 0,
         iv_load_policy: 3,
-        mute: 1, // REQUIRED for autoplay in all modern browsers
+        mute: muted ? 1 : 0, // Respect current mute state (muted=1 only for initial autoplay)
         enablejsapi: 1,
-          origin: origin,
+        origin: origin,
         playsinline: 1
       },
       events: {
         onReady: (event: any) => {
           setIsLoaded(true);
-            console.log('✓ YouTube Player Ready:', videoId);
+          try {
+            const iframe = event.target.getIframe?.();
+            if (iframe) {
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('playsinline', '1');
+            }
+          } catch { /* ignore */ }
+          console.log('✓ YouTube Player Ready:', videoId);
           if (isActive && autoplay) {
-            event.target.mute();
+            if (muted) {
+              event.target.mute();
+            } else {
+              event.target.unMute();
+              event.target.setVolume(100);
+            }
             event.target.playVideo();
             setIsPlaying(true);
           } else {
@@ -258,6 +270,14 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
       const p = playerRef.current;
       if (!p) return;
       try {
+        // Unlock mobile audio context synchronously inside user gesture
+        if (!nextMuted && typeof window !== 'undefined') {
+          const AudioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          }
+        }
         if (nextMuted) {
           p.mute?.();
         } else {
@@ -265,6 +285,19 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
           p.setVolume?.(100);
           p.playVideo?.();
           setIsPlaying(true);
+
+          // Mobile Safari/Chrome fallback: if browser still blocks cross-origin unMute,
+          // reload current video at current time with mute=0 inside the active session.
+          setTimeout(() => {
+            try {
+              if (playerRef.current && typeof playerRef.current.isMuted === 'function' && playerRef.current.isMuted()) {
+                const t = typeof playerRef.current.getCurrentTime === 'function' ? Math.floor(playerRef.current.getCurrentTime()) : 0;
+                playerRef.current.unMute?.();
+                playerRef.current.setVolume?.(100);
+                playerRef.current.loadVideoById?.({ videoId, startSeconds: t });
+              }
+            } catch { /* ignore */ }
+          }, 260);
         }
       } catch { /* ignore */ }
     },
@@ -334,7 +367,7 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
         width: '120vw', 
         height: '120vh', 
         transform: 'translate(-50%, -50%)',
-        pointerEvents: 'none', // PREVENT USER INTERFERENCE
+        pointerEvents: isActive ? 'auto' : 'none',
         filter: showUpgradeOverlay ? 'blur(10px) brightness(0.4)' : 'none',
         transition: 'filter 0.8s ease'
       }}></div>
