@@ -2,6 +2,14 @@
 // ELITE REBUILD: 2026-05-05-23:55 (Cache Purge)
 
 import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
+import type { TextDirection } from '@/lib/slide-typography';
+
+interface YouTubeCue {
+  startSec: number;
+  endSec: number;
+  text: string;
+  translatedText?: string;
+}
 
 interface YouTubeCarouselPlayerProps {
   videoId: string;
@@ -11,6 +19,20 @@ interface YouTubeCarouselPlayerProps {
   autoplay?: boolean;
   muted?: boolean;
   maxDuration?: number;
+  captionsEnabled?: boolean;
+  captionLang?: string;
+  translationLang?: string;
+  showOriginalCaption?: boolean;
+  captionPosition?: 'bottom' | 'top' | 'middle';
+  captionSize?: number;
+  captionColor?: string;
+  captionBgColor?: string;
+  captionFont?: string;
+  captionDir?: TextDirection;
+  translationSize?: number;
+  translationColor?: string;
+  translationFont?: string;
+  translationDir?: TextDirection;
 }
 
 declare global {
@@ -29,13 +51,72 @@ export default function YouTubeCarouselPlayer({
   autoplay = true,
   muted = true,
   maxDuration,
+  captionsEnabled = false,
+  captionLang = 'auto',
+  translationLang = '',
+  showOriginalCaption = true,
+  captionPosition = 'bottom',
+  captionSize,
+  captionColor = '#FFFFFF',
+  captionBgColor = 'rgba(15, 23, 42, 0.78)',
+  captionFont,
+  captionDir = 'auto',
+  translationSize,
+  translationColor = '#FDE68A',
+  translationFont,
+  translationDir = 'auto',
 }: YouTubeCarouselPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ccActive, setCcActive] = useState(captionsEnabled);
+  const [cues, setCues] = useState<YouTubeCue[]>([]);
+  const [activeCue, setActiveCue] = useState<YouTubeCue | null>(null);
   const playerRef = useRef<any>(null);
   const reactId = useId().replace(/:/g, '_');
   const containerId = useRef(`yt-player-${reactId}`);
+
+  useEffect(() => {
+    setCcActive(captionsEnabled);
+  }, [captionsEnabled]);
+
+  // Fetch captions + optional translation from our server endpoint
+  useEffect(() => {
+    if (!videoId || !ccActive) return;
+    let cancelled = false;
+    const params = new URLSearchParams({ videoId });
+    if (captionLang && captionLang !== 'auto') params.set('lang', captionLang);
+    if (translationLang && translationLang !== 'none') params.set('tlang', translationLang);
+
+    fetch(`/api/youtube/captions?${params.toString()}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.cues)) {
+          setCues(data.cues);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [videoId, ccActive, captionLang, translationLang]);
+
+  // Sync active subtitle cue with YouTube player playback time
+  useEffect(() => {
+    if (!ccActive || !isActive || !isLoaded || cues.length === 0) {
+      setActiveCue(null);
+      return;
+    }
+    const syncTimer = setInterval(() => {
+      const p = playerRef.current;
+      if (!p || typeof p.getCurrentTime !== 'function') return;
+      const t = p.getCurrentTime();
+      const match = cues.find((c) => t >= c.startSec && t <= c.endSec) || null;
+      setActiveCue(match);
+    }, 250);
+    return () => clearInterval(syncTimer);
+  }, [ccActive, isActive, isLoaded, cues]);
 
   // 1. Load YouTube API (only once per page)
   useEffect(() => {
@@ -225,31 +306,126 @@ export default function YouTubeCarouselPlayer({
         transition: 'filter 0.8s ease'
       }}></div>
 
-      {/* 🔇 MINIMALIST AUDIO CONTROL (Bottom Right) */}
+      {/* 🔇 MINIMALIST AUDIO & CC CONTROLS (Bottom Right) */}
       {!showUpgradeOverlay && (
-        <div 
-          onClick={unmute}
-          style={{ 
-            position: 'absolute', 
-            bottom: '40px', 
-            right: '40px', 
-            zIndex: 100, 
-            cursor: 'pointer',
-            background: 'rgba(255,255,255,0.1)',
-            backdropFilter: 'blur(10px)',
-            width: '44px',
-            height: '44px',
-            borderRadius: '50%',
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '40px',
+            right: '40px',
+            zIndex: 100,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            border: '1px solid rgba(255,255,255,0.2)',
-            transition: 'all 0.3s ease'
+            gap: '0.5rem',
           }}
-          onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
-          onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
         >
-          <i className="fas fa-volume-up" style={{ color: '#fff', fontSize: '0.8rem' }}></i>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setCcActive((prev) => !prev);
+            }}
+            title={ccActive ? 'Hide YouTube Captions' : 'Show YouTube Captions & Translation'}
+            style={{
+              cursor: 'pointer',
+              background: ccActive ? '#D4AF37' : 'rgba(255,255,255,0.1)',
+              color: ccActive ? '#0f172a' : '#fff',
+              backdropFilter: 'blur(10px)',
+              height: '44px',
+              padding: '0 14px',
+              borderRadius: '999px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              border: '1px solid rgba(255,255,255,0.2)',
+              fontWeight: 900,
+              fontSize: '0.75rem',
+              letterSpacing: '0.5px',
+            }}
+          >
+            CC
+          </button>
+          <div
+            onClick={unmute}
+            style={{
+              cursor: 'pointer',
+              background: 'rgba(255,255,255,0.1)',
+              backdropFilter: 'blur(10px)',
+              width: '44px',
+              height: '44px',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              border: '1px solid rgba(255,255,255,0.2)',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
+          >
+            <i className="fas fa-volume-up" style={{ color: '#fff', fontSize: '0.8rem' }}></i>
+          </div>
+        </div>
+      )}
+
+      {/* 💬 LIVE YOUTUBE CAPTIONS & TRANSLATION OVERLAY */}
+      {!showUpgradeOverlay && ccActive && activeCue && (activeCue.text || activeCue.translatedText) && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            ...(captionPosition === 'top'
+              ? { top: '4.5rem' }
+              : captionPosition === 'middle'
+                ? { top: '50%', transform: 'translate(-50%, -50%)' }
+                : { bottom: '5.5rem' }),
+            zIndex: 95,
+            maxWidth: 'min(880px, 90vw)',
+            padding: '0.65rem 1.25rem',
+            borderRadius: '14px',
+            background: captionBgColor || 'rgba(15, 23, 42, 0.78)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255,255,255,0.16)',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+            pointerEvents: 'none',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.3rem',
+          }}
+        >
+          {(showOriginalCaption || !activeCue.translatedText) && activeCue.text && (
+            <div
+              dir={captionDir}
+              style={{
+                color: captionColor || '#FFFFFF',
+                fontSize: captionSize && captionSize > 0 ? `${captionSize}rem` : 'clamp(0.9rem, 1.5vw, 1.15rem)',
+                fontFamily: captionFont || 'inherit',
+                fontWeight: 600,
+                lineHeight: 1.45,
+                textShadow: '0 1px 4px rgba(0,0,0,0.65)',
+              }}
+            >
+              {activeCue.text}
+            </div>
+          )}
+          {activeCue.translatedText && (
+            <div
+              dir={translationDir}
+              style={{
+                color: translationColor || '#FDE68A',
+                fontSize: translationSize && translationSize > 0 ? `${translationSize}rem` : 'clamp(0.95rem, 1.65vw, 1.25rem)',
+                fontFamily: translationFont || captionFont || 'inherit',
+                fontWeight: 800,
+                lineHeight: 1.45,
+                textShadow: '0 1px 4px rgba(0,0,0,0.75)',
+              }}
+            >
+              {activeCue.translatedText}
+            </div>
+          )}
         </div>
       )}
 

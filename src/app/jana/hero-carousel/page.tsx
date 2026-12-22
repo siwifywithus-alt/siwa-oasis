@@ -10,8 +10,16 @@ import { resolveSlideQuota, buildQuotaCopy } from '@/lib/slide-quota';
 import { resolveSectionId } from '@/lib/section-registry';
 import { stringifyFieldValue } from '@/lib/slide-blocks';
 import type { SlideBlock } from '@/lib/slide-blocks';
+import {
+  CAROUSEL_FONT_OPTIONS,
+  YOUTUBE_CAPTION_LANGUAGES,
+  YOUTUBE_TRANSLATION_LANGUAGES,
+  type SlideTextStyling,
+  type YouTubeCaptionSettings,
+  type TextDirection,
+} from '@/lib/slide-typography';
 
-interface CarouselSlide {
+interface CarouselSlide extends SlideTextStyling, YouTubeCaptionSettings {
   id: string;
   title: string;
   subtitle?: string;
@@ -29,12 +37,7 @@ interface CarouselSlide {
   bgColor?: string;
   overlayOpacity?: number;
   animation?: string;
-  // Text styling fields
-  titleColor?: string;
-  titleSize?: number;
-  subtitleSize?: number;
-  textAlign?: 'center' | 'left' | 'right';
-  fontFamily?: string;
+  // Text styling fields are inherited from SlideTextStyling & YouTubeCaptionSettings
   // Admin-placed info blocks (caption pill / field labels / values / pairs)
   // rendered by SlideInfoBlocksOverlay on the live minisite.
   blocks?: SlideBlock[];
@@ -828,13 +831,79 @@ function HeroCarouselManagerContent() {
     animation: 'kenburns',
     titleColor: '#FFFFFF',
     titleSize: 0,
+    subtitleColor: '#f8fafc',
     subtitleSize: 0,
+    captionColor: '#f8fafc',
+    captionBgColor: 'rgba(255,255,255,0.12)',
+    captionSize: 0,
+    ctaColor: '#ffffff',
+    ctaBgColor: 'rgba(255,255,255,0.12)',
+    ctaSize: 0,
     textAlign: 'center',
+    textDir: 'auto',
     fontFamily: '',
+    ytCaptionsEnabled: true,
+    ytCaptionLang: 'auto',
+    ytTranslationLang: 'ar',
+    ytShowOriginal: true,
+    ytCaptionPosition: 'bottom',
+    ytCaptionSize: 1.0,
+    ytCaptionColor: '#FFFFFF',
+    ytCaptionBgColor: 'rgba(15, 23, 42, 0.78)',
+    ytCaptionFont: '',
+    ytCaptionDir: 'auto',
+    ytTranslationSize: 1.1,
+    ytTranslationColor: '#FDE68A',
+    ytTranslationFont: "'Cairo', sans-serif",
+    ytTranslationDir: 'rtl',
     blocks: [],
   };
 
   const [formData, setFormData] = useState<Partial<CarouselSlide>>(defaultFormData);
+  const [ytCaptionLoading, setYtCaptionLoading] = useState(false);
+  const [ytCaptionError, setYtCaptionError] = useState<string | null>(null);
+  const [ytCaptionPreview, setYtCaptionPreview] = useState<{
+    sourceLang?: string;
+    targetLang?: string | null;
+    tracks?: Array<{ languageCode: string; name: string }>;
+    fullTranscript?: string;
+    fullTranslation?: string;
+    cueCount?: number;
+  } | null>(null);
+
+  const fetchYouTubeCaptionsForSlide = async () => {
+    const ytId = extractYouTubeId(formData.mediaUrl || '');
+    if (!ytId) {
+      setYtCaptionError('Please enter a valid YouTube URL first.');
+      return;
+    }
+    setYtCaptionLoading(true);
+    setYtCaptionError(null);
+    try {
+      const params = new URLSearchParams({ videoId: ytId });
+      if (formData.ytCaptionLang && formData.ytCaptionLang !== 'auto') params.set('lang', formData.ytCaptionLang);
+      if (formData.ytTranslationLang && formData.ytTranslationLang !== 'none') params.set('tlang', formData.ytTranslationLang);
+      const res = await fetch(`/api/youtube/captions?${params.toString()}`);
+      const data = await res.json();
+      if (!data.hasCaptions) {
+        setYtCaptionError(data.error || 'No captions/subtitles found on this YouTube video.');
+        setYtCaptionPreview(null);
+      } else {
+        setYtCaptionPreview({
+          sourceLang: data.sourceLang,
+          targetLang: data.targetLang,
+          tracks: data.tracks || [],
+          fullTranscript: data.fullTranscript || '',
+          fullTranslation: data.fullTranslation || '',
+          cueCount: Array.isArray(data.cues) ? data.cues.length : 0,
+        });
+      }
+    } catch (e: any) {
+      setYtCaptionError(e?.message || 'Failed to fetch YouTube captions.');
+    } finally {
+      setYtCaptionLoading(false);
+    }
+  };
 
   const showMsg = (type: string, text: string, ms: number = 6000) => {
     setMessage({ type, text });
@@ -1924,62 +1993,357 @@ function HeroCarouselManagerContent() {
                 <div style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '0.25rem' }}>{Math.round((formData.overlayOpacity ?? 0.4) * 100)}% dark overlay</div>
               </div>
 
-              {/* ── TEXT STYLING ─────────────────────────────────────── */}
+              {/* ── TEXT STYLING (EVERY TEXT ON CAROUSEL & SLIDE) ────── */}
               <div style={{ gridColumn: '1 / -1' }}>
-                <div style={{ color: '#D4AF37', fontSize: '0.7rem', fontWeight: 900, letterSpacing: '2px', marginBottom: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>🎨 TEXT STYLING</div>
-                <div className="carousel-text-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+                <div style={{ color: '#D4AF37', fontSize: '0.7rem', fontWeight: 900, letterSpacing: '2px', marginBottom: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                  🎨 {t('TEXT STYLING — SIZE, COLORS, FONTS & DIRECTION FOR EVERY TEXT', 'تنسيق النصوص — الحجم والألوان والخطوط والاتجاه لكل نص')}
+                </div>
+
+                {/* Global Slide Alignment, Direction & Base Font */}
+                <div className="carousel-text-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.85rem', marginBottom: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.5rem' }}>TITLE COLOR</label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <input type="color" value={formData.titleColor || '#FFFFFF'} onChange={e => setFormData(p => ({ ...p, titleColor: e.target.value }))}
-                        style={{ width: 44, height: 36, border: 'none', borderRadius: 6, cursor: 'pointer', background: 'none' }} />
-                      <input value={formData.titleColor || '#FFFFFF'} onChange={e => setFormData(p => ({ ...p, titleColor: e.target.value }))}
-                        style={{ flex: 1, padding: '0.5rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none', fontFamily: 'monospace' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.5rem' }}>TEXT ALIGNMENT</label>
+                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.4rem' }}>{t('TEXT ALIGNMENT', 'محاذاة النص')}</label>
                     <select value={formData.textAlign || 'center'} onChange={e => setFormData(p => ({ ...p, textAlign: e.target.value as 'center'|'left'|'right' }))}
-                      style={{ width: '100%', padding: '0.75rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none' }}>
+                      style={{ width: '100%', padding: '0.65rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none' }}>
                       <option value="center">⊙ Center</option>
                       <option value="left">⇐ Left</option>
                       <option value="right">⇒ Right</option>
                     </select>
                   </div>
                   <div>
-                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.5rem' }}>FONT FAMILY</label>
-                    <select value={formData.fontFamily || ''} onChange={e => setFormData(p => ({ ...p, fontFamily: e.target.value }))}
-                      style={{ width: '100%', padding: '0.75rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none' }}>
-                      <option value="">Default (Inherit)</option>
-                      <option value="'Inter', sans-serif">Inter (Modern)</option>
-                      <option value="'Playfair Display', serif">Playfair Display (Elegant)</option>
-                      <option value="'Outfit', sans-serif">Outfit (Clean)</option>
-                      <option value="'Cinzel', serif">Cinzel (Luxury)</option>
-                      <option value="'Lora', serif">Lora (Classic)</option>
-                      <option value="'Montserrat', sans-serif">Montserrat (Bold)</option>
+                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.4rem' }}>{t('SLIDE TEXT DIRECTION', 'اتجاه نصوص الشريحة')}</label>
+                    <select value={formData.textDir || 'auto'} onChange={e => setFormData(p => ({ ...p, textDir: e.target.value as TextDirection }))}
+                      style={{ width: '100%', padding: '0.65rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none' }}>
+                      <option value="auto">Auto</option>
+                      <option value="rtl">RTL (عربي — من اليمين)</option>
+                      <option value="ltr">LTR (English — Left to Right)</option>
                     </select>
                   </div>
                   <div>
-                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.5rem' }}>TITLE SIZE (rem, 0=auto)</label>
-                    <input type="number" min="0" max="10" step="0.5" value={formData.titleSize || 0} onChange={e => setFormData(p => ({ ...p, titleSize: parseFloat(e.target.value) || 0 }))}
-                      placeholder="0 = auto" style={{ width: '100%', padding: '0.75rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none', boxSizing: 'border-box' }} />
+                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.4rem' }}>{t('BASE FONT FAMILY', 'الخط الأساسي للشريحة')}</label>
+                    <select value={formData.fontFamily || ''} onChange={e => setFormData(p => ({ ...p, fontFamily: e.target.value }))}
+                      style={{ width: '100%', padding: '0.65rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none' }}>
+                      {CAROUSEL_FONT_OPTIONS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+                    </select>
                   </div>
-                  <div>
-                    <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.5rem' }}>SUBTITLE SIZE (rem, 0=auto)</label>
-                    <input type="number" min="0" max="5" step="0.25" value={formData.subtitleSize || 0} onChange={e => setFormData(p => ({ ...p, subtitleSize: parseFloat(e.target.value) || 0 }))}
-                      placeholder="0 = auto" style={{ width: '100%', padding: '0.75rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none', boxSizing: 'border-box' }} />
+                </div>
+
+                {/* Per-Element Controls: Title, Subtitle, Caption Pill, CTA Button */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.85rem', marginBottom: '1rem' }}>
+                  {/* TITLE */}
+                  <div style={{ background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '0.75rem' }}>
+                    <div style={{ color: '#D4AF37', fontSize: '0.72rem', fontWeight: 800, marginBottom: '0.5rem' }}>{t('TITLE STYLE', 'تنسيق العنوان الرئيسي')}</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Color</label>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <input type="color" value={formData.titleColor || '#FFFFFF'} onChange={e => setFormData(p => ({ ...p, titleColor: e.target.value }))} style={{ width: 32, height: 30, border: 'none', borderRadius: 4, background: 'none' }} />
+                          <input value={formData.titleColor || '#FFFFFF'} onChange={e => setFormData(p => ({ ...p, titleColor: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }} />
+                        </div>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Size (rem, 0=auto)</label>
+                        <input type="number" min="0" max="10" step="0.25" value={formData.titleSize || 0} onChange={e => setFormData(p => ({ ...p, titleSize: parseFloat(e.target.value) || 0 }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Font</label>
+                        <select value={formData.titleFont || ''} onChange={e => setFormData(p => ({ ...p, titleFont: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }}>
+                          {CAROUSEL_FONT_OPTIONS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Direction</label>
+                        <select value={formData.titleDir || 'auto'} onChange={e => setFormData(p => ({ ...p, titleDir: e.target.value as TextDirection }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }}>
+                          <option value="auto">Auto</option>
+                          <option value="rtl">RTL</option>
+                          <option value="ltr">LTR</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <div style={{ flex: 1 }}>
-                      <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '1px', marginBottom: '0.5rem' }}>PREVIEW</label>
-                      <div style={{ padding: '0.5rem 0.75rem', background: formData.bgColor || '#1e293b', borderRadius: 8, textAlign: formData.textAlign || 'center', fontFamily: formData.fontFamily || 'inherit' }}>
-                        <div style={{ color: formData.titleColor || '#fff', fontWeight: 900, fontSize: formData.titleSize ? `${formData.titleSize}rem` : '1rem' }}>Title Preview</div>
-                        <div style={{ color: '#ccc', fontSize: formData.subtitleSize ? `${formData.subtitleSize}rem` : '0.7rem', marginTop: 2 }}>Subtitle preview</div>
+
+                  {/* SUBTITLE */}
+                  <div style={{ background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '0.75rem' }}>
+                    <div style={{ color: '#D4AF37', fontSize: '0.72rem', fontWeight: 800, marginBottom: '0.5rem' }}>{t('SUBTITLE STYLE', 'تنسيق الوصف الفرعي')}</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Color</label>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <input type="color" value={formData.subtitleColor || '#f8fafc'} onChange={e => setFormData(p => ({ ...p, subtitleColor: e.target.value }))} style={{ width: 32, height: 30, border: 'none', borderRadius: 4, background: 'none' }} />
+                          <input value={formData.subtitleColor || '#f8fafc'} onChange={e => setFormData(p => ({ ...p, subtitleColor: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }} />
+                        </div>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Size (rem, 0=auto)</label>
+                        <input type="number" min="0" max="5" step="0.1" value={formData.subtitleSize || 0} onChange={e => setFormData(p => ({ ...p, subtitleSize: parseFloat(e.target.value) || 0 }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Font</label>
+                        <select value={formData.subtitleFont || ''} onChange={e => setFormData(p => ({ ...p, subtitleFont: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }}>
+                          {CAROUSEL_FONT_OPTIONS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Direction</label>
+                        <select value={formData.subtitleDir || 'auto'} onChange={e => setFormData(p => ({ ...p, subtitleDir: e.target.value as TextDirection }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }}>
+                          <option value="auto">Auto</option>
+                          <option value="rtl">RTL</option>
+                          <option value="ltr">LTR</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CAPTION PILL */}
+                  <div style={{ background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '0.75rem' }}>
+                    <div style={{ color: '#D4AF37', fontSize: '0.72rem', fontWeight: 800, marginBottom: '0.5rem' }}>{t('CAPTION BADGE STYLE', 'تنسيق التسمية العلوية')}</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Text Color</label>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <input type="color" value={formData.captionColor || '#f8fafc'} onChange={e => setFormData(p => ({ ...p, captionColor: e.target.value }))} style={{ width: 32, height: 30, border: 'none', borderRadius: 4, background: 'none' }} />
+                          <input value={formData.captionColor || '#f8fafc'} onChange={e => setFormData(p => ({ ...p, captionColor: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }} />
+                        </div>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Bg Color</label>
+                        <input value={formData.captionBgColor || 'rgba(255,255,255,0.12)'} onChange={e => setFormData(p => ({ ...p, captionBgColor: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Size (rem, 0=auto)</label>
+                        <input type="number" min="0" max="3" step="0.05" value={formData.captionSize || 0} onChange={e => setFormData(p => ({ ...p, captionSize: parseFloat(e.target.value) || 0 }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Direction & Font</label>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <select value={formData.captionDir || 'auto'} onChange={e => setFormData(p => ({ ...p, captionDir: e.target.value as TextDirection }))} style={{ width: '42%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            <option value="auto">Auto</option>
+                            <option value="rtl">RTL</option>
+                            <option value="ltr">LTR</option>
+                          </select>
+                          <select value={formData.captionFont || ''} onChange={e => setFormData(p => ({ ...p, captionFont: e.target.value }))} style={{ width: '58%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            {CAROUSEL_FONT_OPTIONS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CTA BUTTON */}
+                  <div style={{ background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '0.75rem' }}>
+                    <div style={{ color: '#D4AF37', fontSize: '0.72rem', fontWeight: 800, marginBottom: '0.5rem' }}>{t('CTA BUTTON STYLE', 'تنسيق زر الإجراء')}</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Text Color</label>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <input type="color" value={formData.ctaColor || '#ffffff'} onChange={e => setFormData(p => ({ ...p, ctaColor: e.target.value }))} style={{ width: 32, height: 30, border: 'none', borderRadius: 4, background: 'none' }} />
+                          <input value={formData.ctaColor || '#ffffff'} onChange={e => setFormData(p => ({ ...p, ctaColor: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }} />
+                        </div>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Bg Color</label>
+                        <input value={formData.ctaBgColor || 'rgba(255,255,255,0.12)'} onChange={e => setFormData(p => ({ ...p, ctaBgColor: e.target.value }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Size (rem, 0=auto)</label>
+                        <input type="number" min="0" max="3" step="0.05" value={formData.ctaSize || 0} onChange={e => setFormData(p => ({ ...p, ctaSize: parseFloat(e.target.value) || 0 }))} style={{ width: '100%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.75rem' }} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.65rem', marginBottom: 3 }}>Direction & Font</label>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <select value={formData.ctaDir || 'auto'} onChange={e => setFormData(p => ({ ...p, ctaDir: e.target.value as TextDirection }))} style={{ width: '42%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            <option value="auto">Auto</option>
+                            <option value="rtl">RTL</option>
+                            <option value="ltr">LTR</option>
+                          </select>
+                          <select value={formData.ctaFont || ''} onChange={e => setFormData(p => ({ ...p, ctaFont: e.target.value }))} style={{ width: '58%', padding: '0.35rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            {CAROUSEL_FONT_OPTIONS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+                          </select>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
+
+                {/* LIVE TYPOGRAPHY PREVIEW */}
+                <div dir={formData.textDir || 'auto'} style={{ padding: '0.85rem 1rem', background: formData.bgColor || '#1e293b', borderRadius: 10, textAlign: formData.textAlign || 'center', fontFamily: formData.fontFamily || 'inherit', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <span dir={formData.captionDir || formData.textDir || 'auto'} style={{ display: 'inline-block', padding: '0.2rem 0.65rem', borderRadius: 999, background: formData.captionBgColor || 'rgba(255,255,255,0.12)', color: formData.captionColor || '#f8fafc', fontSize: formData.captionSize ? `${formData.captionSize}rem` : '0.7rem', fontFamily: formData.captionFont || formData.fontFamily || 'inherit', marginBottom: 6 }}>
+                    {formData.caption || 'Caption Preview'}
+                  </span>
+                  <div dir={formData.titleDir || formData.textDir || 'auto'} style={{ color: formData.titleColor || '#fff', fontWeight: 900, fontSize: formData.titleSize ? `${formData.titleSize}rem` : '1.15rem', fontFamily: formData.titleFont || formData.fontFamily || 'inherit' }}>
+                    {formData.title || 'Title Preview'}
+                  </div>
+                  <div dir={formData.subtitleDir || formData.textDir || 'auto'} style={{ color: formData.subtitleColor || '#ccc', fontSize: formData.subtitleSize ? `${formData.subtitleSize}rem` : '0.8rem', fontFamily: formData.subtitleFont || formData.fontFamily || 'inherit', marginTop: 4 }}>
+                    {formData.subtitle || 'Subtitle preview text'}
+                  </div>
+                  {formData.ctaText && (
+                    <span dir={formData.ctaDir || formData.textDir || 'auto'} style={{ display: 'inline-block', marginTop: 8, padding: '0.35rem 0.85rem', borderRadius: 999, background: formData.ctaBgColor || 'rgba(255,255,255,0.12)', color: formData.ctaColor || '#fff', fontSize: formData.ctaSize ? `${formData.ctaSize}rem` : '0.72rem', fontFamily: formData.ctaFont || formData.fontFamily || 'inherit', fontWeight: 700 }}>
+                      {formData.ctaText}
+                    </span>
+                  )}
+                </div>
               </div>
+
+              {/* ── YOUTUBE CAPTIONS & TRANSLATION ───────────────────── */}
+              {formData.type === 'youtube' && (
+                <div style={{ gridColumn: '1 / -1', background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(212,175,55,0.28)', borderRadius: 12, padding: '1rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.85rem' }}>
+                    <div style={{ color: '#D4AF37', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '1.5px' }}>
+                      💬 {t('YOUTUBE CAPTIONS & TRANSLATION ON SLIDE', 'الترجمة والنصوص التلقائية من يوتيوب على الشريحة')}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f8fafc', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+                        <input type="checkbox" checked={formData.ytCaptionsEnabled !== false} onChange={e => setFormData(p => ({ ...p, ytCaptionsEnabled: e.target.checked }))} />
+                        {t('Enable Live Subtitles', 'تفعيل الترجمة الحية')}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={fetchYouTubeCaptionsForSlide}
+                        disabled={ytCaptionLoading}
+                        style={{ background: '#D4AF37', color: '#0f172a', border: 'none', padding: '0.45rem 0.9rem', borderRadius: 8, fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer' }}
+                      >
+                        {ytCaptionLoading ? t('Fetching...', 'جاري الجلب...') : t('Fetch & Preview Captions', 'جلب ومعاينة ترجمة يوتيوب')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginBottom: '0.85rem' }}>
+                    <div>
+                      <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.68rem', marginBottom: 4 }}>{t('YouTube Source Caption', 'لغة نص يوتيوب الأصلي')}</label>
+                      <select value={formData.ytCaptionLang || 'auto'} onChange={e => setFormData(p => ({ ...p, ytCaptionLang: e.target.value }))} style={{ width: '100%', padding: '0.55rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#fff', fontSize: '0.78rem' }}>
+                        {YOUTUBE_CAPTION_LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.68rem', marginBottom: 4 }}>{t('Translate To (YouTube Auto-Translate)', 'الترجمة إلى')}</label>
+                      <select value={formData.ytTranslationLang ?? 'ar'} onChange={e => setFormData(p => ({ ...p, ytTranslationLang: e.target.value }))} style={{ width: '100%', padding: '0.55rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#fff', fontSize: '0.78rem' }}>
+                        {YOUTUBE_TRANSLATION_LANGUAGES.map(l => <option key={l.code || 'none'} value={l.code}>{l.label}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.68rem', marginBottom: 4 }}>{t('Subtitle Position', 'موضع الترجمة')}</label>
+                      <select value={formData.ytCaptionPosition || 'bottom'} onChange={e => setFormData(p => ({ ...p, ytCaptionPosition: e.target.value as 'bottom'|'top'|'middle' }))} style={{ width: '100%', padding: '0.55rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#fff', fontSize: '0.78rem' }}>
+                        <option value="bottom">Bottom</option>
+                        <option value="middle">Middle</option>
+                        <option value="top">Top</option>
+                      </select>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'flex-end', paddingBottom: '0.35rem' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#cbd5e1', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
+                        <input type="checkbox" checked={formData.ytShowOriginal !== false} onChange={e => setFormData(p => ({ ...p, ytShowOriginal: e.target.checked }))} />
+                        {t('Show Original + Translation', 'إظهار النص الأصلي مع الترجمة')}
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Styling for Original Caption vs Translated Text */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem' }}>
+                    <div style={{ background: 'rgba(2,6,23,0.45)', borderRadius: 8, padding: '0.65rem', border: '1px solid rgba(255,255,255,0.06)' }}>
+                      <div style={{ color: '#e2e8f0', fontSize: '0.7rem', fontWeight: 800, marginBottom: '0.45rem' }}>{t('ORIGINAL CAPTION TEXT STYLE', 'تنسيق نص الكابشن الأصلي')}</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem' }}>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Text Color</label>
+                          <input type="color" value={formData.ytCaptionColor || '#FFFFFF'} onChange={e => setFormData(p => ({ ...p, ytCaptionColor: e.target.value }))} style={{ width: '100%', height: 28, border: 'none', borderRadius: 4, background: 'none' }} />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Box Bg Color</label>
+                          <input value={formData.ytCaptionBgColor || 'rgba(15, 23, 42, 0.78)'} onChange={e => setFormData(p => ({ ...p, ytCaptionBgColor: e.target.value }))} style={{ width: '100%', padding: '0.3rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }} />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Size (rem)</label>
+                          <input type="number" min="0.5" max="3" step="0.05" value={formData.ytCaptionSize ?? 1.0} onChange={e => setFormData(p => ({ ...p, ytCaptionSize: parseFloat(e.target.value) || 1.0 }))} style={{ width: '100%', padding: '0.3rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }} />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Direction</label>
+                          <select value={formData.ytCaptionDir || 'auto'} onChange={e => setFormData(p => ({ ...p, ytCaptionDir: e.target.value as TextDirection }))} style={{ width: '100%', padding: '0.3rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            <option value="auto">Auto</option>
+                            <option value="rtl">RTL</option>
+                            <option value="ltr">LTR</option>
+                          </select>
+                        </div>
+                        <div style={{ gridColumn: '1 / -1' }}>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Font</label>
+                          <select value={formData.ytCaptionFont || ''} onChange={e => setFormData(p => ({ ...p, ytCaptionFont: e.target.value }))} style={{ width: '100%', padding: '0.3rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            {CAROUSEL_FONT_OPTIONS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(2,6,23,0.45)', borderRadius: 8, padding: '0.65rem', border: '1px solid rgba(255,255,255,0.06)' }}>
+                      <div style={{ color: '#FDE68A', fontSize: '0.7rem', fontWeight: 800, marginBottom: '0.45rem' }}>{t('YOUTUBE TRANSLATION TEXT STYLE', 'تنسيق نص الترجمة')}</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem' }}>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Translation Color</label>
+                          <input type="color" value={formData.ytTranslationColor || '#FDE68A'} onChange={e => setFormData(p => ({ ...p, ytTranslationColor: e.target.value }))} style={{ width: '100%', height: 28, border: 'none', borderRadius: 4, background: 'none' }} />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Size (rem)</label>
+                          <input type="number" min="0.5" max="3" step="0.05" value={formData.ytTranslationSize ?? 1.1} onChange={e => setFormData(p => ({ ...p, ytTranslationSize: parseFloat(e.target.value) || 1.1 }))} style={{ width: '100%', padding: '0.3rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }} />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Direction</label>
+                          <select value={formData.ytTranslationDir || 'rtl'} onChange={e => setFormData(p => ({ ...p, ytTranslationDir: e.target.value as TextDirection }))} style={{ width: '100%', padding: '0.3rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            <option value="auto">Auto</option>
+                            <option value="rtl">RTL (عربي)</option>
+                            <option value="ltr">LTR</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', color: '#94a3b8', fontSize: '0.62rem' }}>Font</label>
+                          <select value={formData.ytTranslationFont || "'Cairo', sans-serif"} onChange={e => setFormData(p => ({ ...p, ytTranslationFont: e.target.value }))} style={{ width: '100%', padding: '0.3rem', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontSize: '0.72rem' }}>
+                            {CAROUSEL_FONT_OPTIONS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {ytCaptionError && (
+                    <div style={{ marginTop: '0.65rem', color: '#fca5a5', fontSize: '0.76rem', fontWeight: 700 }}>{ytCaptionError}</div>
+                  )}
+                  {ytCaptionPreview && (
+                    <div style={{ marginTop: '0.75rem', padding: '0.75rem', borderRadius: 8, background: 'rgba(2,6,23,0.7)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                      <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginBottom: '0.4rem' }}>
+                        Loaded <strong>{ytCaptionPreview.cueCount}</strong> cues · Source: <strong>{ytCaptionPreview.sourceLang}</strong>
+                        {ytCaptionPreview.targetLang ? ` → Translation: ${ytCaptionPreview.targetLang}` : ''}
+                      </div>
+                      {ytCaptionPreview.fullTranscript && (
+                        <div style={{ fontSize: '0.76rem', color: '#e2e8f0', maxHeight: 70, overflow: 'auto', marginBottom: '0.4rem' }}>
+                          {ytCaptionPreview.fullTranscript.slice(0, 400)}{ytCaptionPreview.fullTranscript.length > 400 ? '...' : ''}
+                        </div>
+                      )}
+                      {ytCaptionPreview.fullTranslation && (
+                        <div dir="rtl" style={{ fontSize: '0.78rem', color: '#FDE68A', maxHeight: 70, overflow: 'auto', marginBottom: '0.5rem' }}>
+                          {ytCaptionPreview.fullTranslation.slice(0, 400)}{ytCaptionPreview.fullTranslation.length > 400 ? '...' : ''}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const txt = (ytCaptionPreview.fullTranslation || ytCaptionPreview.fullTranscript || '').slice(0, 180);
+                            if (txt) setFormData(p => ({ ...p, subtitle: txt }));
+                          }}
+                          style={{ background: '#334155', color: '#fff', border: 'none', padding: '0.35rem 0.7rem', borderRadius: 6, fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Use as Slide Subtitle
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const txt = (ytCaptionPreview.fullTranslation || ytCaptionPreview.fullTranscript || '').slice(0, 80);
+                            if (txt) setFormData(p => ({ ...p, caption: txt }));
+                          }}
+                          style={{ background: '#334155', color: '#fff', border: 'none', padding: '0.35rem 0.7rem', borderRadius: 6, fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Use as Slide Caption Badge
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Section picker modal */}

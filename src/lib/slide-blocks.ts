@@ -88,6 +88,11 @@ export interface SlideBlock {
   groupPage?: number;
   /** Optional free-text for kind='caption' when you want a per-block caption. */
   text?: string;
+  /** Optional per-block typography overrides (size in rem, color, font, dir). */
+  textColor?: string;
+  fontSize?: number;
+  fontFamily?: string;
+  textDir?: 'auto' | 'rtl' | 'ltr';
   /** Admin-only flag. Vendor writes are forced to false by the API layer. */
   approved: boolean;
 }
@@ -221,6 +226,10 @@ export function sanitizeSlideBlocks(input: unknown, opts: { trusted: boolean }):
     const groupPage = Number.isFinite(Number(b.groupPage)) && Number(b.groupPage) > 1
       ? Math.floor(Number(b.groupPage))
       : undefined;
+    const textColor = typeof b.textColor === 'string' && b.textColor.trim() ? b.textColor.trim().slice(0, 32) : undefined;
+    const fontSize = Number.isFinite(Number(b.fontSize)) && Number(b.fontSize) > 0 ? Math.min(4, Number(b.fontSize)) : undefined;
+    const fontFamily = typeof b.fontFamily === 'string' && b.fontFamily.trim() ? b.fontFamily.trim().slice(0, 120) : undefined;
+    const textDir = b.textDir === 'rtl' || b.textDir === 'ltr' || b.textDir === 'auto' ? b.textDir : undefined;
     out.push({
       id,
       kind,
@@ -230,6 +239,10 @@ export function sanitizeSlideBlocks(input: unknown, opts: { trusted: boolean }):
       ...(sectionId ? { sectionId } : {}),
       ...(groupKey ? { groupKey, ...(groupPage ? { groupPage } : {}) } : {}),
       text: kind === 'caption' ? text : undefined,
+      ...(textColor ? { textColor } : {}),
+      ...(fontSize ? { fontSize } : {}),
+      ...(fontFamily ? { fontFamily } : {}),
+      ...(textDir ? { textDir } : {}),
       approved,
     });
     if (out.length >= MAX_BLOCKS_PER_SLIDE) break;

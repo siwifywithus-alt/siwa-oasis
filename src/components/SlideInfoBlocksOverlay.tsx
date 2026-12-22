@@ -451,7 +451,20 @@ export default function SlideInfoBlocksOverlay({
               // the same thing on every page and in both languages.
               const heading = b.kind === 'caption' ? null : groupLabelFor(b.groupKey || '', b.sectionId, index, ar);
               return (
-                <div key={b.id} style={{ pointerEvents: 'auto', display: 'flex', flexDirection: 'column', gap: '0.3rem', alignItems: 'inherit' }}>
+                <div
+                  key={b.id}
+                  dir={b.textDir || undefined}
+                  style={{
+                    pointerEvents: 'auto',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.3rem',
+                    alignItems: 'inherit',
+                    ...(b.textColor ? { color: b.textColor } : {}),
+                    ...(b.fontSize ? { fontSize: `${b.fontSize}rem` } : {}),
+                    ...(b.fontFamily ? { fontFamily: b.fontFamily } : {}),
+                  }}
+                >
                   {heading && (
                     <div style={{
                       fontSize: '0.62rem',

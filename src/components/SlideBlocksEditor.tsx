@@ -17,6 +17,7 @@ import {
   LISTING_KIND_SPEC,
   type ListingKind,
 } from '@/lib/listing-kind';
+import { CAROUSEL_FONT_OPTIONS, type TextDirection } from '@/lib/slide-typography';
 
 /**
  * SlideBlocksEditor
@@ -333,6 +334,60 @@ export default function SlideBlocksEditor({ blocks, onChange, ar = true, section
                     <Field label={ar ? 'التخطيط' : 'Layout'}>
                       <select value={b.layout} onChange={e => patchBlock(b.id, { layout: e.target.value as BlockLayout })} style={selectStyle}>
                         {LAYOUTS.map(l => <option key={l} value={l}>{label(BLOCK_LAYOUT_LABEL[l])}</option>)}
+                      </select>
+                    </Field>
+                  </div>
+
+                  {/* Per-block typography: color, size, font, direction */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '0.5rem' }}>
+                    <Field label={ar ? 'لون النص' : 'Text Color'}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <input
+                          type="color"
+                          value={b.textColor || '#f8fafc'}
+                          onChange={e => patchBlock(b.id, { textColor: e.target.value })}
+                          style={{ width: 32, height: 28, border: 'none', borderRadius: 4, cursor: 'pointer', background: 'none' }}
+                        />
+                        <input
+                          value={b.textColor || ''}
+                          onChange={e => patchBlock(b.id, { textColor: e.target.value || undefined })}
+                          placeholder="#f8fafc"
+                          style={{ ...inputStyle, padding: '0.35rem 0.5rem', fontSize: '0.72rem' }}
+                        />
+                      </div>
+                    </Field>
+                    <Field label={ar ? 'حجم الخط (rem)' : 'Font Size (rem)'}>
+                      <input
+                        type="number"
+                        min="0"
+                        max="4"
+                        step="0.05"
+                        value={b.fontSize || 0}
+                        onChange={e => patchBlock(b.id, { fontSize: parseFloat(e.target.value) || undefined })}
+                        placeholder="0 = auto"
+                        style={{ ...inputStyle, padding: '0.35rem 0.5rem', fontSize: '0.72rem' }}
+                      />
+                    </Field>
+                    <Field label={ar ? 'نوع الخط' : 'Font'}>
+                      <select
+                        value={b.fontFamily || ''}
+                        onChange={e => patchBlock(b.id, { fontFamily: e.target.value || undefined })}
+                        style={selectStyle}
+                      >
+                        {CAROUSEL_FONT_OPTIONS.map(f => (
+                          <option key={f.label} value={f.value}>{f.label}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label={ar ? 'الاتجاه' : 'Direction'}>
+                      <select
+                        value={b.textDir || 'auto'}
+                        onChange={e => patchBlock(b.id, { textDir: e.target.value as TextDirection })}
+                        style={selectStyle}
+                      >
+                        <option value="auto">Auto</option>
+                        <option value="rtl">RTL (عربي)</option>
+                        <option value="ltr">LTR (English)</option>
                       </select>
                     </Field>
                   </div>

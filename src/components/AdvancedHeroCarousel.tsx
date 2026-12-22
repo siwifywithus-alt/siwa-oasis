@@ -6,8 +6,9 @@ import YouTubeCarouselPlayer from './YouTubeCarouselPlayer';
 import SlideInfoBlocksOverlay from './SlideInfoBlocksOverlay';
 import type { SlideBlock, SlideFieldsIndex, FlatFieldsIndex } from '@/lib/slide-blocks';
 import type { ListingKind } from '@/lib/listing-kind';
+import type { SlideTextStyling, YouTubeCaptionSettings, CarouselVisualSettings } from '@/lib/slide-typography';
 
-interface Slide {
+interface Slide extends SlideTextStyling, YouTubeCaptionSettings {
   id: string;
   type: 'image' | 'youtube' | 'video' | 'branded' | 'embed';
   mediaUrl: string | null;
@@ -30,12 +31,6 @@ interface Slide {
   showCaption?: boolean;
   imageFit?: 'cover' | 'contain';
   imagePosition?: 'center' | 'top' | 'bottom';
-  // Per-slide text styling (overrides global visualSettings)
-  titleColor?: string;
-  titleSize?: number;
-  subtitleSize?: number;
-  textAlign?: 'center' | 'left' | 'right';
-  fontFamily?: string;
   /**
    * Admin-approved info blocks placed on top of the media (caption pill, field
    * labels / values / fields+values at a 9-zone position, each with a preset
@@ -60,14 +55,7 @@ interface AdvancedCarouselProps {
     investment?: boolean;
     registration?: boolean;
   };
-  visualSettings?: {
-    titleSize?: number;
-    subtitleSize?: number;
-    titleColor?: string;
-    contentAlign?: 'center' | 'left' | 'right';
-    primaryFont?: string;
-    watermarkText?: string;
-  };
+  visualSettings?: CarouselVisualSettings;
   /** Called when a slide CTA targets a section hash (e.g. #sec_9_marketplace_catalog).
    *  Receives the section id WITHOUT the leading #.
    *  Use this to imperatively switch the active tab in the parent. */
@@ -332,10 +320,34 @@ export default function AdvancedHeroCarousel({
 
   // Per-slide text styling — overrides global visualSettings when set
   const slideAlign = slide.textAlign || align;
-  const slideTitleSize = slide.titleSize && slide.titleSize > 0 ? `${slide.titleSize}rem` : titleSize;
-  const slideSubtitleSize = slide.subtitleSize && slide.subtitleSize > 0 ? `${slide.subtitleSize}rem` : subtitleSize;
-  const slideTitleColor = slide.titleColor || visualSettings.titleColor || '#FFFFFF';
+  const slideDir = slide.textDir || visualSettings.contentDir || 'auto';
   const slideFontFamily = slide.fontFamily || visualSettings.primaryFont || 'inherit';
+
+  const slideTitleSize = slide.titleSize && slide.titleSize > 0 ? `${slide.titleSize}rem` : titleSize;
+  const slideTitleColor = slide.titleColor || visualSettings.titleColor || '#FFFFFF';
+  const slideTitleFont = slide.titleFont || slideFontFamily;
+  const slideTitleDir = slide.titleDir || slideDir;
+
+  const slideSubtitleSize = slide.subtitleSize && slide.subtitleSize > 0 ? `${slide.subtitleSize}rem` : subtitleSize;
+  const slideSubtitleColor = slide.subtitleColor || visualSettings.subtitleColor || '#f8fafc';
+  const slideSubtitleFont = slide.subtitleFont || slideFontFamily;
+  const slideSubtitleDir = slide.subtitleDir || slideDir;
+
+  const slideCaptionSize = slide.captionSize && slide.captionSize > 0
+    ? `${slide.captionSize}rem`
+    : (visualSettings.captionSize ? `${visualSettings.captionSize}rem` : '0.7rem');
+  const slideCaptionColor = slide.captionColor || visualSettings.captionColor || '#f8fafc';
+  const slideCaptionBg = slide.captionBgColor || 'rgba(255,255,255,0.12)';
+  const slideCaptionFont = slide.captionFont || slideFontFamily;
+  const slideCaptionDir = slide.captionDir || slideDir;
+
+  const slideCtaSize = slide.ctaSize && slide.ctaSize > 0
+    ? `${slide.ctaSize}rem`
+    : (visualSettings.ctaSize ? `${visualSettings.ctaSize}rem` : '0.72rem');
+  const slideCtaColor = slide.ctaColor || visualSettings.ctaColor || '#ffffff';
+  const slideCtaBg = slide.ctaBgColor || visualSettings.ctaBgColor || 'rgba(255,255,255,0.12)';
+  const slideCtaFont = slide.ctaFont || slideFontFamily;
+  const slideCtaDir = slide.ctaDir || slideDir;
 
   const togglePause = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -423,7 +435,7 @@ export default function AdvancedHeroCarousel({
             pointerEvents: isEmbedSlide ? 'none' : 'auto',
           }}
         >
-          <div style={{
+          <div dir={slideDir} style={{
             maxWidth: '1100px',
             opacity: isTransitioning ? 0 : 1,
             transform: isTransitioning ? 'translateY(18px)' : 'translateY(0)',
@@ -431,15 +443,16 @@ export default function AdvancedHeroCarousel({
             pointerEvents: isEmbedSlide ? 'auto' : 'inherit',
           }}>
             {slide.showCaption !== false && slide.caption && (
-              <div style={{
+              <div dir={slideCaptionDir} style={{
                 display: 'inline-block',
-                background: 'rgba(255,255,255,0.12)',
-                color: '#f8fafc',
+                background: slideCaptionBg,
+                color: slideCaptionColor,
                 padding: '0.45rem 0.9rem',
                 borderRadius: '999px',
-                fontSize: '0.7rem',
+                fontSize: slideCaptionSize,
+                fontFamily: slideCaptionFont,
                 fontWeight: 700,
-                letterSpacing: '2px',
+                letterSpacing: slideCaptionDir === 'rtl' ? '0' : '2px',
                 textTransform: 'uppercase',
                 marginBottom: '1rem',
                 border: '1px solid rgba(255,255,255,0.2)',
@@ -448,42 +461,44 @@ export default function AdvancedHeroCarousel({
                 {slide.caption}
               </div>
             )}
-            <h1 style={{ fontSize: slideTitleSize, fontWeight: 800, margin: '0 0 1rem 0', lineHeight: 1.08, color: slideTitleColor, letterSpacing: '-0.05em' }}>
+            <h1 dir={slideTitleDir} style={{ fontSize: slideTitleSize, fontFamily: slideTitleFont, fontWeight: 800, margin: '0 0 1rem 0', lineHeight: 1.08, color: slideTitleColor, letterSpacing: slideTitleDir === 'rtl' ? '0' : '-0.05em' }}>
               {slide.title}
             </h1>
             {slide.subtitle && (
-              <p style={{ 
+              <p dir={slideSubtitleDir} style={{ 
                 fontSize: slideSubtitleSize, 
+                fontFamily: slideSubtitleFont,
                 opacity: 0.95, 
                 maxWidth: '760px', 
                 margin: slideAlign === 'center' ? '0 auto 2rem' : '0 0 2rem', 
                 lineHeight: 1.5,
                 fontWeight: 400,
-                letterSpacing: '0.02em',
-                color: '#f8fafc'
+                letterSpacing: slideSubtitleDir === 'rtl' ? '0' : '0.02em',
+                color: slideSubtitleColor
               }}>
                 {slide.subtitle}
               </p>
             )}
             {slide.ctaText && (
-              <div style={{ 
+              <div dir={slideCtaDir} style={{ 
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.55rem',
                 padding: '0.8rem 1.5rem', 
-                background: 'rgba(255,255,255,0.12)',
+                background: slideCtaBg,
                 backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(255,255,255,0.24)',
                 borderRadius: '999px',
-                fontSize: '0.72rem',
+                fontSize: slideCtaSize,
+                fontFamily: slideCtaFont,
                 fontWeight: 700,
-                letterSpacing: '1.8px',
+                letterSpacing: slideCtaDir === 'rtl' ? '0' : '1.8px',
                 textTransform: 'uppercase',
-                color: '#ffffff',
+                color: slideCtaColor,
                 transition: 'all 0.2s ease',
                 cursor: 'pointer'
               }}>
-                {slide.ctaText} <span aria-hidden="true">→</span>
+                {slide.ctaText} <span aria-hidden="true">{slideCtaDir === 'rtl' ? '←' : '→'}</span>
               </div>
             )}
           </div>
@@ -504,22 +519,23 @@ export default function AdvancedHeroCarousel({
             cursor: 'default'
           }}
         >
-          <div style={{
+          <div dir={slideDir} style={{
             maxWidth: '1100px',
             opacity: isTransitioning ? 0 : 1,
             transform: isTransitioning ? 'translateY(18px)' : 'translateY(0)',
             transition: 'all 0.5s ease-out'
           }}>
             {slide.showCaption !== false && slide.caption && (
-              <div style={{
+              <div dir={slideCaptionDir} style={{
                 display: 'inline-block',
-                background: 'rgba(255,255,255,0.12)',
-                color: '#f8fafc',
+                background: slideCaptionBg,
+                color: slideCaptionColor,
                 padding: '0.45rem 0.9rem',
                 borderRadius: '999px',
-                fontSize: '0.7rem',
+                fontSize: slideCaptionSize,
+                fontFamily: slideCaptionFont,
                 fontWeight: 700,
-                letterSpacing: '2px',
+                letterSpacing: slideCaptionDir === 'rtl' ? '0' : '2px',
                 textTransform: 'uppercase',
                 marginBottom: '1rem',
                 border: '1px solid rgba(255,255,255,0.2)',
@@ -528,42 +544,44 @@ export default function AdvancedHeroCarousel({
                 {slide.caption}
               </div>
             )}
-            <h1 style={{ fontSize: slideTitleSize, fontWeight: 800, margin: '0 0 1rem 0', lineHeight: 1.08, color: slideTitleColor, letterSpacing: '-0.05em' }}>
+            <h1 dir={slideTitleDir} style={{ fontSize: slideTitleSize, fontFamily: slideTitleFont, fontWeight: 800, margin: '0 0 1rem 0', lineHeight: 1.08, color: slideTitleColor, letterSpacing: slideTitleDir === 'rtl' ? '0' : '-0.05em' }}>
               {slide.title}
             </h1>
             {slide.subtitle && (
-              <p style={{ 
+              <p dir={slideSubtitleDir} style={{ 
                 fontSize: slideSubtitleSize, 
+                fontFamily: slideSubtitleFont,
                 opacity: 0.95, 
                 maxWidth: '760px', 
                 margin: slideAlign === 'center' ? '0 auto 2rem' : '0 0 2rem', 
                 lineHeight: 1.5,
                 fontWeight: 400,
-                letterSpacing: '0.02em',
-                color: '#f8fafc'
+                letterSpacing: slideSubtitleDir === 'rtl' ? '0' : '0.02em',
+                color: slideSubtitleColor
               }}>
                 {slide.subtitle}
               </p>
             )}
             {slide.ctaText && (
-              <div style={{ 
+              <div dir={slideCtaDir} style={{ 
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.55rem',
                 padding: '0.8rem 1.5rem', 
-                background: 'rgba(255,255,255,0.12)',
+                background: slideCtaBg,
                 backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(255,255,255,0.24)',
                 borderRadius: '999px',
-                fontSize: '0.72rem',
+                fontSize: slideCtaSize,
+                fontFamily: slideCtaFont,
                 fontWeight: 700,
-                letterSpacing: '1.8px',
+                letterSpacing: slideCtaDir === 'rtl' ? '0' : '1.8px',
                 textTransform: 'uppercase',
-                color: '#ffffff',
+                color: slideCtaColor,
                 transition: 'all 0.2s ease',
                 cursor: 'pointer'
               }}>
-                {slide.ctaText} <span aria-hidden="true">→</span>
+                {slide.ctaText} <span aria-hidden="true">{slideCtaDir === 'rtl' ? '←' : '→'}</span>
               </div>
             )}
           </div>
@@ -698,7 +716,7 @@ function SlideMedia({ slide, animation, isActive, muted, canInitYT = true, water
         }} />
       );
     }
-    return <YouTubeBackground videoUrl={slide.mediaUrl || ''} isActive={isActive} muted={muted} maxDuration={slide.maxDuration} />;
+    return <YouTubeBackground slide={slide} isActive={isActive} muted={muted} />;
   }
   
   if (slide.type === 'video') {
@@ -838,12 +856,34 @@ function SlideMedia({ slide, animation, isActive, muted, canInitYT = true, water
   );
 }
 
-function YouTubeBackground({ videoUrl, isActive, muted, maxDuration }: { videoUrl: string; isActive: boolean; muted: boolean; maxDuration?: number }) {
-  const videoId = extractYouTubeId(videoUrl) || '';
+function YouTubeBackground({ slide, isActive, muted }: { slide: Slide; isActive: boolean; muted: boolean }) {
+  const videoId = extractYouTubeId(slide.mediaUrl || '') || '';
   if (!videoId) return <div style={{ position: 'absolute', inset: 0, background: '#000' }} />;
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-      <YouTubeCarouselPlayer videoId={videoId} isActive={isActive} title="Video" showControls={false} autoplay={true} muted={muted} maxDuration={maxDuration} />
+      <YouTubeCarouselPlayer
+        videoId={videoId}
+        isActive={isActive}
+        title={slide.title || 'Video'}
+        showControls={false}
+        autoplay={true}
+        muted={muted}
+        maxDuration={slide.maxDuration}
+        captionsEnabled={slide.ytCaptionsEnabled ?? false}
+        captionLang={slide.ytCaptionLang || 'auto'}
+        translationLang={slide.ytTranslationLang || ''}
+        showOriginalCaption={slide.ytShowOriginal ?? true}
+        captionPosition={slide.ytCaptionPosition || 'bottom'}
+        captionSize={slide.ytCaptionSize}
+        captionColor={slide.ytCaptionColor}
+        captionBgColor={slide.ytCaptionBgColor}
+        captionFont={slide.ytCaptionFont}
+        captionDir={slide.ytCaptionDir}
+        translationSize={slide.ytTranslationSize}
+        translationColor={slide.ytTranslationColor}
+        translationFont={slide.ytTranslationFont}
+        translationDir={slide.ytTranslationDir}
+      />
     </div>
   );
 }
