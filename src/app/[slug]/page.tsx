@@ -29,6 +29,7 @@ import { getZone } from '@/lib/zones';
 import DeveloperPortfolio from '@/components/development/DeveloperPortfolio';
 import { resolveVanityRoot } from '@/lib/vanity-route';
 import FarmawiPortalClient from '@/components/farmawi/FarmawiPortalClient';
+import FetraLuxuryStoreClient from '@/components/fetra/FetraLuxuryStoreClient';
 import { DEFAULT_FARMAWI_SLIDES, listFarmawiUnits } from '@/lib/farmawi';
 
 export const dynamic = 'force-dynamic';
@@ -313,6 +314,34 @@ export async function generateMetadata({
   const business = await findBusiness(slug);
   if (business) {
     const cd = normalizeCustomData(business.custom_data);
+    if (cd?.minisite_vertical === 'fetra' || business.slug === 'fetra') {
+      const displayName = String((business as any).name_ar || business.name || 'فطرة — خيرات سيوة الفاخرة');
+      const desc =
+        String(cd?.social_description || '').trim() ||
+        'متجر فطرة الفاخر لمنتجات واحة سيوة الطبيعية: زيت زيتون بكر ممتاز معصور على البارد، أصناف زيتون متعددة، تمور سيوة الملكية، وأعشاب طبيعية.';
+      const canonical = `${base}/${business.slug || slug}`;
+      const ogImageUrl = `${base}/api/og/site?slug=${encodeURIComponent(business.slug || slug)}&v=fetra-1`;
+      return {
+        title: `${displayName} | Luxury Siwa Olives, Oil & Dates`,
+        description: desc,
+        alternates: { canonical },
+        openGraph: {
+          title: displayName,
+          description: desc,
+          url: canonical,
+          siteName: `${displayName} • SiWiFy`,
+          type: 'website',
+          images: [{ url: ogImageUrl, width: 1200, height: 630, alt: displayName }],
+        },
+        twitter: {
+          card: 'summary_large_image',
+          title: displayName,
+          description: desc,
+          images: [ogImageUrl],
+        },
+      };
+    }
+
     if (cd?.minisite_vertical === 'farmawi' || business.slug === 'farmawi') {
       const displayName =
         String(cd?.social_title || '').trim() ||
@@ -823,6 +852,29 @@ export default async function CanonicalVanityPage({
 
   if (business) {
     const cd = normalizeCustomData(business.custom_data);
+    if (cd?.minisite_vertical === 'fetra' || business.slug === 'fetra') {
+      const displayName = String(
+        (lang === 'ar' ? business.name_ar || business.name : business.name) || business.name
+      );
+      const rawPhone = String(business.vendor_phone || cd?.phone || cd?.basic?.phone || '');
+      const waDigits = normalizePhoneValue(
+        cd?.social_whatsapp || cd?.whatsapp || cd?.basic?.whatsapp || rawPhone || ''
+      ) || '';
+      return (
+        <FetraLuxuryStoreClient
+          businessId={business.id}
+          businessSlug={business.slug || slug}
+          businessName={displayName}
+          phone={rawPhone}
+          whatsappDigits={waDigits}
+          payments={cd?.store_payments}
+          currency={cd?.store_currency || 'EGP'}
+          shippingFee={Number(cd?.store_shipping_fee) || 75}
+          initialLang={lang}
+        />
+      );
+    }
+
     if (cd?.minisite_vertical === 'farmawi' || business.slug === 'farmawi') {
       const [farmawiUnits, blogRows] = await Promise.all([
         listFarmawiUnits(business.id, false),

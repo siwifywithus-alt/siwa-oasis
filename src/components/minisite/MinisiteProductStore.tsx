@@ -4,6 +4,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useMinisiteLang } from '@/components/minisite/MinisiteLang';
 import type { StorePaymentMethodId, StorePaymentSettings } from '@/lib/store-db';
 
+export interface ProductVariant {
+  name: string;
+  nameAr?: string;
+  price: number;
+  compareAtPrice?: number;
+}
+
 export interface StoreProduct {
   id: string;
   title: string;
@@ -15,10 +22,14 @@ export interface StoreProduct {
   currency: string;
   image_url?: string | null;
   stock_qty: number;
+  variants_json?: string | ProductVariant[] | null;
 }
 
 interface CartItem {
+  key: string;
   product: StoreProduct;
+  variantLabel?: string;
+  unitPrice: number;
   qty: number;
 }
 
@@ -26,6 +37,7 @@ interface MinisiteProductStoreProps {
   businessId: string;
   businessName: string;
   whatsappDigits?: string;
+  phone?: string;
   storeTitle?: string;
   storeTitleAr?: string;
   currency?: string;
@@ -34,10 +46,22 @@ interface MinisiteProductStoreProps {
   accent?: string;
 }
 
+function parseVariants(raw: StoreProduct['variants_json']): ProductVariant[] {
+  if (!raw) return [];
+  try {
+    const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!Array.isArray(arr)) return [];
+    return arr.filter((v) => v && typeof v.name === 'string' && Number.isFinite(Number(v.price)));
+  } catch {
+    return [];
+  }
+}
+
 export default function MinisiteProductStore({
   businessId,
   businessName,
   whatsappDigits = '',
+  phone = '',
   storeTitle,
   storeTitleAr,
   currency = 'EGP',
@@ -50,6 +74,7 @@ export default function MinisiteProductStore({
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState<Record<string, number>>({});
   const [cart, setCart] = useState<CartItem[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -122,25 +147,29 @@ export default function MinisiteProductStore({
   }, [products, category, search]);
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
-  const subtotal = cart.reduce((s, i) => s + Number(i.product.price) * i.qty, 0);
+  const subtotal = cart.reduce((s, i) => s + Number(i.unitPrice) * i.qty, 0);
   const total = subtotal + (cart.length > 0 ? Number(shippingFee || 0) : 0);
 
-  function addToCart(product: StoreProduct) {
+  function addToCart(product: StoreProduct, variant?: ProductVariant) {
     setOrderResult(null);
+    const variantLabel = variant ? (ar && variant.nameAr ? variant.nameAr : variant.name) : undefined;
+    const unitPrice = variant ? Number(variant.price) : Number(product.price);
+    const key = variant ? `${product.id}::${variant.name}` : product.id;
+
     setCart(prev => {
-      const idx = prev.findIndex(i => i.product.id === product.id);
+      const idx = prev.findIndex(i => i.key === key);
       if (idx >= 0) {
         return prev.map((item, i) => (i === idx ? { ...item, qty: item.qty + 1 } : item));
       }
-      return [...prev, { product, qty: 1 }];
+      return [...prev, { key, product, variantLabel, unitPrice, qty: 1 }];
     });
     setDrawerOpen(true);
   }
 
-  function updateQty(productId: string, delta: number) {
+  function updateQty(itemKey: string, delta: number) {
     setCart(prev =>
       prev
-        .map(item => (item.product.id === productId ? { ...item, qty: item.qty + delta } : item))
+        .map(item => (item.key === itemKey ? { ...item, qty: item.qty + delta } : item))
         .filter(item => item.qty > 0),
     );
   }
@@ -170,8 +199,8 @@ export default function MinisiteProductStore({
           payment_reference: paymentRef,
           items: cart.map(c => ({
             id: c.product.id,
-            title: ar && c.product.title_ar ? c.product.title_ar : c.product.title,
-            price: Number(c.product.price),
+            title: `${ar && c.product.title_ar ? c.product.title_ar : c.product.title}${c.variantLabel ? ` (${c.variantLabel})` : ''}`,
+            price: Number(c.unitPrice),
             qty: c.qty,
           })),
         }),
@@ -213,28 +242,71 @@ export default function MinisiteProductStore({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(true)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            padding: '0.65rem 1.2rem',
-            borderRadius: 999,
-            background: '#0f172a',
-            color: '#fff',
-            border: `1.5px solid ${accent}`,
-            fontWeight: 800,
-            fontSize: '0.82rem',
-            cursor: 'pointer',
-          }}
-        >
-          <span>🛒 {ar ? 'السلة' : 'Cart'}</span>
-          <span style={{ background: accent, color: '#0f172a', borderRadius: 999, padding: '0.1rem 0.5rem', fontSize: '0.75rem', fontWeight: 900 }}>
-            {cartCount}
-          </span>
-        </button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+          {phone && (
+            <a
+              href={`tel:${phone}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.6rem 1rem',
+                borderRadius: 999,
+                background: '#f1f5f9',
+                color: '#0f172a',
+                border: '1px solid #cbd5e1',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                textDecoration: 'none',
+              }}
+            >
+              📞 {ar ? 'اتصال مباشر' : 'Call Direct'}
+            </a>
+          )}
+          {whatsappDigits && (
+            <a
+              href={`https://wa.me/${whatsappDigits}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.6rem 1rem',
+                borderRadius: 999,
+                background: '#16a34a',
+                color: '#fff',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                textDecoration: 'none',
+              }}
+            >
+              💬 {ar ? 'طلب واتساب' : 'WhatsApp'}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0.65rem 1.2rem',
+              borderRadius: 999,
+              background: '#0f172a',
+              color: '#fff',
+              border: `1.5px solid ${accent}`,
+              fontWeight: 800,
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+            }}
+          >
+            <span>🛒 {ar ? 'السلة' : 'Cart'}</span>
+            <span style={{ background: accent, color: '#0f172a', borderRadius: 999, padding: '0.1rem 0.5rem', fontSize: '0.75rem', fontWeight: 900 }}>
+              {cartCount}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -274,6 +346,11 @@ export default function MinisiteProductStore({
         {filtered.map(product => {
           const title = ar && product.title_ar ? product.title_ar : product.title;
           const outOfStock = product.stock_qty <= 0;
+          const variants = parseVariants(product.variants_json);
+          const activeVarIdx = selectedVariantIdx[product.id] ?? 0;
+          const activeVariant = variants[activeVarIdx];
+          const displayPrice = activeVariant ? Number(activeVariant.price) : Number(product.price);
+          const displayCompare = activeVariant?.compareAtPrice ?? product.compare_at_price;
           return (
             <div
               key={product.id}
@@ -306,17 +383,44 @@ export default function MinisiteProductStore({
                 <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#0f172a' }}>{title}</div>
                 {product.description && (
                   <div style={{ fontSize: '0.78rem', color: '#64748b', lineHeight: 1.45, flex: 1 }}>
-                    {product.description.slice(0, 100)}
+                    {product.description.slice(0, 110)}
+                  </div>
+                )}
+
+                {variants.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.25rem' }}>
+                    {variants.map((v, vIdx) => {
+                      const active = vIdx === activeVarIdx;
+                      return (
+                        <button
+                          key={v.name}
+                          type="button"
+                          onClick={() => setSelectedVariantIdx(prev => ({ ...prev, [product.id]: vIdx }))}
+                          style={{
+                            padding: '0.25rem 0.55rem',
+                            borderRadius: 999,
+                            border: `1px solid ${active ? accent : '#cbd5e1'}`,
+                            background: active ? `${accent}28` : '#f8fafc',
+                            color: '#0f172a',
+                            fontSize: '0.7rem',
+                            fontWeight: active ? 800 : 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {ar && v.nameAr ? v.nameAr : v.name}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.35rem' }}>
                   <span style={{ fontWeight: 900, fontSize: '1.05rem', color: '#0f172a' }}>
-                    {Number(product.price).toLocaleString()} {product.currency || currency}
+                    {displayPrice.toLocaleString()} {product.currency || currency}
                   </span>
-                  {product.compare_at_price && Number(product.compare_at_price) > Number(product.price) && (
+                  {displayCompare && Number(displayCompare) > displayPrice && (
                     <span style={{ fontSize: '0.8rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                      {Number(product.compare_at_price).toLocaleString()}
+                      {Number(displayCompare).toLocaleString()}
                     </span>
                   )}
                 </div>
@@ -324,7 +428,7 @@ export default function MinisiteProductStore({
                 <button
                   type="button"
                   disabled={outOfStock}
-                  onClick={() => addToCart(product)}
+                  onClick={() => addToCart(product, activeVariant)}
                   style={{
                     marginTop: '0.4rem',
                     width: '100%',
@@ -338,7 +442,7 @@ export default function MinisiteProductStore({
                     cursor: outOfStock ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  {outOfStock ? (ar ? 'نفدت الكمية' : 'Out of Stock') : (ar ? '+ أضف للسلة' : '+ Add to Cart')}
+                  {outOfStock ? (ar ? 'نفدت الكمية' : 'Out of Stock') : (ar ? '+ أضف للسلة' : '+ Add to Basket')}
                 </button>
               </div>
             </div>
@@ -390,16 +494,19 @@ export default function MinisiteProductStore({
             ) : (
               <>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                  {cart.map(({ product, qty }) => (
-                    <div key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.6rem', background: '#f8fafc', borderRadius: 10 }}>
+                  {cart.map(({ key, product, variantLabel, unitPrice, qty }) => (
+                    <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.6rem', background: '#f8fafc', borderRadius: 10 }}>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{ar && product.title_ar ? product.title_ar : product.title}</div>
-                        <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{Number(product.price).toLocaleString()} {currency}</div>
+                        <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                          {ar && product.title_ar ? product.title_ar : product.title}
+                          {variantLabel ? <span style={{ color: '#64748b', fontWeight: 600 }}> ({variantLabel})</span> : null}
+                        </div>
+                        <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{Number(unitPrice).toLocaleString()} {currency}</div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <button type="button" onClick={() => updateQty(product.id, -1)} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>-</button>
+                        <button type="button" onClick={() => updateQty(key, -1)} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>-</button>
                         <span style={{ fontWeight: 800, fontSize: '0.82rem', minWidth: 18, textAlign: 'center' }}>{qty}</span>
-                        <button type="button" onClick={() => updateQty(product.id, 1)} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>+</button>
+                        <button type="button" onClick={() => updateQty(key, 1)} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>+</button>
                       </div>
                     </div>
                   ))}
