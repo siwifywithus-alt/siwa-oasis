@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { SOCIAL_PLATFORM_META, type SocialPlatform, type SlideSocialLink } from '@/lib/slide-typography';
+import type { StorePaymentSettings } from '@/lib/store-db';
 
 interface SectionControl {
   id: string;
@@ -29,6 +30,12 @@ interface MinisiteSettings {
   show_website_social_bar?: boolean;
   social_whatsapp?: string;
   website_social_links?: SlideSocialLink[];
+  store_enabled?: boolean;
+  store_title?: string;
+  store_title_ar?: string;
+  store_currency?: string;
+  store_shipping_fee?: number;
+  store_payments?: StorePaymentSettings;
 }
 
 const COLOR_PRESETS = [
@@ -131,6 +138,12 @@ export default function VendorMinisitePage() {
         show_website_social_bar: customDataInit.show_website_social_bar !== false,
         social_whatsapp: customDataInit.social_whatsapp || customDataInit.whatsapp || '',
         website_social_links: Array.isArray(customDataInit.website_social_links) ? customDataInit.website_social_links : [],
+        store_enabled: !!customDataInit.store_enabled,
+        store_title: customDataInit.store_title || '',
+        store_title_ar: customDataInit.store_title_ar || '',
+        store_currency: customDataInit.store_currency || 'EGP',
+        store_shipping_fee: Number(customDataInit.store_shipping_fee) || 0,
+        store_payments: customDataInit.store_payments || { cod: { enabled: true } },
       });
 
       const settingsResponse = await fetch('/api/vendor/minisite/settings');
@@ -146,6 +159,12 @@ export default function VendorMinisitePage() {
           show_website_social_bar: savedSettings.show_website_social_bar ?? current.show_website_social_bar,
           social_whatsapp: savedSettings.social_whatsapp ?? current.social_whatsapp,
           website_social_links: Array.isArray(savedSettings.website_social_links) ? savedSettings.website_social_links : current.website_social_links,
+          store_enabled: savedSettings.store_enabled ?? current.store_enabled,
+          store_title: savedSettings.store_title ?? current.store_title,
+          store_title_ar: savedSettings.store_title_ar ?? current.store_title_ar,
+          store_currency: savedSettings.store_currency ?? current.store_currency,
+          store_shipping_fee: savedSettings.store_shipping_fee ?? current.store_shipping_fee,
+          store_payments: savedSettings.store_payments ?? current.store_payments,
         } : current);
       }
 
@@ -229,6 +248,12 @@ export default function VendorMinisitePage() {
           show_website_social_bar: settings?.show_website_social_bar !== false,
           social_whatsapp: settings?.social_whatsapp || '',
           website_social_links: settings?.website_social_links || [],
+          store_enabled: !!settings?.store_enabled,
+          store_title: settings?.store_title || '',
+          store_title_ar: settings?.store_title_ar || '',
+          store_currency: settings?.store_currency || 'EGP',
+          store_shipping_fee: Number(settings?.store_shipping_fee) || 0,
+          store_payments: settings?.store_payments || { cod: { enabled: true } },
         }),
       });
       setSavedMsg('✓ Settings saved');
@@ -565,6 +590,124 @@ export default function VendorMinisitePage() {
               })}
             </div>
           )}
+        </div>
+
+        {/* Online Product Store (Shopify-style Optional Module + Egyptian Payments) */}
+        <div className="ms-card">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.85rem' }}>
+            <div>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0f172a', marginBottom: '0.2rem' }}>
+                🛍️ Online Product Store & Payment Methods (Optional)
+              </h2>
+              <p style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, margin: 0 }}>
+                Enable a full Shopify-style store with shopping cart and Vodafone Cash, InstaPay, Orange/Etisalat Cash, Bank Transfer, or Cash on Delivery.
+              </p>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', fontWeight: 800, color: '#0f172a', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={!!settings?.store_enabled}
+                  onChange={e => setSettings(p => p ? { ...p, store_enabled: e.target.checked } : p)}
+                />
+                Enable Store on Website
+              </label>
+              <Link
+                href="/vendor/store"
+                style={{ background: '#0f172a', color: '#fff', padding: '0.45rem 0.9rem', borderRadius: 10, fontSize: '0.74rem', fontWeight: 800, textDecoration: 'none' }}
+              >
+                Manage Products & Orders →
+              </Link>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#334155', marginBottom: 4 }}>Store Title (EN)</label>
+              <input value={settings?.store_title || ''} onChange={e => setSettings(p => p ? { ...p, store_title: e.target.value } : p)} placeholder="Online Store" style={{ width: '100%', padding: '0.5rem 0.7rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.78rem', boxSizing: 'border-box' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#334155', marginBottom: 4 }}>Store Title (AR)</label>
+              <input value={settings?.store_title_ar || ''} onChange={e => setSettings(p => p ? { ...p, store_title_ar: e.target.value } : p)} placeholder="المتجر الإلكتروني" style={{ width: '100%', padding: '0.5rem 0.7rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.78rem', boxSizing: 'border-box' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#334155', marginBottom: 4 }}>Currency</label>
+              <select value={settings?.store_currency || 'EGP'} onChange={e => setSettings(p => p ? { ...p, store_currency: e.target.value } : p)} style={{ width: '100%', padding: '0.5rem 0.7rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.78rem' }}>
+                <option value="EGP">EGP</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#334155', marginBottom: 4 }}>Flat Shipping Fee</label>
+              <input type="number" min="0" value={settings?.store_shipping_fee ?? 0} onChange={e => setSettings(p => p ? { ...p, store_shipping_fee: parseFloat(e.target.value) || 0 } : p)} style={{ width: '100%', padding: '0.5rem 0.7rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.78rem', boxSizing: 'border-box' }} />
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '0.65rem' }}>
+            <div style={{ padding: '0.65rem', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.76rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+                <input
+                  type="checkbox"
+                  checked={!!settings?.store_payments?.vodafone_cash?.enabled}
+                  onChange={e => setSettings(p => p ? { ...p, store_payments: { ...p.store_payments, vodafone_cash: { ...p.store_payments?.vodafone_cash, enabled: e.target.checked } } } : p)}
+                />
+                Vodafone Cash (فودافون كاش)
+              </label>
+              <input
+                value={settings?.store_payments?.vodafone_cash?.number || ''}
+                onChange={e => setSettings(p => p ? { ...p, store_payments: { ...p.store_payments, vodafone_cash: { enabled: !!p.store_payments?.vodafone_cash?.enabled, number: e.target.value } } } : p)}
+                placeholder="010xxxxxxxx"
+                style={{ width: '100%', padding: '0.4rem 0.6rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '0.75rem', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            <div style={{ padding: '0.65rem', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.76rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+                <input
+                  type="checkbox"
+                  checked={!!settings?.store_payments?.instapay?.enabled}
+                  onChange={e => setSettings(p => p ? { ...p, store_payments: { ...p.store_payments, instapay: { ...p.store_payments?.instapay, enabled: e.target.checked } } } : p)}
+                />
+                InstaPay (إنستاباي)
+              </label>
+              <input
+                value={settings?.store_payments?.instapay?.handle || ''}
+                onChange={e => setSettings(p => p ? { ...p, store_payments: { ...p.store_payments, instapay: { enabled: !!p.store_payments?.instapay?.enabled, handle: e.target.value } } } : p)}
+                placeholder="name@instapay or phone"
+                style={{ width: '100%', padding: '0.4rem 0.6rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '0.75rem', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            <div style={{ padding: '0.65rem', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.76rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+                <input
+                  type="checkbox"
+                  checked={!!settings?.store_payments?.orange_cash?.enabled}
+                  onChange={e => setSettings(p => p ? { ...p, store_payments: { ...p.store_payments, orange_cash: { ...p.store_payments?.orange_cash, enabled: e.target.checked } } } : p)}
+                />
+                Orange Cash
+              </label>
+              <input
+                value={settings?.store_payments?.orange_cash?.number || ''}
+                onChange={e => setSettings(p => p ? { ...p, store_payments: { ...p.store_payments, orange_cash: { enabled: !!p.store_payments?.orange_cash?.enabled, number: e.target.value } } } : p)}
+                placeholder="012xxxxxxxx"
+                style={{ width: '100%', padding: '0.4rem 0.6rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '0.75rem', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            <div style={{ padding: '0.65rem', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.76rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+                <input
+                  type="checkbox"
+                  checked={settings?.store_payments?.cod?.enabled !== false}
+                  onChange={e => setSettings(p => p ? { ...p, store_payments: { ...p.store_payments, cod: { enabled: e.target.checked } } } : p)}
+                />
+                Cash on Delivery (الدفع عند الاستلام)
+              </label>
+              <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Pay upon receiving the order</div>
+            </div>
+          </div>
         </div>
 
         {/* Section Visibility & Ordering */}

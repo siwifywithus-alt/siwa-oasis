@@ -37,6 +37,12 @@ export async function PATCH(req: NextRequest) {
       show_website_social_bar,
       social_whatsapp,
       website_social_links,
+      store_enabled,
+      store_title,
+      store_title_ar,
+      store_currency,
+      store_shipping_fee,
+      store_payments,
     } = await req.json();
 
     let canEditLabels = false;
@@ -68,6 +74,12 @@ export async function PATCH(req: NextRequest) {
       ...(show_website_social_bar !== undefined ? { show_website_social_bar: Boolean(show_website_social_bar) } : {}),
       ...(social_whatsapp !== undefined ? { social_whatsapp: typeof social_whatsapp === 'string' ? social_whatsapp.trim().slice(0, 40) : '' } : {}),
       ...(Array.isArray(website_social_links) ? { website_social_links: website_social_links.slice(0, 10) } : {}),
+      ...(store_enabled !== undefined ? { store_enabled: Boolean(store_enabled) } : {}),
+      ...(store_title !== undefined ? { store_title: typeof store_title === 'string' ? store_title.trim().slice(0, 120) : '' } : {}),
+      ...(store_title_ar !== undefined ? { store_title_ar: typeof store_title_ar === 'string' ? store_title_ar.trim().slice(0, 120) : '' } : {}),
+      ...(store_currency !== undefined ? { store_currency: typeof store_currency === 'string' ? store_currency.trim().slice(0, 12) : 'EGP' } : {}),
+      ...(store_shipping_fee !== undefined ? { store_shipping_fee: Number(store_shipping_fee) || 0 } : {}),
+      ...(store_payments && typeof store_payments === 'object' ? { store_payments } : {}),
     };
 
     const normalizedDomain = typeof custom_domain === 'string' && custom_domain.trim()
@@ -146,6 +158,12 @@ export async function GET(req: NextRequest) {
       show_website_social_bar: customData.show_website_social_bar !== false,
       social_whatsapp: customData.social_whatsapp || customData.whatsapp || '',
       website_social_links: Array.isArray(customData.website_social_links) ? customData.website_social_links : [],
+      store_enabled: !!customData.store_enabled,
+      store_title: customData.store_title || '',
+      store_title_ar: customData.store_title_ar || '',
+      store_currency: customData.store_currency || 'EGP',
+      store_shipping_fee: Number(customData.store_shipping_fee) || 0,
+      store_payments: customData.store_payments || { cod: { enabled: true } },
       minisite_color:  biz.minisite_color || '#D4AF37',
       minisite_font:   biz.minisite_font  || 'Inter',
       is_published:    !!biz.is_published,

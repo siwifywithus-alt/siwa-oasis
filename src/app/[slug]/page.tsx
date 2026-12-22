@@ -6,6 +6,7 @@ import DynamicHomepageRenderer from '@/components/DynamicHomepageRenderer';
 import MinisiteBuilderRenderer, { type BusinessContext } from '@/components/MinisiteBuilderRenderer';
 import { MinisiteLangProvider } from '@/components/minisite/MinisiteLang';
 import MinisiteShell, { type MinisiteShellBrand } from '@/components/minisite/MinisiteShell';
+import MinisiteProductStore from '@/components/minisite/MinisiteProductStore';
 import MinisiteQRCode from '@/components/MinisiteQRCode';
 import MinisiteTapTracker from '@/components/MinisiteTapTracker';
 import type { MinisiteLayout } from '@/lib/minisite-governance-client';
@@ -959,6 +960,19 @@ export default async function CanonicalVanityPage({
                 business={mini.storefront}
                 showQRCode
               />
+              {cd?.store_enabled && (
+                <MinisiteProductStore
+                  businessId={business.id}
+                  businessName={businessName}
+                  whatsappDigits={whatsappDigits}
+                  storeTitle={cd?.store_title}
+                  storeTitleAr={cd?.store_title_ar}
+                  currency={cd?.store_currency || 'EGP'}
+                  shippingFee={Number(cd?.store_shipping_fee) || 0}
+                  payments={cd?.store_payments}
+                  accent={business.minisite_color || '#D4AF37'}
+                />
+              )}
             </MinisiteShell>
           </MinisiteLangProvider>
         </>
