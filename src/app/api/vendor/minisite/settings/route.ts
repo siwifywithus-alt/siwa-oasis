@@ -23,7 +23,18 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'No business linked to this account' }, { status: 404 });
     }
 
-    const { hidden_sections, section_labels, section_order, minisite_color, minisite_font, custom_domain } = await req.json();
+    const {
+      hidden_sections,
+      section_labels,
+      section_order,
+      minisite_color,
+      minisite_font,
+      custom_domain,
+      brand_logo,
+      social_title,
+      social_description,
+      social_show_siwify_badge,
+    } = await req.json();
 
     let canEditLabels = false;
     try {
@@ -47,6 +58,10 @@ export async function PATCH(req: NextRequest) {
       hidden_sections: hidden_sections ?? existing.hidden_sections ?? [],
       section_labels:  canEditLabels ? (section_labels ?? existing.section_labels ?? {}) : (existing.section_labels || {}),
       section_order:   section_order   ?? existing.section_order   ?? [],
+      ...(brand_logo !== undefined ? { brand_logo: typeof brand_logo === 'string' ? brand_logo.trim() : '' } : {}),
+      ...(social_title !== undefined ? { social_title: typeof social_title === 'string' ? social_title.trim().slice(0, 120) : '' } : {}),
+      ...(social_description !== undefined ? { social_description: typeof social_description === 'string' ? social_description.trim().slice(0, 260) : '' } : {}),
+      ...(social_show_siwify_badge !== undefined ? { social_show_siwify_badge: Boolean(social_show_siwify_badge) } : {}),
     };
 
     const normalizedDomain = typeof custom_domain === 'string' && custom_domain.trim()
@@ -118,6 +133,10 @@ export async function GET(req: NextRequest) {
       hidden_sections: customData.hidden_sections || [],
       section_labels:  customData.section_labels  || {},
       section_order:   customData.section_order   || [],
+      brand_logo: customData.brand_logo || customData.logo || '',
+      social_title: customData.social_title || '',
+      social_description: customData.social_description || customData.tagline || '',
+      social_show_siwify_badge: customData.social_show_siwify_badge !== false,
       minisite_color:  biz.minisite_color || '#D4AF37',
       minisite_font:   biz.minisite_font  || 'Inter',
       is_published:    !!biz.is_published,

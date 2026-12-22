@@ -312,14 +312,18 @@ export async function generateMetadata({
   if (business) {
     const cd = normalizeCustomData(business.custom_data);
     if (cd?.minisite_vertical === 'farmawi' || business.slug === 'farmawi') {
-      const displayName = String((business as any).name_ar || business.name || 'بلا حدود للاستثمار — فرماوي بلا حدود');
+      const displayName =
+        String(cd?.social_title || '').trim() ||
+        String((business as any).name_ar || business.name || 'بلا حدود للاستثمار — فرماوي بلا حدود');
       const desc =
+        String(cd?.social_description || '').trim() ||
         String(cd?.tagline || '').trim() ||
         'منصة بلا حدود للاستثمار — فرماوي بلا حدود المتخصصة في الأصول الزراعية بواحة سيوة مع مواقع مصغرة وبوابة دخول محمية وغرفة عقد خاصة.';
       const canonical =
         (business as any).custom_domain && Number((business as any).custom_domain_verified) === 1
           ? `https://${(business as any).custom_domain}`
           : `${base}/${business.slug || slug}`;
+      const ogImageUrl = `${base}/api/og/site?slug=${encodeURIComponent(business.slug || slug)}&v=${encodeURIComponent(String((business as any).updated_at || '1'))}`;
       return {
         title: `${displayName} | أصول زراعية في سيوة`,
         description: desc,
@@ -328,8 +332,15 @@ export async function generateMetadata({
           title: displayName,
           description: desc,
           url: canonical,
-          siteName: displayName,
+          siteName: `${displayName} • SiWiFy`,
           type: 'website',
+          images: [{ url: ogImageUrl, width: 1200, height: 630, alt: displayName }],
+        },
+        twitter: {
+          card: 'summary_large_image',
+          title: displayName,
+          description: desc,
+          images: [ogImageUrl],
         },
       };
     }
@@ -388,12 +399,17 @@ export async function generateMetadata({
     // QR and WhatsApp links keep working either way.
     const isThin = !Number(business.is_claimed) && gallery.length === 0 && description.length < 80;
 
-    const title = ar
-      ? `${businessName} — ${typeName} في مصر | Siwify`
-      : `${businessName} · ${typeName} in Egypt | Siwify`;
-    const metaDescription = ar
-      ? `${businessName} في مصر — صور وخدمات وتواصل مباشر عبر واتساب بدون عمولة.`
-      : description;
+    const title =
+      String(cd?.social_title || '').trim() ||
+      (ar
+        ? `${businessName} — ${typeName} في مصر | Siwify`
+        : `${businessName} · ${typeName} in Egypt | Siwify`);
+    const metaDescription =
+      String(cd?.social_description || '').trim() ||
+      (ar
+        ? `${businessName} في مصر — صور وخدمات وتواصل مباشر عبر واتساب بدون عمولة.`
+        : description);
+    const ogCardUrl = `${base}/api/og/site?slug=${encodeURIComponent(business.slug || slug)}&v=${encodeURIComponent(String((business as any).updated_at || '1'))}`;
 
     return {
       title,
@@ -404,20 +420,20 @@ export async function generateMetadata({
       },
       robots: isThin ? { index: false, follow: true } : { index: true, follow: true },
       openGraph: {
-        title: `${businessName} · ${typeName}`,
+        title: String(cd?.social_title || '').trim() || `${businessName} · ${typeName}`,
         description: metaDescription,
         url: canonical,
-        siteName: 'Siwify',
+        siteName: 'SiWiFy',
         type: 'website',
         locale: ar ? 'ar_EG' : 'en_US',
         alternateLocale: ar ? ['en_US'] : ['ar_EG'],
-        images: [{ url: image, width: 1200, height: 630, alt: businessName }],
+        images: [{ url: ogCardUrl, width: 1200, height: 630, alt: businessName }],
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${businessName} · ${typeName}`,
+        title: String(cd?.social_title || '').trim() || `${businessName} · ${typeName}`,
         description: metaDescription,
-        images: [image],
+        images: [ogCardUrl],
       },
     };
   }

@@ -17,9 +17,14 @@ interface SectionControl {
 interface MinisiteSettings {
   is_published: boolean;
   slug: string;
+  name?: string;
   minisite_color?: string;
   minisite_font?: string;
   section_label_edit_enabled?: boolean;
+  brand_logo?: string;
+  social_title?: string;
+  social_description?: string;
+  social_show_siwify_badge?: boolean;
 }
 
 const COLOR_PRESETS = [
@@ -108,17 +113,30 @@ export default function VendorMinisitePage() {
       const res = await fetch('/api/vendor/story');
       const data = await res.json();
       const biz = data.business || {};
+      const customDataInit = typeof biz.custom_data === 'string' ? JSON.parse(biz.custom_data || '{}') : (biz.custom_data || {});
       setSettings({
         is_published: !!biz.is_published,
         slug: biz.slug || biz.id || '',
+        name: biz.name_ar || biz.name || '',
         minisite_color: biz.minisite_color || '#D4AF37',
         minisite_font: biz.minisite_font || 'Inter',
+        brand_logo: customDataInit.brand_logo || customDataInit.logo || '',
+        social_title: customDataInit.social_title || biz.name_ar || biz.name || '',
+        social_description: customDataInit.social_description || customDataInit.tagline || '',
+        social_show_siwify_badge: customDataInit.social_show_siwify_badge !== false,
       });
 
       const settingsResponse = await fetch('/api/vendor/minisite/settings');
       if (settingsResponse.ok) {
         const savedSettings = await settingsResponse.json();
-        setSettings(current => current ? { ...current, section_label_edit_enabled: !!savedSettings.section_label_edit_enabled } : current);
+        setSettings(current => current ? {
+          ...current,
+          section_label_edit_enabled: !!savedSettings.section_label_edit_enabled,
+          brand_logo: savedSettings.brand_logo ?? current.brand_logo,
+          social_title: savedSettings.social_title || current.social_title,
+          social_description: savedSettings.social_description || current.social_description,
+          social_show_siwify_badge: savedSettings.social_show_siwify_badge ?? current.social_show_siwify_badge,
+        } : current);
       }
 
       if (data.structure) {
@@ -194,6 +212,10 @@ export default function VendorMinisitePage() {
           section_order: sectionOrder,
           minisite_color: settings?.minisite_color,
           minisite_font: settings?.minisite_font,
+          brand_logo: settings?.brand_logo,
+          social_title: settings?.social_title,
+          social_description: settings?.social_description,
+          social_show_siwify_badge: settings?.social_show_siwify_badge !== false,
         }),
       });
       setSavedMsg('✓ Settings saved');
@@ -312,6 +334,105 @@ export default function VendorMinisitePage() {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Brand Logo & Social Share Card Studio */}
+        <div className="ms-card">
+          <h2 style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0f172a', marginBottom: '0.25rem' }}>
+            📣 Website Logo & Social Media Share Card (Co-branded with SiWiFy)
+          </h2>
+          <p style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, marginBottom: '1.1rem' }}>
+            When your website link is shared on Facebook, WhatsApp, Instagram, or X, it displays your own logo, title, and description with a smaller SiWiFy sign.
+          </p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem', alignItems: 'start' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#334155', marginBottom: '0.35rem' }}>
+                  Website Logo URL or Upload
+                </label>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <input
+                    type="text"
+                    value={settings?.brand_logo || ''}
+                    onChange={e => setSettings(p => p ? { ...p, brand_logo: e.target.value } : p)}
+                    placeholder="https://... or upload logo"
+                    style={{ flex: 1, padding: '0.55rem 0.75rem', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.78rem' }}
+                  />
+                  <label style={{ background: '#0f172a', color: '#fff', padding: '0.55rem 0.85rem', borderRadius: 10, fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    ⬆ Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        try {
+                          const r = await fetch('/api/vendor/gallery/upload', { method: 'POST', body: fd });
+                          const d = await r.json();
+                          const uploadedUrl = d?.url || d?.fileUrl || d?.localUrl;
+                          if (uploadedUrl) {
+                            setSettings(p => p ? { ...p, brand_logo: uploadedUrl } : p);
+                          }
+                        } catch { /* ignore */ }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#334155', marginBottom: '0.35rem' }}>
+                  Social Share Title
+                </label>
+                <input
+                  type="text"
+                  value={settings?.social_title || ''}
+                  onChange={e => setSettings(p => p ? { ...p, social_title: e.target.value } : p)}
+                  placeholder={settings?.name || 'Your Website Name'}
+                  style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.78rem', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#334155', marginBottom: '0.35rem' }}>
+                  Social Share Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={settings?.social_description || ''}
+                  onChange={e => setSettings(p => p ? { ...p, social_description: e.target.value } : p)}
+                  placeholder="Short description shown on Facebook, WhatsApp & X link previews..."
+                  style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.78rem', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.76rem', fontWeight: 700, color: '#334155', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={settings?.social_show_siwify_badge !== false}
+                  onChange={e => setSettings(p => p ? { ...p, social_show_siwify_badge: e.target.checked } : p)}
+                />
+                Include smaller SiWiFy sign on social preview card
+              </label>
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#334155', marginBottom: '0.4rem' }}>
+                Live Social Media Preview Card (1200×630)
+              </div>
+              <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #cbd5e1', background: '#070b12' }}>
+                <img
+                  src={`/api/og/site?slug=${encodeURIComponent(settings?.slug || '')}&title=${encodeURIComponent(settings?.social_title || settings?.name || '')}&desc=${encodeURIComponent(settings?.social_description || '')}&logo=${encodeURIComponent(settings?.brand_logo || '')}&color=${encodeURIComponent(settings?.minisite_color || '#D4AF37')}&showSiwify=${settings?.social_show_siwify_badge === false ? '0' : '1'}`}
+                  alt="Social Share Card Preview"
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
+                />
+              </div>
+            </div>
           </div>
         </div>
 
