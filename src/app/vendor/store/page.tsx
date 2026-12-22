@@ -34,11 +34,16 @@ interface Order {
 }
 
 export default function VendorStoreManagerPage() {
-  const [tab, setTab] = useState<'products' | 'orders'>('products');
+  const [tab, setTab] = useState<'products' | 'orders' | 'shopify'>('products');
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [shopDomain, setShopDomain] = useState('');
+  const [shopToken, setShopToken] = useState('');
+  const [hasShopToken, setHasShopToken] = useState(false);
+  const [syncMsg, setSyncMsg] = useState('');
+  const [syncing, setSyncing] = useState(false);
 
   const [form, setForm] = useState({
     id: '',
@@ -56,9 +61,10 @@ export default function VendorStoreManagerPage() {
   async function loadAll() {
     setLoading(true);
     try {
-      const [pRes, oRes] = await Promise.all([
+      const [pRes, oRes, sRes] = await Promise.all([
         fetch('/api/store/products?mine=1'),
         fetch('/api/store/orders'),
+        fetch('/api/store/shopify-sync'),
       ]);
       if (pRes.ok) {
         const pd = await pRes.json();
@@ -67,6 +73,11 @@ export default function VendorStoreManagerPage() {
       if (oRes.ok) {
         const od = await oRes.json();
         setOrders(od.orders || []);
+      }
+      if (sRes.ok) {
+        const sd = await sRes.json();
+        setShopDomain(sd.shop_domain || '');
+        setHasShopToken(Boolean(sd.has_token));
       }
     } finally {
       setLoading(false);
@@ -119,6 +130,39 @@ export default function VendorStoreManagerPage() {
     await loadAll();
   }
 
+  async function handleShopifyAction(action: 'save_config' | 'pull_from_shopify' | 'push_to_shopify') {
+    setSyncing(true);
+    setSyncMsg('');
+    try {
+      const res = await fetch('/api/store/shopify-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          shop_domain: shopDomain,
+          ...(shopToken ? { access_token: shopToken } : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSyncMsg(`⚠️ ${data.error || 'Sync failed'}`);
+      } else if (action === 'save_config') {
+        setHasShopToken(Boolean(data.has_token));
+        setShopToken('');
+        setSyncMsg('✅ Shopify store connected and saved.');
+      } else if (action === 'pull_from_shopify') {
+        setSyncMsg(`✅ Imported ${data.imported} product(s) from Shopify into your SiWiFy store.`);
+        await loadAll();
+      } else if (action === 'push_to_shopify') {
+        setSyncMsg(`✅ Published ${data.pushed} product(s) from SiWiFy to your Shopify store.`);
+      }
+    } catch {
+      setSyncMsg('⚠️ Network error during Shopify sync.');
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '1.5rem 1rem', fontFamily: 'Inter, system-ui, sans-serif' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem' }}>
@@ -140,9 +184,45 @@ export default function VendorStoreManagerPage() {
         <button type="button" onClick={() => setTab('orders')} style={{ padding: '0.55rem 1.1rem', borderRadius: 10, border: 'none', background: tab === 'orders' ? '#0f172a' : '#e2e8f0', color: tab === 'orders' ? '#fff' : '#0f172a', fontWeight: 800, cursor: 'pointer' }}>
           Orders ({orders.length})
         </button>
+        <button type="button" onClick={() => setTab('shopify')} style={{ padding: '0.55rem 1.1rem', borderRadius: 10, border: 'none', background: tab === 'shopify' ? '#166534' : '#dcfce7', color: tab === 'shopify' ? '#fff' : '#166534', fontWeight: 800, cursor: 'pointer' }}>
+          🔗 Shopify Bridge & Reach
+        </button>
       </div>
 
-      {tab === 'products' ? (
+      {tab === 'shopify' ? (
+        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div>
+            <h2 style={{ fontSize: '1.05rem', fontWeight: 900, margin: 0, color: '#0f172a' }}>🔗 Connect to Shopify & Cross-Channel Reach</h2>
+            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0.3rem 0 0' }}>
+              Sync products both ways: pull your Shopify catalog into SiWiFy (with Vodafone Cash, InstaPay & 0% commission), or push SiWiFy products to Shopify to reach Facebook/Instagram Shop, Google Shopping & TikTok.
+            </p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#334155', marginBottom: 4 }}>Shopify Store Domain</label>
+              <input value={shopDomain} onChange={e => setShopDomain(e.target.value)} placeholder="your-store.myshopify.com" style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem', boxSizing: 'border-box' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#334155', marginBottom: 4 }}>
+                Shopify Admin API Token {hasShopToken ? '(Saved ✓ — leave blank to keep)' : ''}
+              </label>
+              <input type="password" value={shopToken} onChange={e => setShopToken(e.target.value)} placeholder="shpat_..." style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem', boxSizing: 'border-box' }} />
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+            <button type="button" disabled={syncing} onClick={() => handleShopifyAction('save_config')} style={{ padding: '0.55rem 1rem', borderRadius: 10, border: 'none', background: '#0f172a', color: '#fff', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
+              Save Shopify Connection
+            </button>
+            <button type="button" disabled={syncing} onClick={() => handleShopifyAction('pull_from_shopify')} style={{ padding: '0.55rem 1rem', borderRadius: 10, border: 'none', background: '#166534', color: '#fff', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
+              ⬇ Pull Products from Shopify → SiWiFy
+            </button>
+            <button type="button" disabled={syncing} onClick={() => handleShopifyAction('push_to_shopify')} style={{ padding: '0.55rem 1rem', borderRadius: 10, border: 'none', background: '#D4AF37', color: '#0f172a', fontWeight: 900, fontSize: '0.78rem', cursor: 'pointer' }}>
+              ⬆ Push SiWiFy Products → Shopify
+            </button>
+          </div>
+          {syncMsg && <div style={{ fontSize: '0.82rem', fontWeight: 700, color: syncMsg.startsWith('⚠️') ? '#dc2626' : '#166534' }}>{syncMsg}</div>}
+        </div>
+      ) : tab === 'products' ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.25rem' }}>
           <form onSubmit={saveProduct} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: '1.25rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
             <input required value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Product Title (EN) *" style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }} />
