@@ -120,13 +120,14 @@ async function findBusiness(slug: string) {
       .map(() => 'LOWER(REPLACE(REPLACE(TRIM(b.name), " ", "-"), "_", "-")) = ?')
       .join(' OR ');
 
+    const cleanDomain = slug.replace(/^www\./i, '').toLowerCase();
     const row = await queryOne<any>(
       `SELECT b.*, t.features AS tier_features
        FROM businesses b
        LEFT JOIN subscription_tiers t ON b.subscription_tier = t.id
-       WHERE (${slugParts}) OR (b.custom_domain = ? AND b.custom_domain_verified = 1) OR (${nameParts})
+       WHERE (${slugParts}) OR (b.custom_domain IN (?, ?) AND b.custom_domain_verified = 1) OR (${nameParts})
        LIMIT 1`,
-      [...candidates, slug, ...candidates]
+      [...candidates, slug.toLowerCase(), cleanDomain, ...candidates]
     );
     return clean(row);
   } catch {
