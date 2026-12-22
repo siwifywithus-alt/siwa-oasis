@@ -363,6 +363,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: `https://siwify.com${path}`,
+      siteName: 'SiWiFy',
+      locale: ar ? 'ar_EG' : 'en_US',
       type: 'website',
       images: [{ url: BRAND_OG_IMAGE_ABSOLUTE_URL, width: 1200, height: 630, alt: title }],
     },

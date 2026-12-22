@@ -24,6 +24,19 @@ export default function SocialShareBar({ ar, title, subtitle, path }: SocialShar
     setTimeout(() => setCopied(false), 2200);
   }
 
+  async function handleNativeShare() {
+    const url = currentUrl();
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text: subtitle, url });
+        return;
+      } catch {
+        // User cancelled or unsupported — fall back to copy
+      }
+    }
+    handleCopy();
+  }
+
   function downloadInstagramStory() {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
@@ -111,6 +124,21 @@ export default function SocialShareBar({ ar, title, subtitle, path }: SocialShar
             : 'Share on Facebook, Instagram & WhatsApp:'}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.76rem', fontWeight: 700 }}>
+          <button
+            type="button"
+            onClick={handleNativeShare}
+            style={{
+              padding: '0.45rem 0.9rem',
+              borderRadius: '10px',
+              background: '#0f172a',
+              color: '#D4AF37',
+              border: '1px solid #D4AF37',
+              cursor: 'pointer',
+              fontWeight: 800,
+            }}
+          >
+            {ar ? '📤 مشاركة مباشرة' : '📤 Share Now'}
+          </button>
           <a
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
             target="_blank"
