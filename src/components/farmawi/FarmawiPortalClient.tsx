@@ -11,6 +11,7 @@ import type {
 } from '@/lib/farmawi';
 import AdvancedHeroCarousel from '@/components/AdvancedHeroCarousel';
 import FarmawiInvestmentSimulator from '@/components/farmawi/FarmawiInvestmentSimulator';
+import FarmawiAdvisoryShowcase from '@/components/farmawi/FarmawiAdvisoryShowcase';
 import { getLocalizedSectors } from '@/lib/farmawi-sectors';
 import {
   CHECK_LABELS_I18N,
@@ -971,6 +972,12 @@ export default function FarmawiPortalClient({
                 setAdvisoryPrefill(vision);
                 setAdvisoryOpen(true);
               }}
+            />
+
+            {/* Integrated Agricultural Advisory Article, Per-Service Carousels & Registration */}
+            <FarmawiAdvisoryShowcase
+              lang={lang}
+              defaultSlug=""
             />
 
             {activeSector && (
