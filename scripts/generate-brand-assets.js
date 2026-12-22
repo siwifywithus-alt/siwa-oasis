@@ -212,18 +212,29 @@ async function buildOpenGraph(lockupPath) {
   const backdrop = Buffer.from(
     `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
        <defs>
-         <radialGradient id="glow" cx="50%" cy="42%" r="62%">
-           <stop offset="0%" stop-color="#3d2c0a"/>
-           <stop offset="45%" stop-color="#10141d"/>
+         <radialGradient id="glow" cx="50%" cy="44%" r="60%">
+           <stop offset="0%" stop-color="#4d370c"/>
+           <stop offset="42%" stop-color="#131924"/>
            <stop offset="100%" stop-color="#05070b"/>
          </radialGradient>
+         <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+           <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.85"/>
+           <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.45"/>
+           <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.85"/>
+         </linearGradient>
        </defs>
        <rect width="${width}" height="${height}" fill="url(#glow)"/>
+       <rect x="24" y="24" width="${width - 48}" height="${height - 48}" rx="22" fill="none" stroke="url(#goldBorder)" stroke-width="2.5"/>
+       <rect x="34" y="34" width="${width - 68}" height="${height - 68}" rx="16" fill="none" stroke="#D4AF37" stroke-opacity="0.22" stroke-width="1"/>
+       <rect x="430" y="48" width="340" height="34" rx="17" fill="#D4AF37" fill-opacity="0.14" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1"/>
+       <text x="600" y="70" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="3.5" fill="#FDE68A">SIWA OASIS  •  EGYPT</text>
+       <rect x="210" y="538" width="780" height="40" rx="20" fill="#0b1116" fill-opacity="0.78" stroke="#D4AF37" stroke-opacity="0.45" stroke-width="1.2"/>
+       <text x="600" y="563" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2.2" fill="#F8FAFC">STAYS  •  SAFARIS  •  RETREATS  •  INVESTMENT  •  0% COMMISSION</text>
      </svg>`
   );
 
   const lockup = await sharp(lockupPath)
-    .resize({ height: 470, fit: 'inside' })
+    .resize({ height: 395, fit: 'inside' })
     .png()
     .toBuffer();
   const meta = await sharp(lockup).metadata();
@@ -233,7 +244,7 @@ async function buildOpenGraph(lockupPath) {
       {
         input: lockup,
         left: Math.round((width - meta.width) / 2),
-        top: Math.round((height - meta.height) / 2),
+        top: Math.round((height - meta.height) / 2) - 4,
       },
     ])
     .png({ compressionLevel: 9 })

@@ -117,12 +117,6 @@ export const metadata: Metadata = {
         height: 630,
         alt: BRAND_LOCKUP_ALT_EN,
       },
-      {
-        url: BRAND_MARK_ABSOLUTE_URL,
-        width: 128,
-        height: 128,
-        alt: BRAND_MARK_ALT_EN,
-      },
     ],
   },
   twitter: {

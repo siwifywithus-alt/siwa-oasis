@@ -14,7 +14,7 @@
  */
 
 /** Cache-buster appended to every asset URL — bump when the master artwork changes. */
-const V = 'v=siwify-gold-2026';
+const V = 'v=siwify-gold-2026-v2';
 
 export const BRAND_ACCENT = '#D4AF37';
 /** Second-tier accent used in the loader sweep and the CTA cluster. */
