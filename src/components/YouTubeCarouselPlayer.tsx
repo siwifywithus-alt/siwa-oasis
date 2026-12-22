@@ -368,14 +368,12 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
   const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 
   return (
-    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#000' }}>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', clipPath: 'inset(0)', background: '#000', zIndex: 0 }}>
       <div id={containerId.current} style={{ 
         position: 'absolute', 
-        top: '50%', 
-        left: '50%', 
-        width: '120vw', 
-        height: '120vh', 
-        transform: 'translate(-50%, -50%)',
+        inset: 0,
+        width: '100%', 
+        height: '100%', 
         pointerEvents: isActive ? 'auto' : 'none',
         filter: showUpgradeOverlay ? 'blur(10px) brightness(0.4)' : 'none',
         transition: 'filter 0.8s ease'
