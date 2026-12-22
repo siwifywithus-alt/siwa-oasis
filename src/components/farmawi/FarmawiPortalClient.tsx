@@ -13,6 +13,7 @@ import AdvancedHeroCarousel from '@/components/AdvancedHeroCarousel';
 import FarmawiInvestmentSimulator from '@/components/farmawi/FarmawiInvestmentSimulator';
 import FarmawiAdvisoryShowcase from '@/components/farmawi/FarmawiAdvisoryShowcase';
 import FarmawiBrokerageContractsSection from '@/components/farmawi/FarmawiBrokerageContractsSection';
+import SocialShareBar from '@/components/SocialShareBar';
 import { getLocalizedSectors } from '@/lib/farmawi-sectors';
 import {
   CHECK_LABELS_I18N,
@@ -674,6 +675,24 @@ export default function FarmawiPortalClient({
             <button type="button" onClick={() => setIntakeOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">{t.navIntake}</button>
             <button type="button" onClick={() => setAdvisoryOpen(true)} className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">{t.navAdvisory}</button>
             <button type="button" onClick={() => setContractOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#1E6B63] hover:opacity-95 text-white transition">{t.navContract}</button>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+                  navigator.share({
+                    title: lang === 'ar' ? businessName : t.brandFallback,
+                    text: t.brandSubtitle,
+                    url: window.location.href,
+                  }).catch(() => {});
+                } else {
+                  document.getElementById('belahdood-social-share')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }}
+              className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#E6C57B] transition"
+              title={lang === 'ar' ? 'مشاركة الرابط' : 'Share link'}
+            >
+              📤 {lang === 'ar' ? 'مشاركة' : 'Share'}
+            </button>
             <button type="button" onClick={() => setAdminOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#C0903C] hover:opacity-95 text-[#1C2820] font-extrabold transition">{t.navAdmin}</button>
             <div className="inline-flex items-center rounded-xl bg-white/10 p-0.5 border border-white/15" role="group" aria-label="Language switcher">
               {FARMAWI_LANG_OPTIONS.map((opt) => (
@@ -706,6 +725,25 @@ export default function FarmawiPortalClient({
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+                  navigator.share({
+                    title: lang === 'ar' ? businessName : t.brandFallback,
+                    text: t.brandSubtitle,
+                    url: window.location.href,
+                  }).catch(() => {});
+                } else {
+                  document.getElementById('belahdood-social-share')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }}
+              className="px-2 py-1.5 rounded-xl bg-white/10 text-[#E6C57B] text-xs font-extrabold"
+              aria-label="Share"
+              title={lang === 'ar' ? 'مشاركة' : 'Share'}
+            >
+              📤
+            </button>
             <button type="button" onClick={() => setAdminOpen(true)} className="px-2.5 py-1.5 rounded-xl bg-[#C0903C] text-[#1C2820] text-xs font-extrabold">CPanel</button>
           </div>
         </div>
@@ -983,6 +1021,16 @@ export default function FarmawiPortalClient({
 
             {/* Multi-Template Brokerage Contracts, Percentage/Terms, Unit Media Upload & Execution */}
             <FarmawiBrokerageContractsSection lang={lang} />
+
+            {/* Social Media Share Bar (PC & Mobile) */}
+            <div id="belahdood-social-share">
+              <SocialShareBar
+                ar={lang === 'ar'}
+                title={lang === 'ar' ? businessName : t.brandFallback}
+                subtitle={t.brandSubtitle}
+                path={`/${businessSlug}`}
+              />
+            </div>
 
             {activeSector && (
               <div id="sector-services-panel" className="bg-white rounded-3xl border border-[#E2D9C5] p-6 sm:p-7 space-y-5 shadow-sm">
