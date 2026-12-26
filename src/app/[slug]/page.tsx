@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import MarketplaceHeader from '@/components/MarketplaceHeader';
 import DynamicHomepageRenderer from '@/components/DynamicHomepageRenderer';
 import MinisiteBuilderRenderer, { type BusinessContext } from '@/components/MinisiteBuilderRenderer';
@@ -839,6 +839,10 @@ export default async function CanonicalVanityPage({
   const { slug } = await params;
   const { lang: langParam, category } = await searchParams;
 
+  if (slug.toLowerCase() === 'belahdood') {
+    redirect('/without-limits');
+  }
+
   // /{market} is the market's front door. The route tree is flat, so the slug
   // decides: a market segment renders the market, anything else is a listing.
   // A market created since the last deploy is resolved from the registry.
@@ -887,7 +891,7 @@ export default async function CanonicalVanityPage({
         (lang === 'ar' ? business.name_ar || business.name : business.name) || business.name
       );
       const initialSlides =
-        Array.isArray(cd?.farmawi_slides) && cd.farmawi_slides.length > 0
+        Array.isArray(cd?.farmawi_slides)
           ? cd.farmawi_slides
           : DEFAULT_FARMAWI_SLIDES;
       return (
