@@ -25,7 +25,7 @@ export const BRAND_ACCENT_WARM = '#F59E0B';
  * the JSON-LD `@id` anchors and the absolute image URLs agree with the
  * OpenGraph block.
  */
-export const BRAND_CANONICAL_ORIGIN = 'https://siwify.com';
+export const BRAND_CANONICAL_ORIGIN = 'https://siwafy.com';
 
 /** Emblem only, transparent background — header, minisite anchor, loaders. */
 export const BRAND_MARK_URL = `/brand/siwify-emblem-128.png?${V}`;

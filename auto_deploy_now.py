@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SIWA.TODAY - Full Automated Production Deployment
+siwafy.com - Full Automated Production Deployment
 Uploads ZIP, extracts on server, restarts Node.js app
 """
 
@@ -15,7 +15,7 @@ sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='repla
 
 # Configuration
 ZIP_FILE = "siwa_production_latest.zip"
-SERVER = "siwa.today"
+SERVER = "siwafy.com"
 USERNAME = "vercel"
 PASSWORD = "PiCo@@4##73"
 REMOTE_PATH = "/home/vercel/public_html/siwa-oasis"
@@ -23,7 +23,7 @@ PORT = 22
 
 print()
 print("=" * 60)
-print("  SIWA.TODAY - FULL AUTOMATED PRODUCTION DEPLOYMENT")
+print("  siwafy.com - FULL AUTOMATED PRODUCTION DEPLOYMENT")
 print("=" * 60)
 print()
 
@@ -249,7 +249,7 @@ print("=" * 60)
 print("  DEPLOYMENT COMPLETE!")
 print("=" * 60)
 print()
-print("  Live site: https://www.siwa.today")
+print("  Live site: https://siwafy.com")
 print()
 print("  Wait 1-2 minutes for cache to clear, then verify:")
 print("  - Site loads correctly")
@@ -257,5 +257,5 @@ print("  - Dark olive background visible")
 print("  - Carousel shows real journey data")
 print("  - Mobile responsive layout works")
 print()
-print("  SIWA.TODAY is now LIVE with all updates!")
+print("  siwafy.com is now LIVE with all updates!")
 print()

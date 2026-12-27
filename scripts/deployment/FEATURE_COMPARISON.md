@@ -241,7 +241,7 @@
 ## 📋 WHAT HAPPENS AT PRODUCTION?
 
 **Immediate (Upon Deployment):**
-1. 7 new pages live at siwa.today
+1. 7 new pages live at siwafy.com
 2. 14 new API endpoints available
 3. 5 new database tables created
 

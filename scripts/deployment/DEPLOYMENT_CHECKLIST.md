@@ -18,7 +18,7 @@
 ## DEPLOYMENT (cPanel)
 
 ### Login & Navigate
-- [ ] Go to: https://siwa.today:2083
+- [ ] Go to: https://siwafy.com:2083
 - [ ] Login with cPanel credentials
 - [ ] Open File Manager
 - [ ] Navigate to: /public_html/siwa-oasis/
@@ -54,7 +54,7 @@
 
 ### Test on Mobile
 - [ ] Open browser on mobile phone
-- [ ] Go to: https://www.siwa.today
+- [ ] Go to: https://siwafy.com
 - [ ] **VERIFY - Background is DARK OLIVE (not blue)** ✓
 - [ ] **VERIFY - Golden sun icon visible** ✓
 - [ ] **VERIFY - Carousel shows with real data** ✓
@@ -94,7 +94,7 @@
 ## FINAL VERIFICATION
 
 ### Everything Working?
-- [ ] siwa.today loads without error
+- [ ] siwafy.com loads without error
 - [ ] Dark olive background shows
 - [ ] Golden accents visible
 - [ ] Carousel displays real data
@@ -125,7 +125,7 @@ If something goes wrong:
 | 2 | 1 min | Delete old .next |
 | 3 | 2 min | Upload & extract ZIP |
 | 4 | 1 min | Restart app |
-| 5 | 1 min | Test siwa.today |
+| 5 | 1 min | Test siwafy.com |
 | **TOTAL** | **5-10 min** | **DONE** ✅ |
 
 ---

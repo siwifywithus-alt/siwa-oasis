@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { login, createToken } from '@/lib/auth';
+import { login, createToken, getSessionCookieDomain } from '@/lib/auth';
 import { execute as dbExec } from '@/lib/db';
 
 export async function POST(request: NextRequest) {
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
       maxAge: 60 * 60 * 24 * 7,
       path: '/',
     };
-    const cookieDomain = process.env.COOKIE_DOMAIN?.trim();
+    const cookieDomain = getSessionCookieDomain(request.headers.get('host') || '');
     if (cookieDomain) {
       cookieOptions.domain = cookieDomain;
     }

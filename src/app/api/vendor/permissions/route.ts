@@ -7,7 +7,7 @@ import { requireAdmin, getCurrentUser } from '@/lib/auth';
 /**
  * Default capabilities per subscription tier
  */
-export const TIER_PERMISSIONS: Record<string, Record<string, boolean>> = {
+const TIER_PERMISSIONS: Record<string, Record<string, boolean>> = {
   free: {
     minisite: true,
     social_bio: true,
@@ -43,7 +43,7 @@ export const TIER_PERMISSIONS: Record<string, Record<string, boolean>> = {
   },
 };
 
-export async function ensurePermissionsTable() {
+async function ensurePermissionsTable() {
   await execute(`
     CREATE TABLE IF NOT EXISTS vendor_feature_overrides (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -60,7 +60,7 @@ export async function ensurePermissionsTable() {
 /**
  * Helper to compute effective permissions for a business
  */
-export async function getEffectivePermissions(businessId: string, subscriptionTier: string = 'free') {
+async function getEffectivePermissions(businessId: string, subscriptionTier: string = 'free') {
   await ensurePermissionsTable();
   const base = { ...(TIER_PERMISSIONS[subscriptionTier] || TIER_PERMISSIONS.free) };
 

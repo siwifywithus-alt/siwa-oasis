@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * SIWA.TODAY Automated Production Deployment
+ * siwafy.com Automated Production Deployment
  * Uses Node.js to deploy via HTTP/HTTPS
  */
 
@@ -9,12 +9,12 @@ const path = require('path');
 const https = require('https');
 
 console.log('\n╔════════════════════════════════════════════════════════════╗');
-console.log('║        SIWA.TODAY PRODUCTION DEPLOYMENT - NODE.JS        ║');
+console.log('║        siwafy.com PRODUCTION DEPLOYMENT - NODE.JS        ║');
 console.log('╚════════════════════════════════════════════════════════════╝\n');
 
 // Configuration
 const ZIP_FILE = 'siwa_production_latest.zip';
-const SERVER = 'siwa.today';
+const SERVER = 'siwafy.com';
 const USERNAME = 'vercel';
 const PASSWORD = 'PiCo@@4##73';
 
@@ -105,7 +105,7 @@ async function deployViaHTTP() {
             console.log('✅ SOLUTION: Manual Upload (5 minutes)');
             console.log('');
             console.log('Upload via cPanel File Manager:');
-            console.log('1. Open: https://siwa.today:2083');
+            console.log('1. Open: https://siwafy.com:2083');
             console.log('2. Login: vercel / PiCo@@4##73');
             console.log('3. File Manager → /public_html/siwa-oasis/');
             console.log('4. Delete old .next folder');

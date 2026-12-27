@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * SIWA.TODAY — Deployment Schedule Runner
+ * siwafy.com — Deployment Schedule Runner
  * Runs as a background process. Every minute it checks deploy-schedule.json
  * and fires live-deploy.js --once when the cron expression matches.
  *

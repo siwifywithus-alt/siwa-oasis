@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 # Configuration
-FTP_HOST = "siwa.today"
+FTP_HOST = "siwafy.com"
 FTP_USER = "vercel"
 FTP_PASS = "PiCo@@4##73"
 REMOTE_PATH = "/public_html/siwa-oasis"
@@ -104,7 +104,7 @@ def deploy():
     print("")
     print("NEXT STEPS (Manual in cPanel):")
     print("")
-    print("1. Login to cPanel: https://siwa.today:2083")
+    print("1. Login to cPanel: https://siwafy.com:2083")
     print("   Username: vercel")
     print("")
     print("2. File Manager > public_html > siwa-oasis")
@@ -119,7 +119,7 @@ def deploy():
     print("")
     print("6. Wait 2-3 minutes for cache to update")
     print("")
-    print("7. Visit: https://siwa.today")
+    print("7. Visit: https://siwafy.com")
     print("")
     print("Verify:")
     print("  - Dark olive background (#556B2F)")

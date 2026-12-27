@@ -1,20 +1,24 @@
 #!/usr/bin/env powershell
-# SIWA.TODAY - Automated Production Deployment Script
+# siwafy.com - Automated Production Deployment Script
 # This script deploys the production build via SFTP/SSH
 
 param(
-    [string]$Host = "siwa.today",
+    [string]$Host = "siwafy.com",
     [string]$Username = "vercel",
-    [string]$Password = "PiCo@@4##73",
+    [string]$Password = $env:DEPLOY_PASSWORD,
     [int]$Port = 22,
     [string]$RemotePath = "/home/vercel/public_html/siwa-oasis",
     [string]$LocalZip = "siwa_production_latest.zip"
 )
 
+if ([string]::IsNullOrWhiteSpace($Password)) {
+    throw "Set DEPLOY_PASSWORD in the process environment before deploying."
+}
+
 Write-Host ""
 Write-Host "╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║     SIWA.TODAY PRODUCTION DEPLOYMENT - AUTOMATED         ║" -ForegroundColor Cyan
-Write-Host "║            Deploying to: siwa.today                      ║" -ForegroundColor Cyan
+Write-Host "║     siwafy.com PRODUCTION DEPLOYMENT - AUTOMATED         ║" -ForegroundColor Cyan
+Write-Host "║            Deploying to: siwafy.com                      ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 
@@ -146,7 +150,7 @@ echo 'Extraction complete'
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Cyan
 Write-Host "1. Wait 1-2 minutes for server to cache" -ForegroundColor Gray
-Write-Host "2. Open https://www.siwa.today on mobile" -ForegroundColor Gray
+Write-Host "2. Open https://siwafy.com on mobile" -ForegroundColor Gray
 Write-Host "3. Verify: Dark olive background (not blue)" -ForegroundColor Gray
 Write-Host "4. Verify: Carousel with real journey data" -ForegroundColor Gray
 Write-Host ""

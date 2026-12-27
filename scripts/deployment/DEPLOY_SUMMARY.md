@@ -64,12 +64,12 @@
 
 **What you need to do:** Simple cPanel upload (5-10 minutes)
 
-1. **Login to cPanel** → `https://siwa.today:2083`
+1. **Login to cPanel** → `https://siwafy.com:2083`
 2. **Delete old .next folder** → Free up space
 3. **Upload ZIP file** → Use File Manager
 4. **Extract ZIP** → Right-click → Extract
 5. **Restart Node.js App** → Setup Node.js App → Restart
-6. **Verify** → Visit siwa.today in 2-3 minutes
+6. **Verify** → Visit siwafy.com in 2-3 minutes
 
 ---
 

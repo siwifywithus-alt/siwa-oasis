@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     const keywordArgs = ACCOMMODATION_TYPE_KEYWORDS.map(k => `%${k}%`);
 
     let whereClause = `b.slug IS NOT NULL AND (${keywordConditions})`;
-    let args: any[] = [...keywordArgs];
+    const args: any[] = [...keywordArgs];
 
     if (search) {
       whereClause += ` AND (LOWER(b.name) LIKE ? OR LOWER(bt.name) LIKE ?)`;

@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # SIWA OASIS - DEPLOY SCRIPT
 
-$FTPServer  = "siwa.today"
+$FTPServer  = "siwafy.com"
 $FTPUser    = "mraitta@gmail.com"
 $FTPPass    = "PiCo@@4##73"
 $RemotePath = "/public_html/siwa-oasis"
@@ -55,7 +55,7 @@ try {
 } catch {
     Write-Host "[ERR] FTP connection failed: $_" -ForegroundColor Red
     Write-Host "Please upload $ZipName manually via cPanel File Manager" -ForegroundColor Yellow
-    Write-Host "cPanel: https://siwa.today:2083" -ForegroundColor Cyan
+    Write-Host "cPanel: https://siwafy.com:2083" -ForegroundColor Cyan
     Start-Process explorer.exe (Get-Location).Path
     exit 1
 }
@@ -96,7 +96,7 @@ Write-Host "     -> Extract -> Overwrite all -> Confirm" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "  B) Setup Node.js App -> siwa-oasis -> RESTART" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  cPANEL: https://siwa.today:2083" -ForegroundColor Yellow
+Write-Host "  cPANEL: https://siwafy.com:2083" -ForegroundColor Yellow
 Write-Host ""
 
-Start-Process "https://siwa.today:2083"
+Start-Process "https://siwafy.com:2083"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SIWA.TODAY Production Deployment Script
+siwafy.com Production Deployment Script
 Automated deployment via SFTP to live server
 """
 
@@ -10,13 +10,13 @@ import subprocess
 import time
 
 print("╔════════════════════════════════════════════════════════════╗")
-print("║        SIWA.TODAY AUTOMATED PRODUCTION DEPLOYMENT         ║")
+print("║        siwafy.com AUTOMATED PRODUCTION DEPLOYMENT         ║")
 print("╚════════════════════════════════════════════════════════════╝")
 print()
 
 # Configuration
 ZIP_FILE = "siwa_production_latest.zip"
-SERVER = "siwa.today"
+SERVER = "siwafy.com"
 USERNAME = "vercel"
 PASSWORD = "PiCo@@4##73"
 REMOTE_PATH = "/home/vercel/public_html/siwa-oasis"
@@ -52,7 +52,7 @@ try:
     ssh = paramiko.SSHClient()
     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     ssh.connect(SERVER, username=USERNAME, password=PASSWORD, timeout=30)
-    print("✓ Connected to siwa.today")
+    print("✓ Connected to siwafy.com")
     print()
     
     # Step 4: Upload ZIP via SFTP
@@ -119,17 +119,17 @@ try:
     print()
     print("📋 Next Steps:")
     print("1. Wait 1-2 minutes for server to cache")
-    print("2. Open https://www.siwa.today on mobile")
+    print("2. Open https://siwafy.com on mobile")
     print("3. Verify: Dark olive background (not blue)")
     print("4. Verify: Carousel shows real journey data")
     print()
-    print("🎉 Your SIWA.TODAY is now LIVE with all updates!")
+    print("🎉 Your siwafy.com is now LIVE with all updates!")
     
 except Exception as e:
     print(f"❌ Error: {str(e)}")
     print()
     print("Troubleshooting:")
-    print("1. Verify server is reachable: ping siwa.today")
+    print("1. Verify server is reachable: ping siwafy.com")
     print("2. Verify credentials are correct")
     print("3. Try manual deployment via cPanel File Manager")
     sys.exit(1)

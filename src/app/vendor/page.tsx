@@ -918,7 +918,7 @@ export default function VendorDashboardPage() {
             let iconBg = 'rgba(212,175,55,0.1)';
             let iconColor = '#D4AF37';
             let iconClass = 'fa-shield-halved';
-            let badgeText = isRTL ? 'توثيق الهوية وصلاحيات النشاط' : 'Identity & Authority Verification';
+            const badgeText = isRTL ? 'توثيق الهوية وصلاحيات النشاط' : 'Identity & Authority Verification';
             let statusLabel = isRTL ? 'غير موثق' : 'UNVERIFIED';
             let title = isRTL ? 'توثيق هوية نشاطك التجاري' : 'Verify Your Business Identity';
             let desc = '';

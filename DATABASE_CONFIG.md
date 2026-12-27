@@ -24,7 +24,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASSWORD=your-app-specific-password
-SMTP_FROM=noreply@siwa.today
+SMTP_FROM=noreply@siwafy.com
 
 # Or use SendGrid
 SENDGRID_API_KEY=sg_xxxxxxxxxxxxx
@@ -430,7 +430,7 @@ Visit: `http://localhost:3004/api/test`
 3. Test API endpoints with curl:
 
 ```bash
-curl -X GET "https://siwa.today/api/admin/journey-requests" \
+curl -X GET "https://siwafy.com/api/admin/journey-requests" \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 

@@ -10,7 +10,7 @@
     "build:unix": "NODE_OPTIONS='--max-old-space-size=2048' next build",
     "build:cpanel": "node scripts/cpanel-build.js",
     "start": "node server.js",
-    "lint": "eslint",
+    "lint": "eslint src",
     "backfill:dry": "node scripts/backfill_visitors.js --dry",
     "backfill": "node scripts/backfill_visitors.js",
     "migrate:file": "node scripts/run_migration.js",

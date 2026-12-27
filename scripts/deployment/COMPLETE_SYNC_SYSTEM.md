@@ -13,7 +13,7 @@
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │   Local Dev                GitHub Repository          Production │
-│  (localhost:3000)         (code storage)              (siwa.today)│
+│  (localhost:3000)         (code storage)              (siwafy.com)│
 │       │                         │                          │    │
 │       ├─────── npm sync:github ─┤                          │    │
 │       │                         │                          │    │
@@ -273,7 +273,7 @@ npm run sync:github        → GitHub
   ↓
 npm run sync               → Production DB
   ↓
-Verify at siwa.today       → Check online
+Verify at siwafy.com       → Check online
   ↓
 npm run health             → Confirm sync
 ```
@@ -418,7 +418,7 @@ tail -f sync-git.log
 ## 🎯 Next Steps
 
 1. **First Sync:** `npm run sync:all`
-2. **Verify:** Visit http://localhost:3000 and https://siwa.today
+2. **Verify:** Visit http://localhost:3000 and https://siwafy.com
 3. **Test YouTube:** Play video on homepage carousel
 4. **Monitor:** `npm run health:watch`
 

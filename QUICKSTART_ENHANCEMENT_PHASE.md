@@ -130,7 +130,7 @@ const perf = await journeyDB.getVendorPerformance();
 ### 🔄 Next Phase
 - Replace mock data with real MySQL queries (templates provided)
 - Configure SMTP for email notifications
-- Deploy to siwa.today via Vercel
+- Deploy to siwafy.com via Vercel
 - Test end-to-end workflows
 
 ### 📈 Optimization Level
@@ -177,8 +177,8 @@ git push origin main  # Vercel auto-deploys
 ```
 
 ### 5. Verify Production
-- Visit `https://siwa.today/admin/analytics/journey-requests`
-- Visit `https://siwa.today/admin/analytics/vendor-performance`
+- Visit `https://siwafy.com/admin/analytics/journey-requests`
+- Visit `https://siwafy.com/admin/analytics/vendor-performance`
 - Check API responses use real data (not mock)
 - Monitor error logs
 
@@ -330,7 +330,7 @@ The Journey Request Policy Engine enhancement is **COMPLETE** with:
 
 **System optimization: 60-70% → 95%**
 
-**Status: Ready for production deployment to siwa.today**
+**Status: Ready for production deployment to siwafy.com**
 
 ---
 

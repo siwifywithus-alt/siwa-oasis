@@ -82,9 +82,31 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
   const reactId = useId().replace(/:/g, '_');
   const containerId = useRef(`yt-player-${reactId}`);
 
+  // Resolve target caption/translation language for YouTube's native CC engine
+  const siteLang = typeof document !== 'undefined' ? (document.documentElement.lang || 'en').slice(0, 2) : 'en';
+  const effectiveCaptionLang =
+    (translationLang && translationLang !== 'none' ? translationLang : '') ||
+    (captionLang && captionLang !== 'auto' ? captionLang : '') ||
+    siteLang ||
+    'en';
+
   useEffect(() => {
     setCcActive(captionsEnabled);
   }, [captionsEnabled]);
+
+  // Sync YouTube native captions module when ccActive or language changes
+  useEffect(() => {
+    const p = playerRef.current;
+    if (!p || !isLoaded) return;
+    try {
+      if (ccActive) {
+        p.loadModule?.('captions');
+        p.setOption?.('captions', 'track', { languageCode: effectiveCaptionLang });
+      } else {
+        p.unloadModule?.('captions');
+      }
+    } catch { /* ignore */ }
+  }, [ccActive, effectiveCaptionLang, isLoaded]);
 
   // Fetch captions + optional translation from our server endpoint
   useEffect(() => {
@@ -156,6 +178,9 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
         rel: 0,
         showinfo: 0,
         iv_load_policy: 3,
+        cc_load_policy: ccActive ? 1 : 0,
+        cc_lang_pref: effectiveCaptionLang,
+        hl: effectiveCaptionLang,
         mute: muted ? 1 : 0, // Respect current mute state (muted=1 only for initial autoplay)
         enablejsapi: 1,
         origin: origin,
@@ -303,8 +328,9 @@ const YouTubeCarouselPlayer = forwardRef<YouTubePlayerHandle, YouTubeCarouselPla
             const iframe = typeof p.getIframe === 'function' ? p.getIframe() : null;
             if (iframe && typeof iframe.src === 'string') {
               const origin = encodeURIComponent(window.location.origin);
+              const ccParams = `&cc_load_policy=${ccActive ? 1 : 0}&cc_lang_pref=${encodeURIComponent(effectiveCaptionLang)}&hl=${encodeURIComponent(effectiveCaptionLang)}`;
               iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
-              iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&playsinline=1&controls=1&modestbranding=1&rel=0&enablejsapi=1&origin=${origin}&start=${t}`;
+              iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&playsinline=1&controls=1&modestbranding=1&rel=0&enablejsapi=1&origin=${origin}&start=${t}${ccParams}`;
             }
           }
         }

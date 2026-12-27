@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status") || "received";
 
-    let replies = Object.values(auctionRepliesDb).filter(
+    const replies = Object.values(auctionRepliesDb).filter(
       (r) => r.status === status
     );
 

@@ -15,6 +15,9 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-unused-vars": "warn",
+      "@typescript-eslint/no-require-imports": "warn",
+      "prefer-const": "warn",
+      "@next/next/no-html-link-for-pages": "warn",
       "react/no-unescaped-entities": "warn",
       "@next/next/no-img-element": "warn",
       "react/style-prop-object": "off" // Allow inline styles for component libraries

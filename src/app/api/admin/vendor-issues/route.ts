@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
 
     const user = await requireAdmin();
     let resolvedVendorId = vendorId || null;
-    let resolvedBusinessId = businessId || null;
+    const resolvedBusinessId = businessId || null;
 
     if (!resolvedVendorId && resolvedBusinessId) {
       const businessRows = await query<{ vendor_id: string | null }>('SELECT vendor_id FROM businesses WHERE id = ? LIMIT 1', [resolvedBusinessId]);

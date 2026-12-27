@@ -132,7 +132,10 @@ if (-not $GitHubOnly) {
         $ProdHost = "gateway01.eu-central-1.prod.aws.tidbcloud.com"
         $ProdPort = 4000
         $ProdUser = "3iv5fPeLo2ze3jn.root"
-        $ProdPassword = "Dj2teUVtQyMYghF3"
+        $ProdPassword = $env:PROD_DB_PASSWORD
+        if ([string]::IsNullOrWhiteSpace($ProdPassword)) {
+            throw "Set PROD_DB_PASSWORD in the process environment before syncing production."
+        }
         $ProdDB = "siwa_oasis"
         
         $LocalHost = "127.0.0.1"

@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-const mysql = require('mysql2/promise');
+import mysql from 'mysql2/promise';
 
 async function getConnection() {
   return mysql.createConnection({
     host: process.env.DB_HOST || '127.0.0.1',
-    port: process.env.DB_PORT || 3306,
+    port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'siwa'
@@ -41,7 +41,14 @@ export async function GET(request: Request) {
       params = [phone];
     }
 
-    const [rows] = await conn.execute(query, params);
+    const [rowsResult] = await conn.execute(query, params);
+    const rows = rowsResult as Array<{
+      id: string;
+      primary_name: string | null;
+      emails: string;
+      phones: string;
+      metadata: string;
+    }>;
     const profile = rows.length > 0 ? rows[0] : null;
 
     if (profile) {

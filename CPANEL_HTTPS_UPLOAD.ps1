@@ -4,7 +4,7 @@
 
 Set-Location "E:\ANitgravity\siwatoday\siwa-oasis"
 
-$CpanelHost = "siwa.today"
+$CpanelHost = "siwafy.com"
 $CpanelPort = 2083
 $CpanelUser = "mraitta@gmail.com"
 $CpanelPass = "PiCo@@4##73"
@@ -112,7 +112,7 @@ try {
     Write-Host "     Right-click siwa_production_latest.zip -> Extract" -ForegroundColor Cyan
     Write-Host "  2. Setup Node.js App -> siwa-oasis -> RESTART"     -ForegroundColor Cyan
     Write-Host ""
-    Start-Process "https://siwa.today:2083"
+    Start-Process "https://siwafy.com:2083"
 
 } catch {
     Write-Host "[ERR] cPanel API upload failed: $_" -ForegroundColor Red
@@ -125,7 +125,7 @@ try {
     Write-Host "  E:\ANitgravity\siwatoday\siwa-oasis\$ZipName ($zipSize MB)" -ForegroundColor Green
     Write-Host ""
     Write-Host "  Steps:"  -ForegroundColor White
-    Write-Host "  1. Open https://siwa.today:2083 (cPanel login)" -ForegroundColor Cyan
+    Write-Host "  1. Open https://siwafy.com:2083 (cPanel login)" -ForegroundColor Cyan
     Write-Host "  2. File Manager -> Navigate to siwa-oasis folder" -ForegroundColor Cyan
     Write-Host "  3. Click UPLOAD -> Choose $ZipName" -ForegroundColor Cyan
     Write-Host "  4. After upload: Right-click ZIP -> Extract" -ForegroundColor Cyan
@@ -134,5 +134,5 @@ try {
     Write-Host "  OR ask your hosting provider for SSH/SFTP access" -ForegroundColor Yellow
     Write-Host ""
     Start-Process explorer.exe "E:\ANitgravity\siwatoday\siwa-oasis"
-    Start-Process "https://siwa.today:2083"
+    Start-Process "https://siwafy.com:2083"
 }

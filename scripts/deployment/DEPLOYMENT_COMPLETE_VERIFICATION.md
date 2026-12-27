@@ -112,10 +112,10 @@ siwa_production_20260530_032413.zip
 
 ## 📋 5-STEP DEPLOYMENT PROCESS
 
-When you're ready to go live on siwa.today:
+When you're ready to go live on siwafy.com:
 
 ```
-1. Login to cPanel (siwa.today:2083)
+1. Login to cPanel (siwafy.com:2083)
    └─ Time: 1 minute
 
 2. Delete old .next folder
@@ -362,7 +362,7 @@ After uploading, check on mobile:
 
 **Status:** ✅ **READY FOR PRODUCTION DEPLOYMENT**
 
-**Your SIWA.TODAY is ready to go LIVE with beautiful new dark olive theme, dynamic carousel, and full mobile responsiveness!**
+**Your siwafy.com is ready to go LIVE with beautiful new dark olive theme, dynamic carousel, and full mobile responsiveness!**
 
 🌅 **Let's go live!** 🚀
 

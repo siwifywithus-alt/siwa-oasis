@@ -2,7 +2,7 @@
 
 ## 📌 What Was Built
 
-A comprehensive system to detect, validate, and consolidate duplicate business types across the SIWA.TODAY marketplace, with automatic dependency synchronization following the **Orchestrator Architecture** pattern.
+A comprehensive system to detect, validate, and consolidate duplicate business types across the siwafy.com marketplace, with automatic dependency synchronization following the **Orchestrator Architecture** pattern.
 
 ## ✨ Key Features
 

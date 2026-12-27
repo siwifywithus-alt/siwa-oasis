@@ -6,7 +6,7 @@
 -- 1. Add visibility flags to vendor_gallery
 ALTER TABLE vendor_gallery
   ADD COLUMN IF NOT EXISTS show_on_main TINYINT(1) NOT NULL DEFAULT 1
-    COMMENT 'Show this image on the main siwa.today website',
+    COMMENT 'Show this image on the main siwafy.com website',
   ADD COLUMN IF NOT EXISTS show_on_minisite TINYINT(1) NOT NULL DEFAULT 1
     COMMENT 'Show this image on the business mini-site';
 

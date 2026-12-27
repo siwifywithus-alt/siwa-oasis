@@ -19,7 +19,7 @@ export type MarketSlug = 'siwa' | 'el-alamein' | 'ras-el-hekma';
 
 export type MarketRevenueModel = 'tourism_whatsapp' | 'directory_lead' | 'realestate_lead';
 
-export type MarketLocale = 'en' | 'ar';
+export type MarketLocale = 'en' | 'ar' | 'zh';
 
 export interface Market {
   slug: string;
@@ -169,6 +169,8 @@ export async function getMarketForHost(host: string | null | undefined): Promise
 
   const exact = rows.find((market) => normalizeHost(market.host) === wanted && wanted !== '');
   if (exact) return exact;
+
+  if (wanted === 'siwafy.com') return getPlatformMarket();
 
   // `<market>.siwify.com` resolves by label even before the row's host is set.
   const label = wanted.endsWith('.siwify.com') ? wanted.slice(0, -'.siwify.com'.length) : '';

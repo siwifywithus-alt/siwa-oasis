@@ -1,9 +1,9 @@
-# SIWA OASIS - Deploy to siwa.today (cPanel)
+# SIWA OASIS - Deploy to siwafy.com (cPanel)
 # Purpose: Package and prepare build files for cPanel upload
 # Run: .\DEPLOY_TO_CPANEL.ps1
 
 Write-Host ""
-Write-Host "[SIWA OASIS] Deploy to siwa.today" -ForegroundColor Cyan
+Write-Host "[SIWA OASIS] Deploy to siwafy.com" -ForegroundColor Cyan
 Write-Host "=====================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -113,9 +113,9 @@ Write-Host "   $ZipPath" -ForegroundColor White
 Write-Host ""
 
 Write-Host "[2] LOGIN to cPanel at:" -ForegroundColor Cyan
-Write-Host "   https://siwa.today:2083" -ForegroundColor White
+Write-Host "   https://siwafy.com:2083" -ForegroundColor White
 Write-Host "   OR" -ForegroundColor Gray
-Write-Host "   cpanel.siwa.today" -ForegroundColor White
+Write-Host "   cpanel.siwafy.com" -ForegroundColor White
 Write-Host ""
 
 Write-Host "[3] UPLOAD via File Manager:" -ForegroundColor Cyan
@@ -136,7 +136,7 @@ Write-Host "=========================================================" -Foregrou
 Write-Host ""
 
 Write-Host "LIVE SITE:" -ForegroundColor Yellow
-Write-Host "   Mobile:  https://siwa.today" -ForegroundColor Cyan
+Write-Host "   Mobile:  https://siwafy.com" -ForegroundColor Cyan
 Write-Host ""
 
 Write-Host "VERIFY AFTER DEPLOYMENT (2-3 minutes):" -ForegroundColor Yellow

@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
-const mysql = require('mysql2/promise');
+import mysql from 'mysql2/promise';
+import { v4 as uuidv4 } from 'uuid';
 
 async function getConnection() {
   const conn = await mysql.createConnection({
     host: process.env.DB_HOST || '127.0.0.1',
-    port: process.env.DB_PORT || 3306,
+    port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'siwa'
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
     // Ensure target profile: create if not provided
     let targetId = targetProfileId;
     if (!targetId) {
-      const uuid = require('uuid').v4();
+      const uuid = uuidv4();
       const emailsJson = JSON.stringify([email]);
       await conn.execute('INSERT INTO visitor_profiles (id, primary_name, emails, phones, metadata) VALUES (?, ?, ?, ?, ?)', [uuid, null, emailsJson, JSON.stringify([]), JSON.stringify({ created_by: 'admin_merge' })]);
       targetId = uuid;
@@ -56,18 +57,20 @@ export async function POST(request: Request) {
 
     // Merge profiles: collect emails and phones
     const profileIds = Array.isArray(mergeProfileIds) ? mergeProfileIds.filter(id => id !== targetId) : [];
-    let combinedEmails = new Set();
-    let combinedPhones = new Set();
+    const combinedEmails = new Set();
+    const combinedPhones = new Set();
 
     // include target existing
-    const [trows] = await conn.execute('SELECT emails, phones FROM visitor_profiles WHERE id = ?', [targetId]);
+    const [trowsResult] = await conn.execute('SELECT emails, phones FROM visitor_profiles WHERE id = ?', [targetId]);
+    const trows = trowsResult as Array<{ emails: string; phones: string }>;
     if (trows.length > 0) {
       try { (JSON.parse(trows[0].emails) || []).forEach((e: any) => combinedEmails.add(e)); } catch {}
       try { (JSON.parse(trows[0].phones) || []).forEach((p: any) => combinedPhones.add(p)); } catch {}
     }
 
     for (const id of profileIds) {
-      const [r] = await conn.execute('SELECT emails, phones FROM visitor_profiles WHERE id = ?', [id]);
+      const [rResult] = await conn.execute('SELECT emails, phones FROM visitor_profiles WHERE id = ?', [id]);
+      const r = rResult as Array<{ emails: string; phones: string }>;
       if (r.length === 0) continue;
       try { (JSON.parse(r[0].emails) || []).forEach((e: any) => combinedEmails.add(e)); } catch {}
       try { (JSON.parse(r[0].phones) || []).forEach((p: any) => combinedPhones.add(p)); } catch {}
@@ -91,7 +94,7 @@ export async function POST(request: Request) {
     }
 
     // audit
-    await conn.execute('INSERT INTO audit_log (id, user_id, user_email, user_role, action, details) VALUES (?, ?, ?, ?, ?, ?)', [require('uuid').v4(), null, 'admin', 'admin', 'merge_profiles', JSON.stringify({ email, targetId, merged: profileIds })]);
+    await conn.execute('INSERT INTO audit_log (id, user_id, user_email, user_role, action, details) VALUES (?, ?, ?, ?, ?, ?)', [uuidv4(), null, 'admin', 'admin', 'merge_profiles', JSON.stringify({ email, targetId, merged: profileIds })]);
 
     await conn.end();
     return NextResponse.json({ ok: true, targetId });

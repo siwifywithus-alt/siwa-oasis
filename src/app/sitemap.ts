@@ -5,7 +5,7 @@ import { businessPublicPath } from '@/lib/public-url';
 
 export const revalidate = 3600; // revalidate hourly
 
-const BASE = 'https://siwify.com';
+const BASE = 'https://siwafy.com';
 
 /**
  * Routes are listed per language with matching hreflang alternates, so Google

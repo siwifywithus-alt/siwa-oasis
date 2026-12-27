@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- *  SIWA.TODAY — COMPLETE AUTO-SYNC SYSTEM
+ *  siwafy.com — COMPLETE AUTO-SYNC SYSTEM
  *  Watches local src/ for changes → debounces → git commit + push → Vercel
  *
  *  Usage:

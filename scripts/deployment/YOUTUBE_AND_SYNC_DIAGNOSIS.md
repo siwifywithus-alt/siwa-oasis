@@ -71,7 +71,7 @@ Open browser DevTools (F12) → Network tab → Search "iframe_api"
 **Problem:** `origin` parameter in YouTube URL may not match actual domain
 ```javascript
 // In production, should be:
-const origin = 'https://siwa.today';
+const origin = 'https://siwafy.com';
 
 // But code uses:
 const origin = window.location.origin;  // Works locally, may fail in production
@@ -79,7 +79,7 @@ const origin = window.location.origin;  // Works locally, may fail in production
 
 **Why This Causes Issues:**
 - YouTube validates the `origin` parameter
-- If origin doesn't match siwa.today, iframe may fail
+- If origin doesn't match siwafy.com, iframe may fail
 - Localhost URLs work locally but fail in production
 
 #### Cause C: Content Security Policy (CSP) Headers
@@ -249,7 +249,7 @@ const origin = typeof window !== 'undefined'
 
 **Verify in .env.production:**
 ```bash
-NEXT_PUBLIC_APP_URL=https://siwa.today
+NEXT_PUBLIC_APP_URL=https://siwafy.com
 ```
 
 #### Step 4: Add Error Recovery
@@ -299,10 +299,10 @@ events: {
 
 5. ✅ Deploy to Production
    └─ npm run build:cpanel
-   └─ Upload to siwa.today
+   └─ Upload to siwafy.com
 
 6. ✅ Verify Production
-   └─ https://siwa.today → Check YouTube embeds
+   └─ https://siwafy.com → Check YouTube embeds
 ```
 
 ---
@@ -321,7 +321,7 @@ node -e "const mysql = require('mysql2/promise'); mysql.createConnection({host: 
 # Production database
 node -e "
 const mysql = require('mysql2/promise');
-const cfg = {host: 'gateway01.eu-central-1.prod.aws.tidbcloud.com', port: 4000, user: '3iv5fPeLo2ze3jn.root', password: 'Dj2teUVtQyMYghF3', database: 'siwa_oasis', ssl: {}};
+const cfg = {host: 'gateway01.eu-central-1.prod.aws.tidbcloud.com', port: 4000, user: '3iv5fPeLo2ze3jn.root', password: process.env.LOCAL_DB_PASSWORD, database: 'siwa_oasis', ssl: {}};
 mysql.createConnection(cfg).then(c => c.query('SHOW CREATE TABLE journey_packages')).then(([rows]) => console.log(rows[0]['Create Table'])).catch(e => console.error('✗', e.message))
 "
 ```
@@ -342,7 +342,7 @@ curl "http://localhost:3000/api/carousels/hero" | jq '.slides[] | select(.type==
 | **Data Sync** | ❌ Outdated | ✓ Current | Fix: Run sync after MySQL starts |
 | **Foreign Keys** | ❌ Type mismatch | ⚠️ Fails | Fix: Update migration |
 | **YouTube API** | ✓ Loads | ❌ May fail | Fix: Add CSP headers |
-| **YouTube Origin** | ✓ localhost:3000 | ⚠️ siwa.today | Fix: Use NEXT_PUBLIC_APP_URL |
+| **YouTube Origin** | ✓ localhost:3000 | ⚠️ siwafy.com | Fix: Use NEXT_PUBLIC_APP_URL |
 | **YouTube Players** | ✓ Single | ⚠️ Multiple | Fix: Queue system working |
 
 ---
@@ -372,7 +372,7 @@ curl "http://localhost:3000/api/carousels/hero" | jq '.slides[] | select(.type==
 5. **TEST & DEPLOY** (15 min)
    - Test locally: http://localhost:3000
    - Test YouTube videos
-   - Deploy to siwa.today
+   - Deploy to siwafy.com
 
 ---
 

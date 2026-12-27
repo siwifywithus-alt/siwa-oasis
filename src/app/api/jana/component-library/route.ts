@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const isActive = searchParams.get('isActive');
 
     let whereClause = 'WHERE 1=1';
-    let params: any[] = [];
+    const params: any[] = [];
 
     if (type) {
       whereClause += ' AND type = ?';

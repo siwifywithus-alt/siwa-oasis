@@ -88,7 +88,7 @@ Write-Host "====================================================" -ForegroundCol
 Write-Host ""
 Write-Host "NEXT STEPS:" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "1. Login to cPanel: https://siwa.today:2083" -ForegroundColor Gray
+Write-Host "1. Login to cPanel: https://siwafy.com:2083" -ForegroundColor Gray
 Write-Host ""
 Write-Host "2. Go to File Manager > public_html > siwa-oasis" -ForegroundColor Gray
 Write-Host ""
@@ -102,7 +102,7 @@ Write-Host ""
 Write-Host "6. Restart Node.js app in cPanel" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Time: 5-10 minutes" -ForegroundColor Yellow
-Write-Host "Then visit: https://siwa.today" -ForegroundColor Yellow
+Write-Host "Then visit: https://siwafy.com" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "Checklist:" -ForegroundColor Cyan
 Write-Host "  - Dark olive background" -ForegroundColor Gray

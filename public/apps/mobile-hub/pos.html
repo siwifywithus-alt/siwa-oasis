@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>نقطة البيع | موبايل هب</title>
+  <style>
+    :root { font-family:system-ui,-apple-system,sans-serif; color:#0f172a; background:#f1f5f9; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    header { background:#0f172a; color:white; padding:18px 20px; }
+    main { max-width:1100px; margin:22px auto; padding:0 16px; }
+    h1 { margin:0; font-size:22px; }
+    h2 { font-size:17px; margin:0 0 12px; }
+    .panel { background:white; border:1px solid #dbe3ee; border-radius:14px; padding:16px; margin-bottom:16px; }
+    .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+    label { display:grid; gap:5px; font-size:13px; font-weight:650; }
+    input,select,button { min-height:42px; border:1px solid #cbd5e1; border-radius:9px; padding:9px 11px; font:inherit; }
+    button { cursor:pointer; background:#0284c7; border-color:#0284c7; color:white; font-weight:700; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .secondary { background:white; color:#0f172a; border-color:#cbd5e1; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+    .toolbar a { color:#0369a1; font-weight:650; }
+    .cart-row { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #e2e8f0; }
+    .muted { color:#64748b; font-size:13px; }
+    .total { font-size:19px; font-weight:800; margin:14px 0; }
+    .notice { margin:10px 0; padding:10px 12px; border-radius:9px; background:#e0f2fe; color:#075985; }
+    .error { background:#fee2e2; color:#991b1b; }
+    @media (max-width:560px) { .cart-row { grid-template-columns:1fr auto; } .cart-row .row-price { grid-column:1 / -1; } }
+  </style>
+</head>
+<body>
+  <header><h1>نقطة البيع — موبايل هب</h1></header>
+  <main>
+    <div id="notice" class="notice" role="status">جارٍ الاتصال بقاعدة البيانات...</div>
+    <section class="panel">
+      <h2>إعداد البيع</h2>
+      <div class="controls">
+        <label>الفرع<select id="branchSelect"></select></label>
+        <label>نوع البيع
+          <select id="saleMode">
+            <option value="retail">قطاعي</option>
+            <option value="wholesale">جملة</option>
+          </select>
+        </label>
+        <label>المنتج والكمية
+          <select id="productSelect"></select>
+        </label>
+        <label>الكمية<input id="quantity" type="number" min="1" step="1" value="1" inputmode="numeric" /></label>
+      </div>
+      <div class="toolbar" style="margin-top:12px">
+        <button id="addItem">إضافة للسلة</button>
+        <span id="selectedInfo" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>السلة</h2>
+      <div id="cart"><p class="muted">السلة فارغة.</p></div>
+      <div id="cartTotal" class="total">الإجمالي: 0 ج.م</div>
+      <button id="completeSale" disabled>إتمام البيع النقدي وتحديث المخزون</button>
+    </section>
+
+    <section class="panel">
+      <h2>إعداد حد الجملة للمنتج المحدد</h2>
+      <div class="controls">
+        <label>الحد الأدنى للكمية<input id="minimumQty" type="number" min="1" max="100000" step="1" value="1" /></label>
+      </div>
+      <button id="saveMinimum" class="secondary" style="margin-top:10px">حفظ حد الجملة</button>
+      <p class="muted">هذا الحد يطبق على كل SKU عند البيع بالجملة، ويُتحقق منه داخل قاعدة البيانات أيضًا.</p>
+    </section>
+
+    <section class="panel">
+      <h2>التقارير والتصدير</h2>
+      <div id="report" class="muted">اختر فرعًا لعرض ملخص المبيعات.</div>
+      <div class="toolbar" style="margin-top:12px">
+        <a href="/api/admin/export?type=orders">تصدير المبيعات CSV لدفترة</a>
+        <a href="/api/admin/export?type=inventory">تصدير المخزون CSV</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const state = { branches: [], items: [], cart: new Map(), idempotencyKey: null };
+    const money = value => `${Number(value || 0).toLocaleString('ar-EG')} ج.م`;
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[char]);
+
+    function showNotice(message, error = false) {
+      $('notice').textContent = message;
+      $('notice').classList.toggle('error', error);
+    }
+
+    async function api(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(response.status === 401 || response.redirected
+          ? 'يلزم تسجيل الدخول عبر Cloudflare Access للوصول إلى لوحة الإدارة.'
+          : `استجابة غير متوقعة من الخادم (${response.status}).`);
+      }
+      const body = await response.json();
+      if (!response.ok) {
+        const error = new Error(body.error || 'تعذر تنفيذ الطلب');
+        error.details = body;
+        throw error;
+      }
+      return body;
+    }
+
+    function selectedProduct() {
+      return state.items.find(item => item.sku === $('productSelect').value);
+    }
+
+    function unitPrice(item) {
+      return Number($('saleMode').value === 'wholesale'
+        ? (item.branch_wholesale_price_egp ?? item.wholesale_price_egp)
+        : (item.branch_retail_price_egp ?? item.retail_price_egp));
+    }
+
+    function updateSelectedInfo() {
+      const item = selectedProduct();
+      if (!item) return;
+      const min = Number(item.min_wholesale_qty || 1);
+      $('minimumQty').value = min;
+      $('selectedInfo').textContent =
+        `المتوفر: ${Number(item.stock_qty || 0)} | حد الجملة: ${min} | السعر: ${money(unitPrice(item))}`;
+    }
+
+    function renderCart() {
+      const lines = [...state.cart.values()];
+      $('cart').innerHTML = lines.length ? lines.map(line => `
+        <div class="cart-row">
+          <div><strong>${escapeHtml(line.name)}</strong><div class="muted">${escapeHtml(line.sku)} × ${line.quantity}</div></div>
+          <div class="row-price">${money(line.quantity * line.unitPrice)}</div>
+          <button class="secondary" data-remove="${escapeHtml(line.sku)}" type="button">حذف</button>
+        </div>
+      `).join('') : '<p class="muted">السلة فارغة.</p>';
+      const total = lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
+      $('cartTotal').textContent = `الإجمالي: ${money(total)}`;
+      $('completeSale').disabled = lines.length === 0;
+      document.querySelectorAll('[data-remove]').forEach(button => button.addEventListener('click', () => {
+        state.cart.delete(button.dataset.remove);
+        renderCart();
+      }));
+    }
+
+    async function loadBranches() {
+      const data = await api('/api/branches');
+      state.branches = data.branches || [];
+      $('branchSelect').innerHTML = state.branches.map(branch =>
+        `<option value="${escapeHtml(branch.branch_id)}">${escapeHtml(branch.name_ar)} — ${escapeHtml(branch.branch_id)}</option>`
+      ).join('');
+      if (!state.branches.length) throw new Error('لا توجد فروع نشطة في قاعدة البيانات.');
+      await loadProducts();
+    }
+
+    async function loadProducts() {
+      const branchId = $('branchSelect').value;
+      const data = await api(`/api/catalog?branchId=${encodeURIComponent(branchId)}`);
+      state.items = data.items || [];
+      $('productSelect').innerHTML = state.items.map(item => {
+        const name = item.name_ar || item.name_en || item.sku;
+        return `<option value="${escapeHtml(item.sku)}">${escapeHtml(name)} — ${escapeHtml(item.sku)}</option>`;
+      }).join('');
+      updateSelectedInfo();
+      await loadReport();
+    }
+
+    async function loadReport() {
+      const branchId = $('branchSelect').value;
+      const data = await api(`/api/admin/reports/sales?branchId=${encodeURIComponent(branchId)}`);
+      const summary = data.summary || {};
+      $('report').textContent = `عدد الفواتير: ${summary.order_count || 0} | الوحدات المباعة: ${summary.units_sold || 0} | إجمالي المبيعات: ${money(summary.total_egp)}`;
+    }
+
+    $('branchSelect').addEventListener('change', () => {
+      if (state.cart.size) {
+        state.cart.clear();
+        state.idempotencyKey = null;
+        renderCart();
+        showNotice('تم تفريغ السلة لأن الفرع تغيّر.');
+      }
+      loadProducts().catch(error => showNotice(error.message, true));
+    });
+    $('productSelect').addEventListener('change', updateSelectedInfo);
+    $('saleMode').addEventListener('change', () => {
+      if (state.cart.size) {
+        state.cart.clear();
+        state.idempotencyKey = null;
+        renderCart();
+        showNotice('تم تفريغ السلة لأن نوع البيع تغيّر.');
+      }
+      updateSelectedInfo();
+    });
+    $('addItem').addEventListener('click', () => {
+      const item = selectedProduct();
+      const quantity = Number($('quantity').value);
+      if (!item || !Number.isSafeInteger(quantity) || quantity < 1) {
+        showNotice('أدخل كمية صحيحة واختر منتجًا.', true);
+        return;
+      }
+      const existing = state.cart.get(item.sku);
+      const requested = quantity + (existing?.quantity || 0);
+      if ($('saleMode').value === 'wholesale' && requested < Number(item.min_wholesale_qty || 1)) {
+        showNotice(`الحد الأدنى لهذا المنتج بالجملة هو ${item.min_wholesale_qty} قطعة.`, true);
+        return;
+      }
+      if (requested > Number(item.stock_qty || 0)) {
+        showNotice(`الكمية المتاحة لهذا المنتج هي ${item.stock_qty || 0} فقط.`, true);
+        return;
+      }
+      state.cart.set(item.sku, {
+        sku: item.sku,
+        name: item.name_ar || item.name_en || item.sku,
+        quantity: requested,
+        unitPrice: unitPrice(item)
+      });
+      state.idempotencyKey = null;
+      renderCart();
+      showNotice('تمت إضافة المنتج للسلة.');
+    });
+
+    $('saveMinimum').addEventListener('click', async () => {
+      const item = selectedProduct();
+      const minimumQuantity = Number($('minimumQty').value);
+      if (!item || !Number.isSafeInteger(minimumQuantity) || minimumQuantity < 1 || minimumQuantity > 100000) {
+        showNotice('أدخل حدًا أدنى صحيحًا من 1 إلى 100000.', true);
+        return;
+      }
+      try {
+        await api('/api/admin/products/minimum', {
+          method: 'PATCH',
+          body: JSON.stringify({ sku: item.sku, minimumQuantity })
+        });
+        item.min_wholesale_qty = minimumQuantity;
+        updateSelectedInfo();
+        showNotice('تم تحديث حد الجملة لهذا المنتج.');
+      } catch (error) {
+        showNotice(error.message, true);
+      }
+    });
+
+    $('completeSale').addEventListener('click', async () => {
+      if (!state.cart.size) return;
+      const button = $('completeSale');
+      button.disabled = true;
+      button.textContent = 'جارٍ حفظ البيع...';
+      state.idempotencyKey ||= crypto.randomUUID();
+      try {
+        const result = await api('/api/admin/sales', {
+          method: 'POST',
+          body: JSON.stringify({
+            branchId: $('branchSelect').value,
+            saleMode: $('saleMode').value,
+            idempotencyKey: state.idempotencyKey,
+            items: [...state.cart.values()].map(({ sku, quantity }) => ({ sku, quantity }))
+          })
+        });
+        state.cart.clear();
+        state.idempotencyKey = null;
+        renderCart();
+        await loadProducts();
+        showNotice(`اكتمل البيع بنجاح. رقم الفاتورة: ${result.order_id} — الإجمالي: ${money(result.total_egp)}`);
+      } catch (error) {
+        showNotice(error.message, true);
+      } finally {
+        button.textContent = 'إتمام البيع النقدي وتحديث المخزون';
+        button.disabled = state.cart.size === 0;
+      }
+    });
+
+    loadBranches().then(() => showNotice('متصل بقاعدة البيانات.')).catch(error => {
+      showNotice(error.message, true);
+    });
+  </script>
+</body>
+</html>

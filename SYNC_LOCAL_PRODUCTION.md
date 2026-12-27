@@ -18,7 +18,7 @@ Your three environment files had conflicting credentials:
 
 ### **Result:**
 - **localhost:3000** (local) → ✅ Works (uses .env.local)
-- **siwa.today** (production) → ❌ Fails (uses .env.production with wrong password)
+- **siwafy.com** (production) → ❌ Fails (uses .env.production with wrong password)
 - **No synchronization** → Different databases!
 
 ---
@@ -72,7 +72,7 @@ DB_SSL=true
 JWT_SECRET=5b9c2a8d3e7f1b4a6d9c0e2f5a8b3d7e1f4a6c9d0b2e5f8a3d6e9f0a2b5c8d1e
 SESSION_COOKIE_NAME=siwa_session
 
-NEXT_PUBLIC_APP_URL=https://siwa.today
+NEXT_PUBLIC_APP_URL=https://siwafy.com
 NODE_ENV=production
 ```
 5. Click Save
@@ -80,7 +80,7 @@ NODE_ENV=production
 
 #### **Via SSH (Alternative):**
 ```bash
-ssh username@siwa.today
+ssh username@siwafy.com
 cd public_html/siwa-oasis
 
 # Backup old .env
@@ -98,7 +98,7 @@ DB_SSL=true
 JWT_SECRET=5b9c2a8d3e7f1b4a6d9c0e2f5a8b3d7e1f4a6c9d0b2e5f8a3d6e9f0a2b5c8d1e
 SESSION_COOKIE_NAME=siwa_session
 
-NEXT_PUBLIC_APP_URL=https://siwa.today
+NEXT_PUBLIC_APP_URL=https://siwafy.com
 NODE_ENV=production
 EOF
 
@@ -135,7 +135,7 @@ http://localhost:3000
 
 **Production:**
 ```
-https://www.siwa.today
+https://siwafy.com
 ✅ Dark olive background (SHOULD MATCH LOCAL!)
 ✅ Same carousel data
 ✅ Same speed
@@ -168,7 +168,7 @@ DB_PASSWORD=Dj2teUVtQyMYghF3
 DB_NAME=siwa_oasis
 DB_SSL=true
 NODE_ENV=production
-NEXT_PUBLIC_APP_URL=https://siwa.today
+NEXT_PUBLIC_APP_URL=https://siwafy.com
 JWT_SECRET=[SAME IN BOTH]
 SESSION_COOKIE_NAME=siwa_session
 ```
@@ -205,7 +205,7 @@ curl http://localhost:3000/api/health
 
 **Production test:**
 ```bash
-curl https://siwa.today/api/health
+curl https://siwafy.com/api/health
 # Should return: { "status": "ok", "timestamp": ... }
 # (Same format as local)
 ```
@@ -216,7 +216,7 @@ curl https://siwa.today/api/health
 curl http://localhost:3000/api/jana/hero-carousel-dynamic
 
 # Production
-curl https://siwa.today/api/jana/hero-carousel-dynamic
+curl https://siwafy.com/api/jana/hero-carousel-dynamic
 
 # Both should return same journey data format
 ```
@@ -230,7 +230,7 @@ curl https://siwa.today/api/jana/hero-carousel-dynamic
 - [ ] App restarted on production
 - [ ] Waited 2-3 minutes
 - [ ] Tested localhost:3000 (shows dark olive theme)
-- [ ] Tested siwa.today (shows dark olive theme)
+- [ ] Tested siwafy.com (shows dark olive theme)
 - [ ] Both load carousel with real data
 - [ ] Both respond to API calls
 - [ ] Cache cleared on mobile
@@ -266,7 +266,7 @@ Development Workflow:
                  ▼
 ┌─────────────────────────────────┐
 │ Production Live                 │
-│ siwa.today uses TiDB            │
+│ siwafy.com uses TiDB            │
 │ Same data/styling as local!     │
 └─────────────────────────────────┘
 ```

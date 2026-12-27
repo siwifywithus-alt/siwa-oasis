@@ -1,7 +1,7 @@
-# 🚀 DEPLOY YOUR UPDATES TO SIWA.TODAY - QUICK GUIDE
+# 🚀 DEPLOY YOUR UPDATES TO siwafy.com - QUICK GUIDE
 
 **Status:** ✅ Build Complete  
-**Destination:** siwa.today (cPanel)  
+**Destination:** siwafy.com (cPanel)  
 **What's Deploying:** Dark olive theme + Dynamic carousel + Database integration  
 
 ---
@@ -21,8 +21,8 @@ When you deploy:
 
 ### **Step 1: Access cPanel**
 ```
-URL: https://siwa.today:2083
-OR: cpanel.siwa.today
+URL: https://siwafy.com:2083
+OR: cpanel.siwafy.com
 Username: your_cpanel_username
 Password: your_cpanel_password
 ```
@@ -93,7 +93,7 @@ In cPanel:
 After 1-2 minutes, test on your mobile:
 
 ```
-📱 Open: https://www.siwa.today
+📱 Open: https://siwafy.com
 
 Look for:
 ✅ Dark olive background  (#556B2F color)
@@ -123,7 +123,7 @@ If you see all ✅, you're deployed! 🎉
 - Go back to cPanel → Setup Node.js App
 - Click "Restart" again
 - Wait 30 seconds
-- Try https://siwa.today again
+- Try https://siwafy.com again
 
 ### **500 Error?**
 - Check cPanel logs: Setup Node.js App → Logs
@@ -215,7 +215,7 @@ After uploading:
 
 ## 🎉 YOU'RE DONE!
 
-Your SIWA.TODAY is now updated with:
+Your siwafy.com is now updated with:
 - 🌅 Beautiful dark olive desert aesthetic
 - 💎 Golden sun branding
 - 🎠 Dynamic carousel with real data

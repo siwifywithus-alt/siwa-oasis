@@ -270,7 +270,7 @@ export default function AdvancedHeroCarousel({
 
   useEffect(() => {
     const active = validSlides[currentSlide];
-    setCcEnabled(Boolean(active?.ytCaptionsEnabled));
+    setCcEnabled(active?.ytCaptionsEnabled !== false);
   }, [currentSlide, validSlides]);
 
   // Update lazy-load range whenever slide changes — only init YT players near current
@@ -396,7 +396,7 @@ export default function AdvancedHeroCarousel({
               animation={String(animation)} 
               isActive={index === currentSlide} 
               muted={Boolean(isMuted)}
-              captionsEnabled={index === currentSlide ? ccEnabled : Boolean(s.ytCaptionsEnabled)}
+              captionsEnabled={index === currentSlide ? ccEnabled : s.ytCaptionsEnabled !== false}
               ytHandleRef={index === currentSlide ? activeYtHandleRef : undefined}
               videoRef={index === currentSlide ? activeVideoRef : undefined}
               canInitYT={activeYtRange.has(index)}
@@ -1037,7 +1037,7 @@ function YouTubeBackground({ slide, isActive, muted, captionsEnabled, ytHandleRe
         autoplay={true}
         muted={muted}
         maxDuration={slide.maxDuration}
-        captionsEnabled={captionsEnabled ?? slide.ytCaptionsEnabled ?? false}
+        captionsEnabled={captionsEnabled ?? (slide.ytCaptionsEnabled !== false)}
         captionLang={slide.ytCaptionLang || 'auto'}
         translationLang={slide.ytTranslationLang || ''}
         showOriginalCaption={slide.ytShowOriginal ?? true}

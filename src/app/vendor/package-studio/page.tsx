@@ -625,6 +625,7 @@ export default function PackageStudioPage() {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [items, setItems] = useState<StudioItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filterType, setFilterType] = useState('all');
 
   // Form / editor state
   const [mode, setMode] = useState<'list' | 'create' | 'edit'>('list');
@@ -1329,7 +1330,6 @@ export default function PackageStudioPage() {
   // ─── LIST VIEW ────────────────────────────────────────────────────────────────
 
   const typeFilter = (t: string) => t === 'all' ? items : items.filter(i => i.item_type === t);
-  const [filterType, setFilterType] = useState('all');
   const filtered = typeFilter(filterType);
 
   return (

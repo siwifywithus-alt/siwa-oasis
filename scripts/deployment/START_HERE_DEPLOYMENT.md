@@ -1,4 +1,4 @@
-# 🎯 SIWA.TODAY DEPLOYMENT - START HERE
+# 🎯 siwafy.com DEPLOYMENT - START HERE
 
 **Status:** ✅ **EVERYTHING IS READY**  
 **Time to Deploy:** 5-10 minutes  
@@ -54,7 +54,7 @@ Read in this order:
 
 ### Step 1: Login to cPanel
 ```
-URL: https://siwa.today:2083
+URL: https://siwafy.com:2083
 Enter: Your cPanel username & password
 ```
 
@@ -92,7 +92,7 @@ Wait: 2-3 seconds
 ### Step 6: Verify
 ```
 Open mobile browser
-Go to: https://www.siwa.today
+Go to: https://siwafy.com
 Verify: Dark olive background (NOT blue)
 Verify: Carousel shows real data
 Success! ✅
@@ -190,7 +190,7 @@ e:\ANitgravity\siwatoday\siwa-oasis\
 
 Your deployment is successful when:
 
-✅ siwa.today loads without errors  
+✅ siwafy.com loads without errors  
 ✅ Dark olive background visible  
 ✅ Golden sun icon showing  
 ✅ Carousel displays real data  
@@ -209,7 +209,7 @@ Your deployment is successful when:
 4. Test on mobile
 
 ### Short Term (1-2 days)
-1. Monitor siwa.today for stability
+1. Monitor siwafy.com for stability
 2. Check cPanel logs
 3. Test all main pages
 4. Verify database connection
@@ -270,7 +270,7 @@ If something goes wrong, you can restore in <5 minutes!
 
 Everything is tested, documented, and ready for deployment.
 
-**Your SIWA.TODAY will go LIVE with:**
+**Your siwafy.com will go LIVE with:**
 - Dark olive desert theme
 - Dynamic carousel with real journey data
 - Fully responsive mobile experience
@@ -305,7 +305,7 @@ Everything is tested, documented, and ready for deployment.
 - [ ] Restart app
 
 ### After Deployment
-- [ ] Open siwa.today on phone
+- [ ] Open siwafy.com on phone
 - [ ] Verify dark olive background
 - [ ] Check carousel with data
 - [ ] Test mobile layout
@@ -336,7 +336,7 @@ Everything is tested, documented, and ready for deployment.
 
 ---
 
-**Your SIWA.TODAY update is ready to go LIVE!** 🌅🚀
+**Your siwafy.com update is ready to go LIVE!** 🌅🚀
 
 Created: May 30, 2026  
 Status: ✅ DEPLOYMENT READY  

@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type') || 'products';
 
-    let sql = `
+    const sql = `
       SELECT b.id, b.name, b.slug, b.subscription_tier, b.custom_data, 
              bt.name as type_name, bt.icon as type_icon, bt.icon_color as type_icon_color
       FROM businesses b

@@ -3,7 +3,7 @@
 
 Write-Host ""
 Write-Host "╔════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║      SIWA.TODAY - PRODUCTION DEPLOYMENT START        ║" -ForegroundColor Cyan
+Write-Host "║      siwafy.com - PRODUCTION DEPLOYMENT START        ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 
@@ -58,7 +58,7 @@ switch ($choice) {
         if ($sshNetInstalled -or $winScpInstalled) {
             Write-Host "✓ SSH library detected!" -ForegroundColor Green
             Write-Host ""
-            Write-Host "⏳ Connecting to siwa.today..." -ForegroundColor Yellow
+            Write-Host "⏳ Connecting to siwafy.com..." -ForegroundColor Yellow
             
             # Run the automated deployment
             & ".\AUTOMATED_DEPLOY.ps1"
@@ -90,18 +90,18 @@ switch ($choice) {
         Write-Host "📋 QUICK REFERENCE" -ForegroundColor Cyan
         Write-Host ""
         Write-Host "✓ ZIP Ready: $zipFile ($zipSize MB)" -ForegroundColor Green
-        Write-Host "✓ Server: siwa.today" -ForegroundColor Green
+        Write-Host "✓ Server: siwafy.com" -ForegroundColor Green
         Write-Host "✓ Username: vercel" -ForegroundColor Green
         Write-Host ""
         Write-Host "🎯 5-Step Deployment:" -ForegroundColor Cyan
-        Write-Host "1. Login to cPanel: https://siwa.today:2083" -ForegroundColor Gray
+        Write-Host "1. Login to cPanel: https://siwafy.com:2083" -ForegroundColor Gray
         Write-Host "2. File Manager → Delete old .next" -ForegroundColor Gray
         Write-Host "3. Upload ZIP file" -ForegroundColor Gray
         Write-Host "4. Extract ZIP" -ForegroundColor Gray
         Write-Host "5. Restart Node.js app" -ForegroundColor Gray
         Write-Host ""
         Write-Host "⏱️  Time: 5-10 minutes" -ForegroundColor Cyan
-        Write-Host "📱 Then: Open siwa.today on mobile to verify" -ForegroundColor Cyan
+        Write-Host "📱 Then: Open siwafy.com on mobile to verify" -ForegroundColor Cyan
         Write-Host ""
     }
     default {

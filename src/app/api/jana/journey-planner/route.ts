@@ -217,7 +217,7 @@ export async function POST(req: NextRequest) {
           [wish.request_id]
         );
         if (reqRow?.custom_details) {
-          let cd = typeof reqRow.custom_details === 'string' ? JSON.parse(reqRow.custom_details) : reqRow.custom_details;
+          const cd = typeof reqRow.custom_details === 'string' ? JSON.parse(reqRow.custom_details) : reqRow.custom_details;
           if (cd?.custom_wishes && Array.isArray(cd.custom_wishes)) {
             cd.custom_wishes.forEach((w: any) => {
               if (w.title === wish.title) w.approved_to_catalog = true;

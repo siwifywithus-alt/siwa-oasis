@@ -1,8 +1,8 @@
-# 🚀 INSTANT DEPLOY TO SIWA.TODAY
+# 🚀 INSTANT DEPLOY TO siwafy.com
 
 **Status:** Ready to push live  
 **Time:** 2-3 minutes  
-**Impact:** siwa.today will show dark olive theme + real carousel data  
+**Impact:** siwafy.com will show dark olive theme + real carousel data  
 
 ---
 
@@ -21,7 +21,7 @@ Select **ALL contents** (Ctrl+A), copy (Ctrl+C)
 
 Open browser and go to:
 ```
-https://siwa.today:2083
+https://siwafy.com:2083
 ```
 
 Login with your cPanel username/password
@@ -59,14 +59,14 @@ In File Manager:
 DB_HOST=gateway01.eu-central-1.prod.aws.tidbcloud.com
 DB_PORT=4000
 DB_USER=3iv5fPeLo2ze3jn.root
-DB_PASSWORD=Dj2teUVtQyMYghF3
+DB_PASSWORD=<load from a secret manager> use a rotated credential from a secret manager]
 DB_NAME=siwa_oasis
 DB_SSL=true
 
 JWT_SECRET=5b9c2a8d3e7f1b4a6d9c0e2f5a8b3d7e1f4a6c9d0b2e5f8a3d6e9f0a2b5c8d1e
 SESSION_COOKIE_NAME=siwa_session
 
-NEXT_PUBLIC_APP_URL=https://siwa.today
+NEXT_PUBLIC_APP_URL=https://siwafy.com
 NODE_ENV=production
 ```
 
@@ -84,7 +84,7 @@ In cPanel:
 
 Wait 1-2 minutes, then:
 1. Open your phone
-2. Go to: `https://www.siwa.today`
+2. Go to: `https://siwafy.com`
 3. Should see:
    - ✅ **Dark olive background** (not blue anymore!)
    - ✅ **Golden sun icon**
@@ -97,7 +97,7 @@ Wait 1-2 minutes, then:
 
 Both should now be **synchronized**:
 - **localhost:3000** = Dark olive + carousel
-- **siwa.today** = Dark olive + same carousel ✅
+- **siwafy.com** = Dark olive + same carousel ✅
 
 ---
 

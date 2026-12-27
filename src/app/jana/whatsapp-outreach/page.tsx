@@ -271,7 +271,7 @@ export default function WhatsAppOutreachPage() {
         }
       }
 
-      let raw = (dispatchBiz.whatsapp || dispatchBiz.phone || '').trim();
+      const raw = (dispatchBiz.whatsapp || dispatchBiz.phone || '').trim();
       let clean = raw.replace(/[^0-9]/g, '');
       if (clean.startsWith('00')) clean = clean.substring(2);
       if (clean.length === 11 && clean.startsWith('01')) clean = '2' + clean;
@@ -285,7 +285,7 @@ export default function WhatsAppOutreachPage() {
     } catch (e: any) {
       console.error('Failed to generate invite, sending without token', e);
       // Fallback: send without token
-      let raw = (dispatchBiz.whatsapp || dispatchBiz.phone || '').trim();
+      const raw = (dispatchBiz.whatsapp || dispatchBiz.phone || '').trim();
       let clean = raw.replace(/[^0-9]/g, '');
       if (clean.startsWith('00')) clean = clean.substring(2);
       if (clean.length === 11 && clean.startsWith('01')) clean = '2' + clean;
@@ -337,7 +337,7 @@ export default function WhatsAppOutreachPage() {
   }
 
   function handleSendWhatsApp(biz: BusinessItem) {
-    let raw = (biz.whatsapp || biz.phone || '').trim();
+    const raw = (biz.whatsapp || biz.phone || '').trim();
     // Normalize phone number to international E.164 format
     let clean = raw.replace(/[^0-9]/g, '');
     if (clean.startsWith('00')) clean = clean.substring(2);
@@ -1529,7 +1529,7 @@ function QuickDirectSender({ msgLang, parentTypes, getChildTypes }: {
   const fullPhone = `${countryCode}${localNumber.replace(/^0+/, '')}`;
 
   function handleSend() {
-    let clean = fullPhone.replace(/[^0-9]/g, '');
+    const clean = fullPhone.replace(/[^0-9]/g, '');
     const origin = 'https://siwify.com';
     const vanityUrl = `${origin}/${customSlug || 'siwa-go'}`;
     const mobileDashboardUrl = `${origin}/vendor/app?slug=${customSlug || 'siwa-go'}`;

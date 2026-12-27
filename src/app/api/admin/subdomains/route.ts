@@ -12,7 +12,7 @@ export interface SubdomainEntry {
   description?: string;
 }
 
-export const DEFAULT_SUBDOMAINS: SubdomainEntry[] = [
+const DEFAULT_SUBDOMAINS: SubdomainEntry[] = [
   // Accommodations
   { subdomain: 'siwastay', target_route: '/siwa-stay', label: 'Siwa Stay (Primary)', category: 'accommodations', active: true, is_primary: true, description: 'Main Accommodations & Hotels portal' },
   { subdomain: 'siwastayat', target_route: '/accommodations', label: 'Siwa Stay At', category: 'accommodations', active: true, description: 'SEO alias for stay search keywords' },

@@ -3,7 +3,7 @@
 **Your Credentials:**
 - Username: `vercel`
 - Password: `[saved]`
-- Server: `siwa.today`
+- Server: `siwafy.com`
 
 **Deployment File:**
 - ZIP: `siwa_production_latest.zip` (Optimized, ~5-15 MB)
@@ -16,14 +16,14 @@
 ### **STEP 1: Open cPanel**
 
 1. In your browser, go to one of these URLs:
-   - `https://siwa.today:2083`
-   - `https://siwa.today:2087`
-   - `https://www.siwa.today/cpanel`
+   - `https://siwafy.com:2083`
+   - `https://siwafy.com:2087`
+   - `https://siwafy.com/cpanel`
    - Or check your hosting email for the cPanel access URL
 
 2. **Enter Login:**
    - Username: `vercel`
-   - Password: `PiCo@@4##73`
+   - Password: `[redacted; use a rotated credential from a secret manager]`
 
 3. Click **Log In**
 
@@ -93,7 +93,7 @@ You should now see in your app directory:
 
 1. Because the optimized package includes `tmp/restart.txt`, **cPanel will automatically detect the new files and restart the app on the next visit!**
 2. You do **NOT** need to open "Setup Node.js App" and click "Restart" anymore.
-3. Simply visit `https://www.siwa.today` to automatically trigger the restart and warm up the site.
+3. Simply visit `https://siwafy.com` to automatically trigger the restart and warm up the site.
 
 ---
 
@@ -103,7 +103,7 @@ You should now see in your app directory:
 
 1. Open your **mobile phone** (important! Test on mobile)
 2. Open browser
-3. Go to: `https://www.siwa.today`
+3. Go to: `https://siwafy.com`
 4. Verify you see:
    - ✅ **Dark olive background** (NOT blue)
    - ✅ **Golden sun icon** in navigation
@@ -121,7 +121,7 @@ You should now see in your app directory:
 - [ ] Uploaded ZIP file
 - [ ] Extracted ZIP file
 - [ ] Deleted ZIP file
-- [ ] Opened siwa.today (Auto-restart is triggered on load!)
+- [ ] Opened siwafy.com (Auto-restart is triggered on load!)
 - [ ] Verified dark olive background
 - [ ] Verified carousel with real data
 - [ ] Verified mobile responsive
@@ -168,4 +168,4 @@ File: `siwa_production_latest.zip`
 Size: Optimized (~5-15 MB)
 Location: `e:\ANitgravity\siwatoday\siwa-oasis\`
 
-**Follow these steps and your SIWA.TODAY will be live with the beautiful dark olive theme!** 🚀
+**Follow these steps and your siwafy.com will be live with the beautiful dark olive theme!** 🚀

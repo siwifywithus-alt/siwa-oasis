@@ -44,9 +44,9 @@
 ## 🚀 FINAL STEP: MANUAL cPANEL UPLOAD (5-10 MINUTES)
 
 ### Prerequisites
-- cPanel login: `https://siwa.today:2083`
+- cPanel login: `https://siwafy.com:2083`
 - Username: `vercel`
-- Password: `PiCo@@4##73` (check cPanel confirmation email)
+- Password: `[redacted; use a rotated credential from a secret manager]` (check cPanel confirmation email)
 
 ---
 
@@ -54,8 +54,8 @@
 
 ### STEP 1: Login to cPanel
 ```
-1. Open browser: https://siwa.today:2083
-2. OR: cpanel.siwa.today
+1. Open browser: https://siwafy.com:2083
+2. OR: cpanel.siwafy.com
 3. Enter:
    - Username: vercel
    - Password: (your cPanel password)
@@ -159,7 +159,7 @@
 ```
 1. Wait 2-3 minutes for server cache to update
 2. Open new browser tab
-3. Go to: https://siwa.today
+3. Go to: https://siwafy.com
 4. Hard refresh: Ctrl+Shift+Delete (Windows) or Cmd+Shift+Delete (Mac)
 5. Or: Ctrl+F5
 ```
@@ -214,11 +214,11 @@ After deployment, verify these features:
 ## 📱 LIVE SITE URLS
 
 **Production:**
-- `https://siwa.today` - Main site
-- `https://www.siwa.today` - Alternative
+- `https://siwafy.com` - Main site
+- `https://siwafy.com` - Alternative
 
 **Admin:**
-- `https://siwa.today/jana` - Admin dashboard
+- `https://siwafy.com/jana` - Admin dashboard
 
 ---
 

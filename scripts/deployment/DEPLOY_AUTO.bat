@@ -1,6 +1,6 @@
 @echo off
 REM SIWA OASIS - Production Deployment
-REM Automatic upload and deployment to siwa.today
+REM Automatic upload and deployment to siwafy.com
 
 echo.
 echo =====================================================
@@ -11,7 +11,7 @@ echo.
 setlocal enabledelayedexpansion
 
 REM Configuration
-set "FTP_HOST=siwa.today"
+set "FTP_HOST=siwafy.com"
 set "FTP_USER=vercel"
 set "FTP_PASS=PiCo@@4##73"
 set "REMOTE_PATH=/public_html/siwa-oasis"
@@ -69,7 +69,7 @@ echo [ERROR] Automated upload failed
 echo.
 echo MANUAL DEPLOYMENT STEPS:
 echo.
-echo 1. Go to: https://siwa.today:2083
+echo 1. Go to: https://siwafy.com:2083
 echo 2. Login with:
 echo    Username: vercel
 echo    Password: PiCo@@4##73
@@ -82,7 +82,7 @@ echo 7. Extract the ZIP file
 echo 8. Go to Setup Node.js App
 echo 9. Find 'siwa-oasis' and click Restart
 echo.
-echo 10. Wait 2-3 minutes and visit: https://siwa.today
+echo 10. Wait 2-3 minutes and visit: https://siwafy.com
 echo.
 exit /b 1
 
@@ -94,13 +94,13 @@ echo =====================================================
 echo.
 echo NEXT STEPS:
 echo.
-echo 1. Go to cPanel: https://siwa.today:2083
+echo 1. Go to cPanel: https://siwafy.com:2083
 echo 2. Go to Setup Node.js App
 echo 3. Find 'siwa-oasis' application
 echo 4. Click 'Restart' button
 echo.
 echo 5. Wait 2-3 minutes
-echo 6. Visit: https://siwa.today
+echo 6. Visit: https://siwafy.com
 echo.
 echo Verify:
 echo   - Dark olive background

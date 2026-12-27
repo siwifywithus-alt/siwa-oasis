@@ -54,7 +54,7 @@ Compress-Archive -Path ".next", "package.json", "package-lock.json", "server.js"
 
 **CRITICAL DEPLOYMENT NOTE:** 
 SSH and FTP are BLOCKED on the production server. Automated API deployment is currently disabled. 
-**The ZIP file `siwa_production_latest.zip` MUST be uploaded manually via the cPanel Web File Manager at `https://siwa.today:2083`.** Tell the USER to do this whenever the build finishes.
+**The ZIP file `siwa_production_latest.zip` MUST be uploaded manually via the cPanel Web File Manager at `https://siwafy.com:2083`.** Tell the USER to do this whenever the build finishes.
 
 ---
 **Agent Directive:** Read this file immediately upon starting any session involving updates or synchronization to ensure you do not break the sync state.

@@ -87,13 +87,7 @@ function isRetryableDbError(err: any) {
     'ECONNRESET',
     'ENOTFOUND',
     'ETIMEDOUT',
-    'PROTOCOL_CONNECTION_LOST',
-    'ER_BAD_DB_ERROR',
-    'ER_ACCESS_DENIED_ERROR',
-    'ER_NO_SUCH_TABLE',
-    'ER_BAD_FIELD_ERROR',
-    'ER_UNKNOWN_TABLE',
-    'ER_NO_SUCH_TABLE'
+    'PROTOCOL_CONNECTION_LOST'
   ].includes(err?.code);
 }
 
@@ -141,6 +135,11 @@ async function initializePool(): Promise<mysql.Pool> {
       return pool;
     } catch (err: any) {
       const message = err?.message || String(err);
+      if (process.env.DB_FALLBACK_TO_PROD === 'false') {
+        await localPool.end();
+        console.warn('[DB] Local database unavailable; production fallback is disabled.', message);
+        throw err;
+      }
       console.warn('[DB] Local database unavailable, falling back to the production database.', message);
       const productionPool = mysql.createPool(buildPoolConfig('production'));
       pool = productionPool;
@@ -158,7 +157,10 @@ async function executeWithPool<T>(fn: (activePool: mysql.Pool) => Promise<T>): P
   try {
     return await fn(activePool);
   } catch (err: any) {
-    if (process.env.NODE_ENV !== 'production' && isRetryableDbError(err) && activeMode !== 'production') {
+    if (process.env.NODE_ENV !== 'production' &&
+        process.env.DB_FALLBACK_TO_PROD !== 'false' &&
+        isRetryableDbError(err) &&
+        activeMode !== 'production') {
       console.warn('[DB] Retrying with the production database after a connection error.', err?.message || err);
       const productionPool = mysql.createPool(buildPoolConfig('production'));
       pool = productionPool;

@@ -1,4 +1,4 @@
-# ✅ SIWA.TODAY DEPLOYMENT - COMPLETE SUMMARY
+# ✅ siwafy.com DEPLOYMENT - COMPLETE SUMMARY
 
 **Status:** 🟢 **FULLY PREPARED FOR DEPLOYMENT**  
 **Date:** May 30, 2026  
@@ -25,7 +25,7 @@
 
 | Step | Action | Time |
 |------|--------|------|
-| 1️⃣ | Login to cPanel (siwa.today:2083) | 1 min |
+| 1️⃣ | Login to cPanel (siwafy.com:2083) | 1 min |
 | 2️⃣ | Delete old `.next` folder | 1 min |
 | 3️⃣ | Upload & extract ZIP package | 2 min |
 | 4️⃣ | Restart Node.js app | 1 min |
@@ -96,7 +96,7 @@ Basic mobile       →     Fully responsive design
 
 ### After Deployment
 ```bash
-✓ Open siwa.today on mobile
+✓ Open siwafy.com on mobile
 ✓ Verify dark olive background
 ✓ Verify carousel with real data
 ✓ Verify responsive layout
@@ -182,7 +182,7 @@ After uploading, check these on your mobile phone:
 - [ ] App restarted successfully
 
 **Post-Deployment:**
-- [ ] siwa.today loads (no errors)
+- [ ] siwafy.com loads (no errors)
 - [ ] Dark olive background visible
 - [ ] Carousel showing real data
 - [ ] Mobile layout responsive
@@ -269,7 +269,7 @@ Everything is tested, verified, and ready to deploy.
 **Time to Deploy:** 5-10 minutes  
 **Complexity:** ⭐ Very Easy  
 
-**Upload the ZIP to cPanel and your SIWA.TODAY will be live with all the beautiful new updates!**
+**Upload the ZIP to cPanel and your siwafy.com will be live with all the beautiful new updates!**
 
 ---
 

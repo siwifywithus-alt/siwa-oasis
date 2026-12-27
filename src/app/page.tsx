@@ -109,12 +109,14 @@ interface FooterLink {
  */
 const DEFAULT_NAV_LINKS: NavLink[] = [
   { href: '/', label: 'Home', icon: 'fa-house' },
+  { href: '/apps', label: 'Apps', icon: 'fa-table-cells-large' },
+  { href: '/mobile-shops', label: 'Mobile Shops', icon: 'fa-mobile-screen-button' },
   { href: '/siwa', label: 'Directory', icon: 'fa-compass' },
   { href: '/categories', label: 'Categories', icon: 'fa-layer-group' },
   { href: '/be-a-partner', label: 'List your business', icon: 'fa-store' },
 ];
 
-const DEFAULT_NAV_TEXT = ['Home | /', '{{market}}', '{{categories}}', 'List your business | /be-a-partner'].join('\n');
+const DEFAULT_NAV_TEXT = ['Home | /', 'Apps | /apps', 'Mobile Shops | /mobile-shops', '{{market}}', '{{categories}}', 'List your business | /be-a-partner'].join('\n');
 
 const DEFAULT_FOOTER_LINKS: FooterLink[] = [
   { group: 'EXPLORE', label: 'Directory', href: '/siwa' },
@@ -307,11 +309,12 @@ function buildThemeCSS(s: SiteSettings | null): string {
 async function currentMarket(): Promise<{ market: Market; locale: SiteLocale; platform: boolean }> {
   const host = (await headers()).get('host') || '';
   const [locale, requested] = await Promise.all([pathLocale(), pathMarketSlug()]);
-  const resolvedLocale: SiteLocale = locale ?? 'ar';
+  const resolvedLocale: SiteLocale = locale ?? 'en';
 
   const clean = host.toLowerCase().replace(/^www\./, '').replace(/:\d+$/, '').replace(/\/.*$/, '');
   const isApex =
     clean === 'siwify.com' ||
+    clean === 'siwafy.com' ||
     clean === 'localhost' ||
     clean === '127.0.0.1' ||
     clean === '' ||

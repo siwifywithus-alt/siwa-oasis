@@ -5,7 +5,14 @@ import { getJwtSecret } from '@/lib/jwt-secret';
 import { MARKET_HEADER, isMarketSegment, LEGACY_HUB_TARGETS } from '@/lib/market-routes';
 
 const COOKIE_NAME = process.env.SESSION_COOKIE_NAME || 'siwa_session';
-const PLATFORM_ROOT_DOMAINS = new Set(['siwify.com', 'www.siwify.com', 'localhost', '127.0.0.1']);
+const PLATFORM_ROOT_DOMAINS = new Set([
+  'siwify.com',
+  'www.siwify.com',
+  'siwafy.com',
+  'www.siwafy.com',
+  'localhost',
+  '127.0.0.1',
+]);
 
 /* ─── Market segments the static list does not know yet ───────────────
  * Middleware runs on the edge with no database driver, so a market used to
@@ -378,15 +385,18 @@ function withPublicCache(request: NextRequest, response: NextResponse) {
 
 async function routeRequest(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const canonicalHostname = (request.headers.get('host') || '').split(':')[0].toLowerCase();
 
-  // Arabic is now the bare path, so the legacy `/ar/...` prefix is retired. A
-  // 308 keeps the method and tells crawlers the move is permanent, so every
-  // Arabic URL already indexed under /ar survives and consolidates onto root.
-  if (pathname === '/ar' || pathname.startsWith('/ar/')) {
-    const url = request.nextUrl.clone();
-    url.pathname = pathname === '/ar' ? '/' : pathname.slice(3);
+  // Keep the public canonical domain consistent at the edge.
+  if (canonicalHostname === 'www.siwafy.com') {
+    const url = new URL(request.url);
+    url.hostname = 'siwafy.com';
     return NextResponse.redirect(url, 308);
   }
+
+  // Arabic is now the bare path, so the legacy `/ar/...` prefix is retired. A
+  // Support explicit /en, /ar, and /zh locale prefixes on both siwify.com and siwafy.com.
+  // When no prefix is present, the host decides the default (en for siwify.com, ar for siwafy.com).
 
   // Two optional prefixes are stripped here, in this order: locale, then
   // market. The route tree stays flat, so /{slug} and /{slug}/{section} keep
@@ -402,8 +412,8 @@ async function routeRequest(request: NextRequest) {
   let localeHeader: string | null = null;
   let marketHeader: string | null = null;
 
-  // Arabic is the default and owns the bare path, so only `en` is a prefix now.
-  if (segments[0] === 'en') {
+  // Explicit locale prefix: en, ar, or zh.
+  if (segments[0] === 'en' || segments[0] === 'ar' || segments[0] === 'zh') {
     localeHeader = segments.shift() as string;
   }
 
@@ -429,7 +439,7 @@ async function routeRequest(request: NextRequest) {
   const retiredHub = LEGACY_HUB_TARGETS[rest.toLowerCase()];
   if (retiredHub) {
     const url = request.nextUrl.clone();
-    url.pathname = localeHeader === 'en' ? `/en/${retiredHub.market}` : `/${retiredHub.market}`;
+    url.pathname = localeHeader ? `/${localeHeader}/${retiredHub.market}` : `/${retiredHub.market}`;
     url.search = `?category=${encodeURIComponent(retiredHub.category)}`;
     return NextResponse.redirect(url, 308);
   }
@@ -468,9 +478,9 @@ async function routeRequest(request: NextRequest) {
   // Arabic is the bare path now, so ?lang=ar only drops the query; ?lang=en
   // gains the /en prefix.
   const legacyLang = request.nextUrl.searchParams.get('lang');
-  if ((legacyLang === 'ar' || legacyLang === 'en') && !pathname.startsWith('/api') && !pathname.startsWith('/_next')) {
+  if ((legacyLang === 'ar' || legacyLang === 'en' || legacyLang === 'zh') && !pathname.startsWith('/api') && !pathname.startsWith('/_next')) {
     const url = request.nextUrl.clone();
-    if (legacyLang === 'en') url.pathname = `/en${pathname === '/' ? '' : pathname}`;
+    url.pathname = `/${legacyLang}${pathname === '/' ? '' : pathname}`;
     url.searchParams.delete('lang');
     return NextResponse.redirect(url, 308);
   }
@@ -542,7 +552,7 @@ async function routeRequest(request: NextRequest) {
   const isMainSiteOnlyRoute = pathname.startsWith('/journey-builder') || pathname.startsWith('/journey-builder-advanced');
   if (isMainSiteOnlyRoute && (subdomain || isCustomDomain)) {
     const isLocal = hostname.includes('localhost') || hostname.includes('127.0.0.1');
-    const mainHost = isLocal ? (request.headers.get('host')?.includes(':') ? `localhost:${request.headers.get('host')?.split(':')[1]}` : 'localhost:3000') : 'siwify.com';
+    const mainHost = isLocal ? (request.headers.get('host')?.includes(':') ? `localhost:${request.headers.get('host')?.split(':')[1]}` : 'localhost:3000') : 'siwafy.com';
     const proto = isLocal ? 'http' : 'https';
     const redirectUrl = new URL(`${proto}://${mainHost}${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(redirectUrl);

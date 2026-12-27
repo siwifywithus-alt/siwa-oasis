@@ -1,6 +1,6 @@
 // Enhanced Blog Integration System - User-Friendly Blog Components
 // This file provides easy-to-use blog components with multiple layout options
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 
 'use client';
 

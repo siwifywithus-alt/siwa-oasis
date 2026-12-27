@@ -1,7 +1,7 @@
 # PRODUCTION DEPLOYMENT READINESS CHECKLIST
 
 ## Overview
-This checklist verifies that the Journey Request Policy Engine is ready for production deployment to siwa.today. Follow the steps in order.
+This checklist verifies that the Journey Request Policy Engine is ready for production deployment to siwafy.com. Follow the steps in order.
 
 ---
 
@@ -57,7 +57,7 @@ npm run build
 ## Phase 2: Production Database Preparation
 
 ### Access & Backup
-- [ ] Obtain cPanel credentials for siwa.today (contact hosting provider)
+- [ ] Obtain cPanel credentials for siwafy.com (contact hosting provider)
 - [ ] Access phpMyAdmin or SSH terminal
 - [ ] **BACKUP existing database:**
   ```bash
@@ -130,7 +130,7 @@ npm run build
   SMTP_PORT=587
   SMTP_USER=your-email@gmail.com
   SMTP_PASSWORD=app-specific-password
-  SMTP_FROM=noreply@siwa.today
+  SMTP_FROM=noreply@siwafy.com
   ```
 - [ ] Test SMTP connection (setup SMTP testing in separate task)
 
@@ -170,11 +170,11 @@ npm run build
 ## Phase 5: Production Validation
 
 ### Smoke Tests (Critical Pages)
-- [ ] Admin dashboard loads: `https://siwa.today/admin/journey-policies`
-- [ ] Request list displays: `https://siwa.today/admin/journey-requests`
-- [ ] Analytics dashboard works: `https://siwa.today/admin/analytics/journey-requests`
-- [ ] Vendor leaderboard loads: `https://siwa.today/admin/analytics/vendor-performance`
-- [ ] Visitor form submits: `https://siwa.today/visitor/journey-request`
+- [ ] Admin dashboard loads: `https://siwafy.com/admin/journey-policies`
+- [ ] Request list displays: `https://siwafy.com/admin/journey-requests`
+- [ ] Analytics dashboard works: `https://siwafy.com/admin/analytics/journey-requests`
+- [ ] Vendor leaderboard loads: `https://siwafy.com/admin/analytics/vendor-performance`
+- [ ] Visitor form submits: `https://siwafy.com/visitor/journey-request`
 
 ### API Smoke Tests
 - [ ] GET `/api/admin/journey-policies` returns 200
@@ -280,7 +280,7 @@ npm run build
 - [ ] API endpoints validate JWT tokens
 - [ ] Database queries use parameterized statements (no SQL injection)
 - [ ] Sensitive data (passwords, API keys) not exposed in logs
-- [ ] CORS headers allow only siwa.today domain
+- [ ] CORS headers allow only siwafy.com domain
 
 ### Permissions Verification
 - [ ] Admins can create/edit policies
@@ -433,4 +433,4 @@ npm run build
 
 **Document Version:** 1.0
 **Last Updated:** [Current Date]
-**Ready For:** Production Deployment to siwa.today
+**Ready For:** Production Deployment to siwafy.com

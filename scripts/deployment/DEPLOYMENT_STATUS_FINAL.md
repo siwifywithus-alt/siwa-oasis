@@ -20,12 +20,12 @@ Your deployment package is 100% ready. You just need to upload it manually via y
 ### **Step 1: Open cPanel**
 
 1. In your browser, go to:
-   - `https://siwa.today:2083`
+   - `https://siwafy.com:2083`
    - OR check your hosting email for the correct URL
 
 2. **Login with:**
    - Username: `vercel`
-   - Password: `PiCo@@4##73`
+   - Password: `[redacted; use a rotated credential from a secret manager]`
 
 ---
 
@@ -82,7 +82,7 @@ Your deployment package is 100% ready. You just need to upload it manually via y
 **Wait 1-2 minutes**, then:
 
 1. Open your **mobile phone**
-2. Go to: `https://www.siwa.today`
+2. Go to: `https://siwafy.com`
 3. Verify:
    - ✅ Dark olive background (NOT blue)
    - ✅ Golden sun icon
@@ -120,7 +120,7 @@ Ready: ✅ YES
 
 ## 🎉 WHAT YOU'LL GET
 
-After deployment, www.siwa.today will show:
+After deployment, siwafy.com will show:
 - 🌿 Dark olive desert theme
 - ✨ Golden sun accents
 - 🎪 Dynamic carousel with real journey data
@@ -142,7 +142,7 @@ After deployment, www.siwa.today will show:
 
 ## 🚀 YOUR DEPLOYMENT IS READY!
 
-**Just follow the 8 steps above and your SIWA.TODAY will be LIVE!**
+**Just follow the 8 steps above and your siwafy.com will be LIVE!**
 
 The package is 100% tested and ready to go.
 

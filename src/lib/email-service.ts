@@ -4,7 +4,7 @@
  * Configured via environment variables
  */
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+ 
 /* Dynamic providers loaded at runtime to avoid bundling unused SDKs */
 
 interface EmailOptions {
@@ -67,7 +67,7 @@ export class EmailService {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   private async sendViaSendGrid(options: EmailOptions, from: string): Promise<EmailResult> {
     /* SendGrid support – SDK loaded dynamically when SENDGRID_API_KEY is present */
     return this.sendViaMock(options, from); // Fallback until SDK installed

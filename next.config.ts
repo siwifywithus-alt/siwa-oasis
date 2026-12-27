@@ -5,13 +5,17 @@ const securityHeaders = [
     key: 'Content-Security-Policy',
     value: `
       default-src 'self';
-      script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://cdnjs.cloudflare.com https://kit.fontawesome.com;
+      script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval' " : ''}https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://cdnjs.cloudflare.com https://kit.fontawesome.com;
       frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://youtube.com;
       connect-src 'self' https://www.youtube.com https://youtube.com https://ka-f.fontawesome.com;
       img-src 'self' data: https: blob:;
       style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com;
       font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com https://ka-f.fontawesome.com;
       media-src 'self' https:;
+      object-src 'none';
+      base-uri 'self';
+      form-action 'self';
+      frame-ancestors 'self';
     `.replace(/\n/g, '').replace(/\s+/g, ' ')
   },
   {
@@ -21,16 +25,19 @@ const securityHeaders = [
   {
     key: 'X-Frame-Options',
     value: 'SAMEORIGIN'
+  },
+  {
+    key: 'Referrer-Policy',
+    value: 'strict-origin-when-cross-origin'
+  },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(self)'
   }
 ];
 
 const nextConfig: NextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  poweredByHeader: false,
   staticPageGenerationTimeout: 300,
   experimental: {
     webpackBuildWorker: false,

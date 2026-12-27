@@ -38,6 +38,7 @@ const NAV_GROUPS = [
   {
     title: { en: 'Sales & Journeys', ar: 'المبيعات والطلبات' },
     items: [
+      { name: { en: 'Mobile Store', ar: 'متجر الموبايل' }, href: '/vendor/store', faIcon: 'fa-mobile-screen-button', badge: 'NEW' },
       { name: { en: 'Journey Requests', ar: 'طلبات الرحلات' }, href: '/vendor/journey-requests', faIcon: 'fa-route', badge: 'REQ' },
       { name: { en: 'Project & Inventory', ar: 'المشروعات والوحدات' }, href: '/vendor/inventory', faIcon: 'fa-building', badge: 'NEW' },
       { name: { en: 'Packages & Catalog', ar: 'الباقات والكتالوج' }, href: '/vendor/packages', faIcon: 'fa-box-open' },

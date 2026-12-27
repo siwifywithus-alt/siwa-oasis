@@ -1,4 +1,4 @@
-# 🌅 SIWA.TODAY - UPDATE DEPLOYMENT INSTRUCTIONS
+# 🌅 siwafy.com - UPDATE DEPLOYMENT INSTRUCTIONS
 
 **⏰ Time Required:** 5-10 minutes  
 **📱 Impact:** Your live website will show all the dark olive theme + carousel updates  
@@ -27,12 +27,12 @@ e:\ANitgravity\siwatoday\siwa-oasis\
 
 Go to:
 ```
-https://siwa.today:2083
+https://siwafy.com:2083
 ```
 
 Or:
 ```
-cpanel.siwa.today
+cpanel.siwafy.com
 ```
 
 Login with your cPanel username and password.
@@ -97,7 +97,7 @@ Back in cPanel:
 Wait 1-2 minutes, then:
 
 1. **Open your phone**
-2. **Go to:** `https://www.siwa.today`
+2. **Go to:** `https://siwafy.com`
 3. **Look for:**
    - ✅ **Dark olive background** (should be dark olive #556B2F, not blue)
    - ✅ **Golden sun icon** in the top navigation
@@ -152,7 +152,7 @@ You've successfully deployed all your updates:
 - 📱 Mobile responsive design
 - 🚀 All 170 pre-optimized pages
 
-**Your users are now seeing the new beautiful SIWA.TODAY!** 🎉
+**Your users are now seeing the new beautiful siwafy.com!** 🎉
 
 ---
 

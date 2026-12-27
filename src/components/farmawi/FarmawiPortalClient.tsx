@@ -144,11 +144,18 @@ export default function FarmawiPortalClient({
   const isRtl = lang === 'ar';
   const sectors = useMemo(() => getLocalizedSectors(lang), [lang]);
   const displaySlides = useMemo(
-    () =>
-      slides.map((s) => {
-        const tr = DEFAULT_SLIDE_TRANSLATIONS[s.id]?.[lang];
-        return tr ? { ...s, ...tr } : s;
-      }),
+    () => slides.map((slide) => {
+      const translation = DEFAULT_SLIDE_TRANSLATIONS[slide.id]?.[lang];
+      const defaultTranslation = DEFAULT_SLIDE_TRANSLATIONS[slide.id]?.ar;
+      if (!translation || !defaultTranslation) return slide;
+      return {
+        ...slide,
+        title: slide.title === defaultTranslation.title ? translation.title : slide.title,
+        subtitle: slide.subtitle === defaultTranslation.subtitle ? translation.subtitle : slide.subtitle,
+        caption: slide.caption === defaultTranslation.caption ? translation.caption : slide.caption,
+        ctaText: slide.ctaText === defaultTranslation.ctaText ? translation.ctaText : slide.ctaText,
+      };
+    }),
     [slides, lang]
   );
 
@@ -214,6 +221,8 @@ export default function FarmawiPortalClient({
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [adminGateErr, setAdminGateErr] = useState('');
   const [adminTab, setAdminTab] = useState<'units' | 'slides' | 'intake' | 'otk' | 'contracts' | 'recovery'>('units');
+  const [editingSlide, setEditingSlide] = useState<FarmawiSlideItem | null>(null);
+  const [savingSlides, setSavingSlides] = useState(false);
   const [companyPhone, setCompanyPhone] = useState(initialCompanyPhone);
   const [companyWhatsapp, setCompanyWhatsapp] = useState(initialCompanyWhatsapp);
   const [savingContact, setSavingContact] = useState(false);
@@ -250,11 +259,17 @@ export default function FarmawiPortalClient({
   const [uploadingUnitMedia, setUploadingUnitMedia] = useState(false);
   const [uploadingSlideImage, setUploadingSlideImage] = useState(false);
   const [editUnit, setEditUnit] = useState<FarmawiUnit | null>(initialUnits[0] || null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function notify(msg: string) {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast(msg);
-    setTimeout(() => setToast(null), 2800);
+    toastTimer.current = setTimeout(() => setToast(null), 4500);
   }
+
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
 
   useEffect(() => {
     function syncFromHash() {
@@ -619,18 +634,61 @@ export default function FarmawiPortalClient({
     }
   }
 
-  async function saveSlidesToServer(nextSlides: FarmawiSlideItem[]) {
-    const res = await fetch('/api/farmawi/slides', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-farmawi-pin': adminPin },
-      body: JSON.stringify({ businessId, slides: nextSlides }),
-    });
-    if (res.ok) {
-      setSlides(nextSlides);
-      notify('تم حفظ شرائح الكاروسيل ويوتيوب');
-    } else {
-      notify('تعذر حفظ الشرائح');
+  async function handleExistingSlideImageFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !editingSlide) return;
+    setUploadingSlideImage(true);
+    try {
+      const url = await uploadImageFile(file, 'carousel');
+      if (url) {
+        updateEditingSlide('type', 'image');
+        updateEditingSlide('mediaUrl', url);
+        notify(lang === 'ar' ? 'تم رفع الصورة — احفظ الشريحة لتثبيت التغيير' : lang === 'nl' ? 'Afbeelding geüpload — sla de dia op' : 'Image uploaded — save the slide to keep it');
+      }
+    } catch (error: unknown) {
+      const detail = error instanceof Error ? error.message : String(error);
+      notify(`${lang === 'ar' ? 'تعذر رفع الصورة' : lang === 'nl' ? 'Uploaden mislukt' : 'Image upload failed'}: ${detail}`);
+    } finally {
+      setUploadingSlideImage(false);
     }
+  }
+
+  async function saveSlidesToServer(nextSlides: FarmawiSlideItem[]): Promise<boolean> {
+    setSavingSlides(true);
+    try {
+      const res = await fetch('/api/farmawi/slides', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-farmawi-pin': adminPin },
+        body: JSON.stringify({ businessId, slides: nextSlides }),
+      });
+      const data = await res.json() as {
+        ok?: boolean;
+        slides?: FarmawiSlideItem[];
+        error?: string;
+      };
+      if (!res.ok || data.ok !== true || !Array.isArray(data.slides)) {
+        throw new Error(data.error || `Save failed (${res.status})`);
+      }
+      setSlides(data.slides);
+      notify(lang === 'ar' ? 'تم حفظ الشرائح بنجاح' : lang === 'nl' ? 'Dia’s opgeslagen' : 'Slides saved');
+      return true;
+    } catch (error: unknown) {
+      const detail = error instanceof Error ? error.message : String(error);
+      notify(`${lang === 'ar' ? 'تعذر حفظ الشرائح' : lang === 'nl' ? 'Opslaan mislukt' : 'Could not save slides'}: ${detail}`);
+      return false;
+    } finally {
+      setSavingSlides(false);
+    }
+  }
+
+  function updateEditingSlide<K extends keyof FarmawiSlideItem>(key: K, value: FarmawiSlideItem[K]) {
+    setEditingSlide((current) => current ? { ...current, [key]: value } : current);
+  }
+
+  async function handleDeleteSlide(slideId: string) {
+    const saved = await saveSlidesToServer(slides.filter((slide) => slide.id !== slideId));
+    if (saved && editingSlide?.id === slideId) setEditingSlide(null);
   }
 
   function handleSlideCtaNavigate(sectionId: string) {
@@ -658,6 +716,11 @@ export default function FarmawiPortalClient({
         editUnit.verification.overrideRecommendation)
   );
   const totalRecoveryEgp = adminRecovery.reduce((acc, r) => acc + Number(r.amount || 0), 0);
+  const editingSlidePreview = editingSlide
+    ? editingSlide.type === 'youtube'
+      ? extractYouTubeThumb(editingSlide.mediaUrl)
+      : editingSlide.mediaUrl
+    : null;
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} lang={lang} data-hide-journey-floater="1" className="min-h-screen flex flex-col bg-[#F6F2E9] text-[#1C2820]">
@@ -820,7 +883,7 @@ export default function FarmawiPortalClient({
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-5 left-5 z-[70] bg-[#1C2820] text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-[#C0903C]/50">
+        <div role="status" aria-live="polite" className="fixed bottom-5 left-5 z-[70] bg-[#1C2820] text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-[#C0903C]/50">
           {toast}
         </div>
       )}
@@ -1930,6 +1993,7 @@ export default function FarmawiPortalClient({
                       )}
                       <button
                         type="button"
+                        disabled={savingSlides}
                         onClick={async () => {
                           if (!newSlideUrl.trim() || !newSlideTitle.trim()) {
                             notify('يرجى إدخال الرابط والعنوان');
@@ -1947,19 +2011,178 @@ export default function FarmawiPortalClient({
                             animation: newSlideType === 'youtube' ? 'fade' : 'kenburns',
                             overlayOpacity: 0.45,
                           };
-                          await saveSlidesToServer([created, ...slides]);
+                          const saved = await saveSlidesToServer([created, ...slides]);
+                          if (!saved) return;
                           setNewSlideUrl('');
                           setNewSlideTitle('');
                           setNewSlideSubtitle('');
                           setNewSlideCaption('');
                         }}
-                        className="px-4 py-2 rounded-xl bg-[#1E6B63] text-white font-bold"
+                        className="px-4 py-2 rounded-xl bg-[#1E6B63] text-white font-bold disabled:opacity-50"
                       >
-                        + إضافة وحفظ الشريحة
+                        {savingSlides ? 'جارٍ الحفظ...' : '+ إضافة وحفظ الشريحة'}
                       </button>
                     </div>
 
+                    {editingSlide && (
+                      <section className="p-4 rounded-2xl bg-white border border-[#C0903C]/60 space-y-4">
+                        <div className="font-extrabold text-sm">تعديل الشريحة {editingSlide.id}</div>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label className="space-y-1">
+                              <span className="font-bold">نوع الوسيط</span>
+                              <select
+                                value={editingSlide.type}
+                                onChange={(e) => updateEditingSlide('type', e.target.value as FarmawiSlideItem['type'])}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]"
+                              >
+                                <option value="image">صورة</option>
+                                <option value="youtube">فيديو يوتيوب</option>
+                              </select>
+                            </label>
+                            <label className="space-y-1">
+                              <span className="font-bold">رابط الصورة أو الفيديو</span>
+                              <input
+                                value={editingSlide.mediaUrl}
+                                onChange={(e) => updateEditingSlide('mediaUrl', e.target.value)}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-mono"
+                              />
+                            </label>
+                            <label className="space-y-1 sm:col-span-2">
+                              <span className="font-bold">العنوان</span>
+                              <input
+                                value={editingSlide.title}
+                                onChange={(e) => updateEditingSlide('title', e.target.value)}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]"
+                              />
+                            </label>
+                            <label className="space-y-1 sm:col-span-2">
+                              <span className="font-bold">الوصف</span>
+                              <textarea
+                                value={editingSlide.subtitle}
+                                onChange={(e) => updateEditingSlide('subtitle', e.target.value)}
+                                rows={3}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]"
+                              />
+                            </label>
+                            <label className="space-y-1">
+                              <span className="font-bold">الشارة العلوية</span>
+                              <input
+                                value={editingSlide.caption || ''}
+                                onChange={(e) => updateEditingSlide('caption', e.target.value)}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]"
+                              />
+                            </label>
+                            <label className="space-y-1">
+                              <span className="font-bold">نص الزر</span>
+                              <input
+                                value={editingSlide.ctaText || ''}
+                                onChange={(e) => updateEditingSlide('ctaText', e.target.value)}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]"
+                              />
+                            </label>
+                            <label className="space-y-1">
+                              <span className="font-bold">رابط الزر</span>
+                              <input
+                                value={editingSlide.ctaLink || ''}
+                                onChange={(e) => updateEditingSlide('ctaLink', e.target.value)}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-mono"
+                              />
+                            </label>
+                            <label className="space-y-1">
+                              <span className="font-bold">حركة الشريحة</span>
+                              <select
+                                value={editingSlide.animation || 'fade'}
+                                onChange={(e) => updateEditingSlide('animation', e.target.value as FarmawiSlideItem['animation'])}
+                                className="w-full px-3 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5]"
+                              >
+                                <option value="fade">تلاشي</option>
+                                <option value="zoom">تكبير</option>
+                                <option value="slide">انزلاق</option>
+                                <option value="kenburns">حركة الصورة</option>
+                              </select>
+                            </label>
+                            <label className="space-y-1 sm:col-span-2">
+                              <span className="font-bold">شفافية الطبقة: {Math.round((editingSlide.overlayOpacity ?? 0.45) * 100)}%</span>
+                              <input
+                                type="range"
+                                min="0"
+                                max="0.9"
+                                step="0.05"
+                                value={editingSlide.overlayOpacity ?? 0.45}
+                                onChange={(e) => updateEditingSlide('overlayOpacity', Number(e.target.value))}
+                                className="w-full"
+                              />
+                            </label>
+                            {editingSlide.type === 'image' && (
+                              <label className="sm:col-span-2 inline-flex items-center justify-center px-3 py-2 rounded-xl bg-[#1C2820] text-white font-bold cursor-pointer">
+                                {uploadingSlideImage ? 'جارٍ رفع الصورة...' : 'رفع صورة بديلة'}
+                                <input type="file" accept="image/*" onChange={handleExistingSlideImageFile} className="hidden" />
+                              </label>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            <div className="font-extrabold">معاينة مباشرة</div>
+                            <div className="relative min-h-[250px] overflow-hidden rounded-2xl bg-[#1C2820] text-white">
+                              {editingSlidePreview && (
+                                <img
+                                  src={editingSlidePreview}
+                                  alt={editingSlide.title || 'معاينة الشريحة'}
+                                  className="absolute inset-0 h-full w-full object-cover"
+                                />
+                              )}
+                              <div
+                                className="absolute inset-0"
+                                style={{
+                                  backgroundColor: `rgba(28,40,32,${Math.min(0.9, Math.max(0, editingSlide.overlayOpacity ?? 0.45))})`,
+                                }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#1C2820]/90 via-transparent to-[#1C2820]/20" />
+                              <div className="relative flex min-h-[250px] flex-col justify-end gap-2 p-5">
+                                {editingSlide.caption && <div className="text-xs font-bold text-[#E6C57B]">{editingSlide.caption}</div>}
+                                <div className="text-xl font-extrabold">{editingSlide.title || 'عنوان الشريحة'}</div>
+                                <div className="text-sm text-white/85">{editingSlide.subtitle || 'وصف الشريحة'}</div>
+                                {editingSlide.ctaText && (
+                                  <span className="mt-1 w-fit rounded-xl bg-[#C0903C] px-3 py-2 text-xs font-extrabold text-[#1C2820]">
+                                    {editingSlide.ctaText}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-[11px] text-[#1C2820]/65 break-all">{editingSlide.ctaLink}</div>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            disabled={savingSlides || uploadingSlideImage}
+                            onClick={async () => {
+                              const nextSlides = slides.map((slide) =>
+                                slide.id === editingSlide.id ? editingSlide : slide
+                              );
+                              if (await saveSlidesToServer(nextSlides)) setEditingSlide(null);
+                            }}
+                            className="px-4 py-2 rounded-xl bg-[#1E6B63] text-white font-bold disabled:opacity-50"
+                          >
+                            {savingSlides ? 'جارٍ الحفظ...' : 'حفظ التعديلات'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingSlides}
+                            onClick={() => setEditingSlide(null)}
+                            className="px-4 py-2 rounded-xl bg-[#F6F2E9] border border-[#E2D9C5] font-bold disabled:opacity-50"
+                          >
+                            إلغاء
+                          </button>
+                        </div>
+                      </section>
+                    )}
+
                     <div className="space-y-2">
+                      {slides.length === 0 && (
+                        <div className="rounded-2xl bg-[#F6F2E9] p-4 text-sm">لا توجد شرائح حالياً. أضف شريحة جديدة للبدء.</div>
+                      )}
                       {slides.map((s) => {
                         const thumb = s.type === 'youtube' ? extractYouTubeThumb(s.mediaUrl) : s.mediaUrl;
                         return (
@@ -1975,10 +2198,19 @@ export default function FarmawiPortalClient({
                             </div>
                             <button
                               type="button"
-                              onClick={() => saveSlidesToServer(slides.filter((x) => x.id !== s.id))}
-                              className="px-3 py-1 rounded-lg bg-red-100 text-red-900 font-bold shrink-0"
+                              disabled={savingSlides}
+                              onClick={() => setEditingSlide({ ...s })}
+                              className="px-3 py-1 rounded-lg bg-white border border-[#E2D9C5] font-bold shrink-0 disabled:opacity-50"
                             >
-                              حذف
+                              تعديل / معاينة
+                            </button>
+                            <button
+                              type="button"
+                              disabled={savingSlides}
+                              onClick={() => { void handleDeleteSlide(s.id); }}
+                              className="px-3 py-1 rounded-lg bg-red-100 text-red-900 font-bold shrink-0 disabled:opacity-50"
+                            >
+                              {savingSlides ? 'جارٍ الحفظ...' : 'حذف'}
                             </button>
                           </div>
                         );

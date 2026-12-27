@@ -1,21 +1,21 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    SIWA OASIS - Automated Production Deployment to siwa.today
+    SIWA OASIS - Automated Production Deployment to siwafy.com
 .DESCRIPTION
     Packages and uploads all production files to cPanel server
 .PARAMETER FtpHost
-    FTP/SFTP server hostname (e.g., siwa.today or ftp.siwa.today)
+    FTP/SFTP server hostname (e.g., siwafy.com or ftp.siwafy.com)
 .PARAMETER FtpUser
     FTP username for cPanel
 .PARAMETER FtpPassword
     FTP password for cPanel
 .EXAMPLE
-    .\DEPLOY_TO_PRODUCTION.ps1 -FtpHost "siwa.today" -FtpUser "cpanel_user" -FtpPassword "password"
+    .\DEPLOY_TO_PRODUCTION.ps1 -FtpHost "siwafy.com" -FtpUser "cpanel_user" -FtpPassword "password"
 #>
 
 param(
-    [string]$FtpHost = "siwa.today",
+    [string]$FtpHost = "siwafy.com",
     [string]$FtpUser = "",
     [string]$FtpPassword = "",
     [string]$RemotePath = "/public_html/siwa-oasis/"
@@ -138,7 +138,7 @@ function Create-ManualInstructions {
     
     $instructions = @"
 ═══════════════════════════════════════════════════════════════════
-  SIWA OASIS - MANUAL DEPLOYMENT TO siwa.today
+  SIWA OASIS - MANUAL DEPLOYMENT TO siwafy.com
 ═══════════════════════════════════════════════════════════════════
 
 Your deployment package is ready: $ZipFile
@@ -152,7 +152,7 @@ STEP 1: Download the deployment file
   Size: $('{0:N2}' -f (Get-Item $ZipFile).Length / 1MB) MB
 
 STEP 2: Login to cPanel
-  URL: https://siwa.today:2083
+  URL: https://siwafy.com:2083
   Username: [YOUR_CPANEL_USERNAME]
   Password: [YOUR_CPANEL_PASSWORD]
 
@@ -191,14 +191,14 @@ STEP 9: Restart the Node.js app
   Wait 2-3 seconds for restart
 
 STEP 10: Test on mobile
-  Open: https://www.siwa.today
+  Open: https://siwafy.com
   Look for:
     ✓ Dark olive background (#556B2F)
     ✓ Golden sun icon
     ✓ Carousel with real journey data
     ✓ Mobile responsive layout
 
-DONE! ✓ siwa.today now matches localhost:3000
+DONE! ✓ siwafy.com now matches localhost:3000
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -230,7 +230,7 @@ function Main {
     Write-Host ""
     Write-Host "╔════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║   SIWA OASIS - Production Deployment Manager          ║" -ForegroundColor Cyan
-    Write-Host "║   Deploying to: siwa.today                            ║" -ForegroundColor Cyan
+    Write-Host "║   Deploying to: siwafy.com                            ║" -ForegroundColor Cyan
     Write-Host "╚════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     Write-Host ""
     

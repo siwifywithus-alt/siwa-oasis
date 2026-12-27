@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: ['/', '/favicon-48x48.png', '/favicon-96x96.png', '/favicon.ico', '/icon.svg', '/icons/'],
       },
     ],
-    sitemap: 'https://siwify.com/sitemap.xml',
-    host: 'https://siwify.com',
+    sitemap: 'https://siwafy.com/sitemap.xml',
+    host: 'https://siwafy.com',
   };
 }

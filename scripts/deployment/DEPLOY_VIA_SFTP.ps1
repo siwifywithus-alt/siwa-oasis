@@ -1,16 +1,20 @@
-# SFTP Deployment Script for SIWA.TODAY
+# SFTP Deployment Script for siwafy.com
 # This script deploys the production build to the live server
 
 param(
-    [string]$Host = "siwa.today",
+    [string]$Host = "siwafy.com",
     [string]$Username = "vercel",
-    [string]$Password = "PiCo@@4##73",
+    [string]$Password = $env:DEPLOY_PASSWORD,
     [string]$RemotePath = "/public_html/siwa-oasis",
     [string]$LocalZip = "siwa_production_20260530_032413.zip"
 )
 
+if ([string]::IsNullOrWhiteSpace($Password)) {
+    throw "Set DEPLOY_PASSWORD in the process environment before deploying."
+}
+
 Write-Host "╔════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║        SIWA.TODAY PRODUCTION DEPLOYMENT           ║" -ForegroundColor Cyan
+Write-Host "║        siwafy.com PRODUCTION DEPLOYMENT           ║" -ForegroundColor Cyan
 Write-Host "║          Via SFTP to Live Server                  ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
@@ -83,7 +87,7 @@ try {
     Write-Host "✓ SFTP upload complete!" -ForegroundColor Green
     Write-Host ""
     Write-Host "Next steps:" -ForegroundColor Cyan
-    Write-Host "1. Go to cPanel File Manager: https://siwa.today:2083" -ForegroundColor Gray
+    Write-Host "1. Go to cPanel File Manager: https://siwafy.com:2083" -ForegroundColor Gray
     Write-Host "2. Right-click ZIP → Extract" -ForegroundColor Gray
     Write-Host "3. Go to Setup Node.js App → Restart" -ForegroundColor Gray
     

@@ -1,10 +1,16 @@
 import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { query as safeQuery, queryOne, execute } from '@/lib/db';
 import { getJwtSecret } from '@/lib/jwt-secret';
 
 const COOKIE_NAME = process.env.SESSION_COOKIE_NAME || 'siwa_session';
+
+export function getSessionCookieDomain(host: string) {
+  const hostname = host.toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '');
+  if (hostname === 'siwafy.com') return undefined;
+  return process.env.COOKIE_DOMAIN?.trim() || undefined;
+}
 
 export interface SessionUser {
   id: string;
@@ -58,7 +64,7 @@ export async function setSessionCookie(token: string) {
   // Honor COOKIE_DOMAIN (e.g. .siwify.com in production) so the session is
   // shared across the apex and *.siwify.com minisite subdomains — mirrors the
   // login route. When unset (local dev) it stays host-only on localhost.
-  const cookieDomain = process.env.COOKIE_DOMAIN?.trim();
+  const cookieDomain = getSessionCookieDomain((await headers()).get('host') || '');
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',

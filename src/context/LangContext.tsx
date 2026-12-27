@@ -22,27 +22,35 @@ export const LangContext = createContext<LangContextValue>({
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isEnRoute = pathname?.startsWith('/en');
+  const routeLocale: Lang | null =
+    pathname === '/en' || pathname?.startsWith('/en/') ? 'en'
+      : pathname === '/ar' || pathname?.startsWith('/ar/') ? 'ar'
+      : pathname === '/zh' || pathname?.startsWith('/zh/') ? 'zh'
+      : null;
 
-  // Arabic-first default for bare routes (e.g. /vendor), 'en' only for /en/* routes
-  const [lang, setLangState] = useState<Lang>(isEnRoute ? 'en' : 'ar');
+  const [lang, setLangState] = useState<Lang>(routeLocale || 'en');
 
   useEffect(() => {
-    if (isEnRoute) {
-      setLangState('en');
+    if (routeLocale) {
+      setLangState(routeLocale);
       return;
     }
+    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+    const hostDefault: Lang =
+      host === 'siwafy.com' || host.endsWith('.siwafy.com') || host.endsWith('.workers.dev')
+        ? 'ar'
+        : 'en';
     try {
       const saved = localStorage.getItem('siwa_lang_pref') as Lang | null;
-      if (saved === 'ar' || saved === 'en') {
+      if (saved === 'ar' || saved === 'en' || saved === 'zh') {
         setLangState(saved);
       } else {
-        setLangState('ar');
+        setLangState(hostDefault);
       }
     } catch {
-      setLangState('ar');
+      setLangState(hostDefault);
     }
-  }, [isEnRoute]);
+  }, [routeLocale]);
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
@@ -50,7 +58,8 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleLang = useCallback(() => {
-    const next = lang === 'en' ? 'ar' : 'en';
+    const order: Lang[] = ['en', 'ar', 'zh'];
+    const next = order[(order.indexOf(lang) + 1) % order.length];
     setLangState(next);
     try { localStorage.setItem('siwa_lang_pref', next); } catch {}
   }, [lang]);

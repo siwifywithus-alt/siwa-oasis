@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     for (const t of tiers) {
       const tierRow = await queryOne<any>("SELECT features FROM subscription_tiers WHERE id = ?", [t.id]);
       if (tierRow) {
-        let features = typeof tierRow.features === 'string' ? JSON.parse(tierRow.features) : tierRow.features || {};
+        const features = typeof tierRow.features === 'string' ? JSON.parse(tierRow.features) : tierRow.features || {};
         delete features.allowedSections;
         delete features.allowed_public_sections;
         await execute("UPDATE subscription_tiers SET features = ? WHERE id = ?", [JSON.stringify(features), t.id]);

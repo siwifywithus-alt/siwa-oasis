@@ -1,4 +1,4 @@
-# 📦 FILES TO UPLOAD TO CPANEL FOR SIWA.TODAY
+# 📦 FILES TO UPLOAD TO CPANEL FOR siwafy.com
 
 **Build Date:** May 30, 2026  
 **Status:** Ready to deploy  
@@ -56,7 +56,7 @@ NODE_ENV=production
 ### **Option A: Using File Manager (Easiest)**
 
 1. **Login to cPanel**
-   - URL: https://siwa.today:2083 or cpanel.siwa.today
+   - URL: https://siwafy.com:2083 or cpanel.siwafy.com
    
 2. **Open File Manager**
    - From cPanel Home → File Manager
@@ -88,7 +88,7 @@ NODE_ENV=production
 
 ### **Option B: Using FTP/SFTP (If You Have Access)**
 
-1. Connect via FTP: `ftp://siwa.today` (or your FTP credentials)
+1. Connect via FTP: `ftp://siwafy.com` (or your FTP credentials)
 2. Navigate to `/public_html/siwa-oasis/`
 3. Upload the `.next` folder
 4. Upload `package.json`
@@ -99,16 +99,16 @@ NODE_ENV=production
 
 ```bash
 # SSH into your server
-ssh username@siwa.today
+ssh username@siwafy.com
 
 # Navigate to app directory
 cd public_html/siwa-oasis
 
 # Download files from your computer using scp
 # (Run this from your Windows PowerShell, not SSH):
-scp -r "e:\ANitgravity\siwatoday\siwa-oasis\.next" username@siwa.today:/home/username/public_html/siwa-oasis/
-scp "e:\ANitgravity\siwatoday\siwa-oasis\package.json" username@siwa.today:/home/username/public_html/siwa-oasis/
-scp "e:\ANitgravity\siwatoday\siwa-oasis\server.js" username@siwa.today:/home/username/public_html/siwa-oasis/
+scp -r "e:\ANitgravity\siwatoday\siwa-oasis\.next" username@siwafy.com:/home/username/public_html/siwa-oasis/
+scp "e:\ANitgravity\siwatoday\siwa-oasis\package.json" username@siwafy.com:/home/username/public_html/siwa-oasis/
+scp "e:\ANitgravity\siwatoday\siwa-oasis\server.js" username@siwafy.com:/home/username/public_html/siwa-oasis/
 ```
 
 ---
@@ -129,7 +129,7 @@ In cPanel:
 Test on your mobile after 1-2 minutes:
 
 ```
-Open: https://www.siwa.today
+Open: https://siwafy.com
 
 You should see:
 ✅ Dark olive background (#556B2F)
@@ -199,7 +199,7 @@ You should see:
 
 ## 🎉 SUCCESS!
 
-Once you see the dark olive background and carousel with real journey data on siwa.today, your deployment is complete!
+Once you see the dark olive background and carousel with real journey data on siwafy.com, your deployment is complete!
 
 Your users are now seeing:
 - 🌅 Beautiful dark olive aesthetic
@@ -207,4 +207,4 @@ Your users are now seeing:
 - 🎠 Dynamic carousel with real data
 - 📱 Perfect mobile experience
 
-**All updates live on www.siwa.today!** 🚀
+**All updates live on siwafy.com!** 🚀

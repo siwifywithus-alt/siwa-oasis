@@ -79,7 +79,7 @@ export default function VendorPerformanceAnalyticsPage() {
         }
       ];
 
-      let sorted = [...mockData];
+      const sorted = [...mockData];
       if (sortBy === 'revenue') {
         sorted.sort((a, b) => b.total_revenue_generated - a.total_revenue_generated);
       } else if (sortBy === 'rating') {

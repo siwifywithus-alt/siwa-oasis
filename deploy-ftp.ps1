@@ -1,9 +1,9 @@
 #!/usr/bin/env powershell
-# SIWA.TODAY FTP Deployment Script
+# siwafy.com FTP Deployment Script
 # Uploads and deploys via FTP
 
 param(
-    [string]$FTPServer = "ftp.siwa.today",
+    [string]$FTPServer = "ftp.siwafy.com",
     [string]$FTPUser = "vercel",
     [string]$FTPPass = "PiCo@@4##73",
     [string]$RemotePath = "/public_html/siwa-oasis",
@@ -12,7 +12,7 @@ param(
 
 Write-Host ""
 Write-Host "╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║     SIWA.TODAY PRODUCTION DEPLOYMENT - FTP METHOD        ║" -ForegroundColor Cyan
+Write-Host "║     siwafy.com PRODUCTION DEPLOYMENT - FTP METHOD        ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 
@@ -82,7 +82,7 @@ try {
     Write-Host "════════════════════════════════════════════════════════════" -ForegroundColor Green
     Write-Host ""
     Write-Host "⚠️  Next Steps - Complete via cPanel:" -ForegroundColor Yellow
-    Write-Host "1. Go to cPanel: https://siwa.today:2083" -ForegroundColor Gray
+    Write-Host "1. Go to cPanel: https://siwafy.com:2083" -ForegroundColor Gray
     Write-Host "2. File Manager → Go to $RemotePath" -ForegroundColor Gray
     Write-Host "3. Extract the ZIP file" -ForegroundColor Gray
     Write-Host "4. Restart Node.js app" -ForegroundColor Gray

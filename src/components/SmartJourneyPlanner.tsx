@@ -1025,8 +1025,7 @@ export default function SmartJourneyPlanner({
 
   // ─── RESERVATION CONFIRMED VIEW ───────────────────────────────────────────
 
-  if (bookingSuccess) {
-    return (
+  const confirmedView = bookingSuccess ? (
       <section style={S.wrap}>
         <div style={S.inner}>
           <div style={{ ...S.card, textAlign: 'center', padding: '4.5rem 2rem', maxWidth: '760px', margin: '0 auto' }}>
@@ -1084,8 +1083,7 @@ export default function SmartJourneyPlanner({
           </div>
         </div>
       </section>
-    );
-  }
+    ) : null;
 
   // ─── MAIN PLANNER WORKSPACE ───────────────────────────────────────────────
 
@@ -1194,6 +1192,8 @@ export default function SmartJourneyPlanner({
     }
     return 0;
   }, [activeCategoryTab, stayPeriods, tourBookings, transportLegs, diningBookings, activityBookings]);
+
+  if (confirmedView) return confirmedView;
 
   return (
     <section style={S.wrap} id="smart-journey-planner">

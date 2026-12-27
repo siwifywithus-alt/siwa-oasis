@@ -45,7 +45,7 @@
    - Workflow diagrams
    - Quick access links
 
-### Production (siwa.today)
+### Production (siwafy.com)
 **Current Status:** Online but needs sync
 
 **Likely Features:**
@@ -66,7 +66,7 @@ migrations/020_section_components.sql       - Component templates + data tables
 ```
 
 **Action Items:**
-1. SSH into siwa.today server
+1. SSH into siwafy.com server
 2. Connect to cPanel database
 3. Execute migrations (creates new tables with no conflicts)
 4. Verify tables created
@@ -227,7 +227,7 @@ API Routes (18 new endpoints):
 
 ## 🔗 KEY URLs (Production Links)
 
-Once deployed, these will be available on siwa.today:
+Once deployed, these will be available on siwafy.com:
 
 **Admin:**
 - Section Guide: `/admin/section-guide`

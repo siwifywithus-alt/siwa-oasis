@@ -1,7 +1,7 @@
 // Enhanced Carousel Integration System - User-Friendly Carousel Components
 // This file provides easy-to-use carousel components with multiple layout options
 // Note: Inline styles are intentional for portable, self-contained components
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 
 'use client';
 

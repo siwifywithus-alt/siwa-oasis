@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * ═══════════════════════════════════════════════════════════════════════
- *  SIWA.TODAY — SECURITY & ENVIRONMENT VALIDATOR
+ *  siwafy.com — SECURITY & ENVIRONMENT VALIDATOR
  *
  *  Runs before any sync/deploy to ensure:
  *  1. No secrets are committed to git

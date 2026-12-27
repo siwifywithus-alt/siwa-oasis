@@ -70,7 +70,7 @@
    - Vercel will auto-deploy to production
    - Monitor: https://github.com/mraitta-art/siwa-oasis/actions
 
-3. **Database Migrations** (When cPanel siwa.today:2083 comes online)
+3. **Database Migrations** (When cPanel siwafy.com:2083 comes online)
    - Execute migrations 013-018 in order
    - Migrations are ready in `/migrations/` folder
 

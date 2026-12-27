@@ -35,7 +35,7 @@ export async function PUT(
     }
 
     // Check if title changed to update slug
-    let slugUpdate = '';
+    const slugUpdate = '';
     const paramsList = [title, content, excerpt || content.substring(0, 160)];
     
     // Check curation policy to decide status update

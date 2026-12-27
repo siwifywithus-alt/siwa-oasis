@@ -24,7 +24,7 @@ UPDATE businesses
 INSERT IGNORE INTO profiles (id, email, role, display_name, created_at)
   VALUES (
     'anonymous',
-    'anonymous@siwa.today',
+    'anonymous@siwafy.com',
     'anonymous',
     'Unclaimed Listing',
     NOW()

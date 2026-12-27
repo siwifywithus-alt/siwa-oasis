@@ -601,7 +601,7 @@ export default async function VanitySectionPage({
         <MinisiteTapTracker slug={slug} />
         {/* The address seeds the language, so switching to English on `/slug`
             and opening a section tab lands on English, not Arabic. */}
-        <MinisiteLangProvider initialLang={routeLocale}>
+        <MinisiteLangProvider initialLang={routeLocale === 'ar' ? 'ar' : 'en'}>
           <VanityBusinessClient 
             slug={slug} 
             initialData={optimizeImageUrlsDeep(biz)} 

@@ -183,7 +183,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // is Arabic and `/en/...` is the only English address, so the dashboards
   // (never rewritten under /en) must not inherit `dir` from a visitor's browser
   // settings. Reading a request header here makes every route dynamic.
-  const locale = (await pathLocale()) ?? 'ar';
+  const locale = (await pathLocale()) ?? 'en';
   const brandGraph = buildBrandGraphJsonLd();
   const preloads = brandPreloadLinks();
 
@@ -214,7 +214,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             a single crawl. */}
         <script
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
+           
           dangerouslySetInnerHTML={{ __html: jsonLdSafe(brandGraph) }}
         />
         {children}

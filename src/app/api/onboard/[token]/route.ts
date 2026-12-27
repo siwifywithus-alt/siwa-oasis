@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { execute, queryOne } from '@/lib/db';
 
-type RouteParams = { params: { token: string } };
+type RouteParams = { params: Promise<{ token: string }> };
 
 /**
  * GET /api/onboard/[token]

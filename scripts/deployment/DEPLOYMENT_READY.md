@@ -1,4 +1,4 @@
-# ✅ DEPLOYMENT READY - YOUR SIWA.TODAY UPDATES
+# ✅ DEPLOYMENT READY - YOUR siwafy.com UPDATES
 
 **Status:** 🟢 **COMPLETE & TESTED**  
 **Date:** May 30, 2026  
@@ -23,7 +23,7 @@ Your deployment ZIP contains:
 
 ---
 
-## 🆕 WHAT'S CHANGING ON SIWA.TODAY
+## 🆕 WHAT'S CHANGING ON siwafy.com
 
 | Feature | Current | New |
 |---------|---------|-----|
@@ -39,7 +39,7 @@ Your deployment ZIP contains:
 ## 📋 5-STEP DEPLOYMENT PROCESS
 
 ### **Step 1: Login to cPanel** (1 min)
-1. Go to: `https://siwa.today:2083`
+1. Go to: `https://siwafy.com:2083`
 2. Enter your cPanel username & password
 3. Click **Log In**
 
@@ -66,7 +66,7 @@ Your deployment ZIP contains:
 2. Find **Setup Node.js App**
 3. Click on your app → **Restart**
 4. Wait 2 seconds for restart
-5. Open `https://www.siwa.today` on your phone
+5. Open `https://siwafy.com` on your phone
 6. Verify: Dark olive background ✅
 
 ---
@@ -78,7 +78,7 @@ After deploying, verify:
 - [ ] Uploaded ZIP to cPanel
 - [ ] Extracted ZIP contents
 - [ ] App restarted successfully
-- [ ] siwa.today loads (not showing error)
+- [ ] siwafy.com loads (not showing error)
 - [ ] Background is dark olive (NOT blue)
 - [ ] Navigation has golden sun icon
 - [ ] Carousel displays with real data
@@ -193,13 +193,13 @@ Everything is tested and verified:
    - Cache clears automatically
 
 3. **After Restart** (30 sec - 3 min)
-   - siwa.today loads new version
+   - siwafy.com loads new version
    - Database connects
    - Carousel loads real data
    - Mobile users see dark olive theme
 
 4. **Verification** (1 min)
-   - Open siwa.today on phone
+   - Open siwafy.com on phone
    - Verify dark olive background
    - Verify carousel with real data
    - Verify responsive layout
@@ -208,7 +208,7 @@ Everything is tested and verified:
 
 ## 🎁 WHAT YOU GET
 
-After successful deployment, siwa.today will have:
+After successful deployment, siwafy.com will have:
 
 ✅ **Dark Olive Theme**
 - Beautiful desert color scheme
@@ -261,7 +261,7 @@ Before uploading, save your current setup:
 
 ---
 
-**Your SIWA.TODAY is ready for deployment!** 🌅
+**Your siwafy.com is ready for deployment!** 🌅
 
 **File:** `siwa_production_20260530_032413.zip`  
 **Size:** ~350 MB  

@@ -335,8 +335,7 @@ export default function AutomatedMinisiteHero({
   }, [adminSlides, customData, activeSections, activeSectionId, businessName, settings, tierFeatures.allowedMediaTypes, tierFeatures.maxSlides, langIsArabic]);
 
   // Lock Check: Only lock if tier explicitly disables hero automation
-  if (tierFeatures.hero_automation === false) {
-    return (
+  const automationLockedView = tierFeatures.hero_automation === false ? (
       <div style={{ height: settings.height || '100vh', background: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center' }} dir={langIsArabic ? 'rtl' : 'ltr'}>
         <div style={{ textAlign: 'center', color: '#fff' }}>
           <i className="fas fa-sun fa-3x" style={{ color: settings.primaryColor || '#D4AF37', marginBottom: '1.5rem' }}></i>
@@ -344,8 +343,7 @@ export default function AutomatedMinisiteHero({
           <p style={{ opacity: 0.6 }}>{labelWith('hero_scroll_explore', langIsArabic, { name: businessName })}</p>
         </div>
       </div>
-    );
-  }
+    ) : null;
 
   const visual = customData.visual_dna || {};
 
@@ -388,6 +386,9 @@ export default function AutomatedMinisiteHero({
     }),
     [activeSections, customData, langIsArabic, axes],
   );
+
+  if (automationLockedView) return automationLockedView;
+
   return (
     <div style={{ position: 'relative', overflow: 'hidden' }}>
       

@@ -132,7 +132,7 @@ In your project root, create `.env.local`:
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=your_root_password
+DB_PASSWORD=<load from a secret manager>
 DB_NAME=siwa_oasis
 
 # Application
@@ -152,12 +152,12 @@ SESSION_COOKIE_NAME=siwa_session_dev
 DB_HOST=gateway01.eu-central-1.prod.aws.tidbcloud.com
 DB_PORT=4000
 DB_USER=3iv5fPeLo2ze3jn.root
-DB_PASSWORD=Dj2teUVtQyMYghF3
+DB_PASSWORD=<load from a secret manager> use a rotated credential from a secret manager]
 DB_NAME=siwa_oasis
 
 # Application
 NODE_ENV=production
-NEXT_PUBLIC_APP_URL=https://siwa.today
+NEXT_PUBLIC_APP_URL=https://siwafy.com
 
 # JWT (GENERATE NEW FOR PRODUCTION!)
 JWT_SECRET=generate-new-64-char-secret-here

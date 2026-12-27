@@ -82,7 +82,7 @@ e:\ANitgravity\siwatoday\siwa-oasis\siwa_production_latest.zip
 
 ## 🌐 cPANEL ACCESS ISSUE
 
-**Current Status:** cPanel server at siwa.today:2083 is not responding  
+**Current Status:** cPanel server at siwafy.com:2083 is not responding  
 **Timeout:** Connection attempt exceeded 10+ seconds  
 **Cause:** Server unreachable or port 2083 blocked
 
@@ -100,7 +100,7 @@ e:\ANitgravity\siwatoday\siwa-oasis\siwa_production_latest.zip
 ### Option 1: Wait & Retry cPanel (Recommended if server temporary)
 ```
 1. Wait 15-30 minutes
-2. Try cPanel login again: https://siwa.today:2083
+2. Try cPanel login again: https://siwafy.com:2083
 3. Follow manual steps below
 ```
 
@@ -136,7 +136,7 @@ Tell them:
 
 ### **Step 1: Access cPanel**
 ```
-URL: https://siwa.today:2083
+URL: https://siwafy.com:2083
 Username: vercel
 Password: [Your cPanel password - check confirmation email]
 ```
@@ -182,7 +182,7 @@ Password: [Your cPanel password - check confirmation email]
 ### **Step 7: Verify**
 ```
 1. Wait 2-3 minutes for cache
-2. Visit: https://siwa.today
+2. Visit: https://siwafy.com
 3. Hard refresh: Ctrl+Shift+Delete
 4. Check: Dark olive background, golden sun, carousel working
 ```
@@ -210,7 +210,7 @@ After deployment, verify:
 
 ### Immediate Actions:
 1. **Wait 15 minutes** - Check if cPanel comes back online
-2. **Try login again** - Go to https://siwa.today:2083
+2. **Try login again** - Go to https://siwafy.com:2083
 3. **IF server responds** - Follow manual deployment steps above
 4. **IF server still down** - Contact hosting provider or try Option 3/4
 
@@ -265,7 +265,7 @@ After deployment, verify:
 - All performance improvements
 - Complete responsive design
 
-**When you upload and restart**, your users will immediately see all the improvements on https://siwa.today
+**When you upload and restart**, your users will immediately see all the improvements on https://siwafy.com
 
 ---
 

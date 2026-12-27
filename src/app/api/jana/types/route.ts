@@ -252,8 +252,8 @@ export async function DELETE(request: NextRequest) {
     // 5. Remove this type's ID from sections/own_sections JSON arrays of ALL other types
     const allTypes = await query('SELECT id, sections, own_sections FROM business_types');
     for (const t of allTypes) {
-      let secs = typeof t.sections === 'string' ? JSON.parse(t.sections || '[]') : (t.sections || []);
-      let ownSecs = typeof t.own_sections === 'string' ? JSON.parse(t.own_sections || '[]') : (t.own_sections || []);
+      const secs = typeof t.sections === 'string' ? JSON.parse(t.sections || '[]') : (t.sections || []);
+      const ownSecs = typeof t.own_sections === 'string' ? JSON.parse(t.own_sections || '[]') : (t.own_sections || []);
       const newSecs = secs.filter((s: string) => s !== id);
       const newOwnSecs = ownSecs.filter((s: string) => s !== id);
       if (newSecs.length !== secs.length || newOwnSecs.length !== ownSecs.length) {

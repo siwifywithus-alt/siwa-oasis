@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موبايل هب | متجر الفروع المصغر</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root { --surface:#f8fafc; --ink:#0f172a; --muted:#64748b; --accent:#0284c7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--surface); color:var(--ink); }
+    .hero { background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff; padding:22px 16px; }
+    .container { max-width:1180px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .pill-btn { background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.22); padding:8px 13px; border-radius:999px; cursor:pointer; font-weight:600; font-size:12px; text-decoration:none; }
+    .pill-btn.active { background:var(--accent); border-color:var(--accent); }
+    .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:14px 0 10px; }
+    select,input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; font-size:14px; color:#0f172a; }
+    .panel { display:flex; gap:10px; flex-wrap:wrap; align-items:center; background:rgba(255,255,255,0.08); padding:10px 12px; border-radius:12px; font-size:12px; color:#e2e8f0; margin-top:8px; }
+    .panel input[type="number"] { width:88px; padding:5px 8px; font-size:12px; }
+    .panel input[type="url"] { flex:1; min-width:220px; padding:6px 10px; font-size:12px; }
+    .status-dot { display:inline-block; padding:4px 9px; border-radius:999px; background:#1e293b; border:1px solid rgba(255,255,255,0.2); font-size:11px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; padding-bottom:44px; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 2px 8px rgba(15,23,42,0.04); }
+    .thumb { height:158px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid #e2e8f0; overflow:hidden; }
+    .thumb img { width:100%; height:100%; object-fit:cover; }
+    .tag { position:absolute; top:10px; inset-inline-start:10px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; z-index:2; }
+    .tag-new { background:#dcfce7; color:#166534; }
+    .tag-used { background:#fef3c7; color:#92400e; }
+    .stock-pill { position:absolute; top:10px; inset-inline-end:10px; padding:4px 9px; border-radius:999px; font-size:11px; font-weight:700; z-index:2; }
+    .st-ok { background:#e0f2fe; color:#0369a1; }
+    .st-low { background:#ffedd5; color:#9a3412; }
+    .st-out { background:#fee2e2; color:#991b1b; }
+    .body { padding:14px; flex:1; display:flex; flex-direction:column; gap:8px; }
+    .meta { color:var(--muted); font-size:12px; }
+    .notes { background:#fffbeb; border:1px solid #fde68a; color:#78350f; padding:8px 10px; border-radius:10px; font-size:12px; line-height:1.5; }
+    .product-specs { border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; font-size:12px; }
+    .product-specs summary { cursor:pointer; font-weight:700; color:#334155; }
+    .product-specs dl { display:grid; gap:7px; margin:10px 0 0; }
+    .product-specs dl div { display:grid; grid-template-columns:minmax(90px, 0.7fr) 1.3fr; gap:8px; }
+    .product-specs dt { color:var(--muted); }
+    .product-specs dd { margin:0; color:var(--ink); }
+    .price-row { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:10px; border-top:1px dashed #e2e8f0; }
+    .price { font-size:17px; font-weight:800; }
+    .btn-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .mini-btn { font-size:11px; padding:6px 9px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer; font-weight:600; color:#0f172a; text-decoration:none; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; color:#0f172a; border-radius:16px; padding:18px; width:100%; max-width:440px; display:flex; flex-direction:column; gap:10px; }
+    .toast { position:fixed; bottom:18px; inset-inline-end:18px; background:#0f172a; color:#fff; padding:10px 14px; border-radius:10px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:80; }
+    .toast.show { opacity:1; }
+    footer { background:#0f172a; color:#cbd5e1; padding:20px 16px; font-size:13px; text-align:center; }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="container">
+      <div class="topbar">
+        <div>
+          <h1 id="title" style="margin:0;font-size:24px;">موبايل هب — متجر الفروع المصغر</h1>
+          <p id="subtitle" style="margin:6px 0 0;color:#cbd5e1;font-size:14px;">أجهزة جديدة ومستعملة مفحوصة، إكسسوارات، قطع غيار وأدوات صيانة بأسعار متعددة العملات</p>
+        </div>
+        <div class="actions">
+          <span id="sourceBadge" class="status-dot">Seed (Embedded)</span>
+          <a class="pill-btn" href="./pos.html">نقطة البيع / POS</a>
+          <button id="openTransferBtn" class="pill-btn" type="button">نقل مخزون / Transfer</button>
+          <button id="modeRetail" class="pill-btn active" type="button">قطاعي / Retail</button>
+          <button id="modeWholesale" class="pill-btn" type="button">جملة / B2B</button>
+          <button id="langBtn" class="pill-btn" type="button">English</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="branchSelect" aria-label="Branch"></select>
+        <select id="currencySelect" aria-label="Currency"></select>
+        <select id="conditionSelect" aria-label="Condition">
+          <option value="all">كل الحالات / All Conditions</option>
+          <option value="new">جديد / New</option>
+          <option value="used">مستعمل / Used</option>
+        </select>
+        <select id="categorySelect" aria-label="Category"></select>
+        <select id="brandSelect" aria-label="Brand"></select>
+        <select id="modelSelect" aria-label="Model"></select>
+        <input id="searchInput" type="search" placeholder="ابحث بالماركة أو الموديل أو SKU..." />
+      </div>
+
+      <div class="panel">
+        <span>FX / 1 EGP:</span>
+        <label>SAR <input id="fxSAR" type="number" step="0.0001" /></label>
+        <label>AED <input id="fxAED" type="number" step="0.0001" /></label>
+        <label>USD <input id="fxUSD" type="number" step="0.0001" /></label>
+        <button id="resetFxBtn" class="pill-btn" type="button">Reset FX</button>
+      </div>
+
+      <div class="panel">
+        <input id="gasUrlInput" type="url" placeholder="Google Apps Script Web App URL (optional live sync)..." />
+        <button id="syncGasBtn" class="pill-btn" type="button">Sync Sheets</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" style="margin-top:18px;">
+    <div id="summaryBar" class="meta" style="margin-bottom:12px;"></div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="transferModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 style="margin:0;">نقل مخزون بين الفروع / Branch Stock Transfer</h3>
+      <label class="meta">SKU
+        <select id="trSku"></select>
+      </label>
+      <label class="meta">From Branch
+        <select id="trFrom"></select>
+      </label>
+      <label class="meta">To Branch
+        <select id="trTo"></select>
+      </label>
+      <label class="meta">Quantity
+        <input id="trQty" type="number" min="1" value="1" />
+      </label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button id="closeTransferBtn" class="mini-btn" type="button">Cancel</button>
+        <button id="confirmTransferBtn" class="pill-btn active" type="button">Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <footer>
+    <div class="container" id="footerText">موبايل هب (Mobile Hub) • دعم فروع القاهرة والإسكندرية وواحة سيوة</div>
+  </footer>
+
+  <script id="embedded-catalog" type="application/json">{
+  "meta": {
+    "appNameAr": "موبايل هب",
+    "appNameEn": "Mobile Hub",
+    "defaultLang": "ar",
+    "defaultDir": "rtl",
+    "baseCurrency": "EGP",
+    "defaultDisplayCurrency": "EGP",
+    "fxNote": "Rates represent approximate display conversion from EGP; update anytime in the multi-currency bar."
+  },
+  "currencies": {
+    "EGP": {
+      "code": "EGP",
+      "symbol": "ج.م",
+      "symbolEn": "EGP",
+      "rateFromEgp": 1.0,
+      "labelAr": "جنيه مصري (EGP)",
+      "labelEn": "Egyptian Pound (EGP)"
+    },
+    "SAR": {
+      "code": "SAR",
+      "symbol": "ر.س",
+      "symbolEn": "SAR",
+      "rateFromEgp": 0.07462686567164178,
+      "labelAr": "ريال سعودي (SAR)",
+      "labelEn": "Saudi Riyal (SAR)"
+    },
+    "AED": {
+      "code": "AED",
+      "symbol": "د.إ",
+      "symbolEn": "AED",
+      "rateFromEgp": 0.07352941176470588,
+      "labelAr": "درهم إماراتي (AED)",
+      "labelEn": "UAE Dirham (AED)"
+    },
+    "USD": {
+      "code": "USD",
+      "symbol": "$",
+      "symbolEn": "USD",
+      "rateFromEgp": 0.02,
+      "labelAr": "دولار أمريكي (USD)",
+      "labelEn": "US Dollar (USD)"
+    }
+  },
+  "branches": [
+    {
+      "branchId": "BR-01",
+      "nameAr": "المخزن الرئيسي - القاهرة",
+      "nameEn": "Main Warehouse - Cairo",
+      "city": "Cairo",
+      "type": "Wholesale Hub",
+      "currency": "EGP",
+      "status": "Active"
+    },
+    {
+      "branchId": "BR-02",
+      "nameAr": "فرع وسط البلد - القاهرة",
+      "nameEn": "Downtown Branch - Cairo",
+      "city": "Cairo",
+      "type": "Retail + Repair",
+      "currency": "EGP",
+      "status": "Active"
+    },
+    {
+      "branchId": "BR-03",
+      "nameAr": "فرع الإسكندرية",
+      "nameEn": "Alexandria Branch",
+      "city": "Alexandria",
+      "type": "Retail",
+      "currency": "EGP",
+      "status": "Active"
+    },
+    {
+      "branchId": "BR-04",
+      "nameAr": "فرع واحة سيوة",
+      "nameEn": "Siwa Oasis Branch",
+      "city": "Siwa",
+      "type": "Retail + Repair",
+      "currency": "EGP",
+      "status": "Active"
+    }
+  ],
+  "brands": [
+    "Apple",
+    "Samsung",
+    "Xiaomi",
+    "Redmi",
+    "POCO",
+    "OPPO",
+    "realme",
+    "vivo",
+    "Infinix",
+    "TECNO",
+    "Huawei",
+    "HONOR",
+    "OnePlus",
+    "Nothing",
+    "Google",
+    "Sony",
+    "Motorola",
+    "Anker",
+    "Baseus",
+    "JBL",
+    "Oraimo"
+  ],
+  "models": [
+    {
+      "brand": "Apple",
+      "series": "iPhone 16",
+      "model": "iPhone 16 Pro Max",
+      "year": 2024,
+      "screen": "6.9\" LTPO Super Retina XDR OLED 120Hz",
+      "specs": "A18 Pro, 8GB RAM, 256GB/512GB/1TB",
+      "charging": "USB-C PD / MagSafe",
+      "battery": "4685 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "Apple",
+      "series": "iPhone 15",
+      "model": "iPhone 15 Pro Max",
+      "year": 2023,
+      "screen": "6.7\" LTPO Super Retina XDR OLED 120Hz",
+      "specs": "A17 Pro, 8GB RAM, 256GB/512GB/1TB",
+      "charging": "USB-C PD / MagSafe",
+      "battery": "4422 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "Apple",
+      "series": "iPhone 14",
+      "model": "iPhone 14",
+      "year": 2022,
+      "screen": "6.1\" Super Retina XDR OLED 60Hz",
+      "specs": "A15 Bionic, 6GB RAM, 128GB/256GB",
+      "charging": "Lightning 20W / MagSafe",
+      "battery": "3279 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Samsung",
+      "series": "Galaxy S",
+      "model": "Galaxy S24 Ultra",
+      "year": 2024,
+      "screen": "6.8\" Dynamic AMOLED 2X 120Hz",
+      "specs": "Snapdragon 8 Gen 3, 12GB RAM, 256GB/512GB",
+      "charging": "45W Wired / 15W Wireless",
+      "battery": "5000 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "Samsung",
+      "series": "Galaxy A",
+      "model": "Galaxy A55 5G",
+      "year": 2024,
+      "screen": "6.6\" Super AMOLED 120Hz",
+      "specs": "Exynos 1480, 8GB/12GB RAM, 128GB/256GB",
+      "charging": "25W Wired",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Samsung",
+      "series": "Galaxy A",
+      "model": "Galaxy A54 5G",
+      "year": 2023,
+      "screen": "6.4\" Super AMOLED 120Hz",
+      "specs": "Exynos 1380, 8GB RAM, 128GB/256GB",
+      "charging": "25W Wired",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Samsung",
+      "series": "Galaxy A",
+      "model": "Galaxy A15",
+      "year": 2024,
+      "screen": "6.5\" Super AMOLED 90Hz",
+      "specs": "Helio G99, 6GB/8GB RAM, 128GB/256GB",
+      "charging": "25W Wired",
+      "battery": "5000 mAh",
+      "segment": "Budget"
+    },
+    {
+      "brand": "Xiaomi",
+      "series": "14 Series",
+      "model": "Xiaomi 14",
+      "year": 2024,
+      "screen": "6.36\" LTPO AMOLED 120Hz",
+      "specs": "Snapdragon 8 Gen 3, 12GB RAM, 256GB/512GB",
+      "charging": "90W HyperCharge / 50W Wireless",
+      "battery": "4610 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "Redmi",
+      "series": "Note 13",
+      "model": "Redmi Note 13 Pro 5G",
+      "year": 2024,
+      "screen": "6.67\" AMOLED 120Hz",
+      "specs": "Snapdragon 7s Gen 2, 8GB/12GB RAM, 256GB",
+      "charging": "67W Turbo Charge",
+      "battery": "5100 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Redmi",
+      "series": "Redmi A",
+      "model": "Redmi 13C",
+      "year": 2023,
+      "screen": "6.74\" IPS LCD 90Hz",
+      "specs": "Helio G85, 6GB/8GB RAM, 128GB/256GB",
+      "charging": "18W Wired",
+      "battery": "5000 mAh",
+      "segment": "Budget"
+    },
+    {
+      "brand": "POCO",
+      "series": "POCO F",
+      "model": "POCO F6 Pro",
+      "year": 2024,
+      "screen": "6.67\" Flow AMOLED 120Hz",
+      "specs": "Snapdragon 8 Gen 2, 12GB/16GB RAM, 256GB/512GB",
+      "charging": "120W HyperCharge",
+      "battery": "5000 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "OPPO",
+      "series": "Reno",
+      "model": "OPPO Reno12 F",
+      "year": 2024,
+      "screen": "6.67\" AMOLED 120Hz",
+      "specs": "Dimensity 6300 / Snapdragon 685, 8GB RAM, 256GB",
+      "charging": "45W SUPERVOOC",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "realme",
+      "series": "realme 12",
+      "model": "realme 12 Pro+ 5G",
+      "year": 2024,
+      "screen": "6.7\" Curved AMOLED 120Hz",
+      "specs": "Snapdragon 7s Gen 2, 8GB/12GB RAM, 256GB",
+      "charging": "67W SUPERVOOC",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "vivo",
+      "series": "V Series",
+      "model": "vivo V30 5G",
+      "year": 2024,
+      "screen": "6.78\" 3D Curved AMOLED 120Hz",
+      "specs": "Snapdragon 7 Gen 3, 8GB/12GB RAM, 256GB",
+      "charging": "80W FlashCharge",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Infinix",
+      "series": "Note",
+      "model": "Infinix Note 40 Pro",
+      "year": 2024,
+      "screen": "6.78\" Curved AMOLED 120Hz",
+      "specs": "Helio G99 Ultimate, 8GB RAM, 256GB",
+      "charging": "70W All-Round FastCharge / 20W MagCharge",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Infinix",
+      "series": "HOT",
+      "model": "Infinix HOT 40i",
+      "year": 2023,
+      "screen": "6.56\" HD+ IPS 90Hz",
+      "specs": "Unisoc T606, 4GB/8GB RAM, 128GB/256GB",
+      "charging": "18W Wired",
+      "battery": "5000 mAh",
+      "segment": "Budget"
+    },
+    {
+      "brand": "TECNO",
+      "series": "CAMON",
+      "model": "TECNO CAMON 30 Premier",
+      "year": 2024,
+      "screen": "6.77\" LTPO AMOLED 120Hz",
+      "specs": "Dimensity 8200 Ultimate, 12GB RAM, 512GB",
+      "charging": "70W Ultra Charge",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Huawei",
+      "series": "Pura / Mate",
+      "model": "Huawei Pura 70 Pro",
+      "year": 2024,
+      "screen": "6.8\" LTPO OLED 120Hz",
+      "specs": "Kirin 9010, 12GB RAM, 256GB/512GB",
+      "charging": "100W SuperCharge / 80W Wireless",
+      "battery": "5050 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "HONOR",
+      "series": "Magic / X",
+      "model": "HONOR Magic6 Pro",
+      "year": 2024,
+      "screen": "6.8\" LTPO OLED 120Hz",
+      "specs": "Snapdragon 8 Gen 3, 12GB RAM, 512GB",
+      "charging": "80W Wired / 66W Wireless",
+      "battery": "5600 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "OnePlus",
+      "series": "12 Series",
+      "model": "OnePlus 12R",
+      "year": 2024,
+      "screen": "6.78\" ProXDR AMOLED 120Hz",
+      "specs": "Snapdragon 8 Gen 2, 8GB/16GB RAM, 256GB",
+      "charging": "100W SUPERVOOC",
+      "battery": "5500 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "Nothing",
+      "series": "Phone (2)",
+      "model": "Nothing Phone (2a)",
+      "year": 2024,
+      "screen": "6.7\" Flexible AMOLED 120Hz",
+      "specs": "Dimensity 7200 Pro, 8GB/12GB RAM, 256GB",
+      "charging": "45W Wired",
+      "battery": "5000 mAh",
+      "segment": "Mid-Range"
+    },
+    {
+      "brand": "Google",
+      "series": "Pixel 8",
+      "model": "Google Pixel 8 Pro",
+      "year": 2023,
+      "screen": "6.7\" Super Actua LTPO OLED 120Hz",
+      "specs": "Google Tensor G3, 12GB RAM, 128GB/256GB",
+      "charging": "30W Wired / 23W Wireless",
+      "battery": "5050 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "Sony",
+      "series": "Xperia",
+      "model": "Sony Xperia 1 VI",
+      "year": 2024,
+      "screen": "6.5\" FHD+ OLED 120Hz",
+      "specs": "Snapdragon 8 Gen 3, 12GB RAM, 256GB",
+      "charging": "30W Wired / Wireless",
+      "battery": "5000 mAh",
+      "segment": "Flagship"
+    },
+    {
+      "brand": "Motorola",
+      "series": "Edge",
+      "model": "Motorola Edge 50 Pro",
+      "year": 2024,
+      "screen": "6.7\" pOLED 144Hz",
+      "specs": "Snapdragon 7 Gen 3, 12GB RAM, 256GB/512GB",
+      "charging": "125W TurboPower / 50W Wireless",
+      "battery": "4500 mAh",
+      "segment": "Mid-Range"
+    }
+  ],
+  "items": [
+    {
+      "sku": "DV-IPH-16PM-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Apple",
+      "model": "iPhone 16 Pro Max",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "آيفون 16 برو ماكس 256 جيجا جديد",
+      "nameEn": "iPhone 16 Pro Max 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 68500,
+      "baseWholesaleEgp": 65000,
+      "imageUrl": "https://www.apple.com/newsroom/images/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/article/Apple-iPhone-16-Pro-hero-240909_inline.jpg.large.jpg",
+      "imagePrompt": "Clean commercial studio product photo of a modern titanium smartphone front and angled rear view on a soft light gray background, crisp studio lighting, high detail, no watermarks."
+    },
+    {
+      "sku": "DV-IPH-15PM-256-USED",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Apple",
+      "model": "iPhone 15 Pro Max",
+      "condition": "used",
+      "grade": "A+",
+      "batteryHealth": "91%",
+      "nameAr": "آيفون 15 برو ماكس 256 جيجا مستعمل (حالة ممتازة)",
+      "nameEn": "iPhone 15 Pro Max 256GB Used (Grade A+)",
+      "usedNotesAr": "مفحوص بالكامل: شاشة أصلية بدون خدوش، فريم نظيف جداً، صحة البطارية 91%، مع الكرتونة وكابل USB-C الأصلي.",
+      "usedNotesEn": "Full diagnostics passed: original scratch-free display, clean frame, 91% battery health, includes box and original USB-C cable.",
+      "baseRetailEgp": 47500,
+      "baseWholesaleEgp": 44500,
+      "imageUrl": "https://www.apple.com/newsroom/images/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/article/Apple-iPhone-15-Pro-lineup-hero-230912_Full-Bleed-Image.jpg.large.jpg",
+      "imagePrompt": "Clean studio product photograph of a natural titanium smartphone showing front OLED screen and triple camera rear on a neutral studio backdrop, realistic reflections, no text."
+    },
+    {
+      "sku": "DV-SAM-S24U-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Samsung",
+      "model": "Galaxy S24 Ultra",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "سامسونج جلاكسي S24 ألترا 256 جيجا جديد",
+      "nameEn": "Samsung Galaxy S24 Ultra 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 54000,
+      "baseWholesaleEgp": 51000,
+      "imagePrompt": "Studio product shot of a flat-edged flagship Android smartphone with stylus and multi-lens rear camera array on a clean light neutral surface, crisp lighting."
+    },
+    {
+      "sku": "DV-SAM-A55-256-USED",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Samsung",
+      "model": "Galaxy A55 5G",
+      "condition": "used",
+      "grade": "A",
+      "batteryHealth": "94%",
+      "nameAr": "سامسونج جلاكسي A55 5G 256 جيجا مستعمل",
+      "nameEn": "Samsung Galaxy A55 5G 256GB Used",
+      "usedNotesAr": "حالة جيدة جداً، أثر بسيط جداً على الإطار المعدني، الشاشة والبطارية ممتازة، يعمل بكفاءة 100%.",
+      "usedNotesEn": "Very good condition, micro-wear on metal frame only, screen and battery tested healthy, 100% functional.",
+      "baseRetailEgp": 14800,
+      "baseWholesaleEgp": 13600,
+      "imagePrompt": "Clean studio product photo of a mid-range glass-and-metal smartphone with three vertical rear lenses on a light studio background, sharp focus."
+    },
+    {
+      "sku": "DV-XMI-14-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Xiaomi",
+      "model": "Xiaomi 14",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "شاومي 14 256 جيجا جديد",
+      "nameEn": "Xiaomi 14 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 33500,
+      "baseWholesaleEgp": 31200,
+      "imageUrl": "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-14/PC/headAss2_img.jpeg",
+      "imagePrompt": "Studio photograph of a compact flagship smartphone with square camera module on a clean soft studio background, balanced lighting."
+    },
+    {
+      "sku": "DV-RDM-N13P-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Redmi",
+      "model": "Redmi Note 13 Pro 5G",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "ريدمي نوت 13 برو 5G 256 جيجا جديد",
+      "nameEn": "Redmi Note 13 Pro 5G 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 13900,
+      "baseWholesaleEgp": 12700,
+      "imageUrl": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-13-pro-5g/pc/pro-5g.png",
+      "imagePrompt": "Clean commercial product photo of a modern slim smartphone on a light neutral surface, studio rim light, no text."
+    },
+    {
+      "sku": "DV-PCO-F6P-256-USED",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "POCO",
+      "model": "POCO F6 Pro",
+      "condition": "used",
+      "grade": "A+",
+      "batteryHealth": "93%",
+      "nameAr": "بوكو F6 برو 256 جيجا مستعمل",
+      "nameEn": "POCO F6 Pro 256GB Used",
+      "usedNotesAr": "حالة ممتازة بدون صيانة سابقة، شاشة AMOLED سليمة 100%، بطارية 93%.",
+      "usedNotesEn": "Mint condition with no prior repairs, 100% clean AMOLED display, 93% battery health.",
+      "baseRetailEgp": 18500,
+      "baseWholesaleEgp": 17000,
+      "imageUrl": "https://i02.appmifile.com/mi-com-product/fly-birds/poco-f6-pro/PC/f63963c40f1916d4291b9451b97f0027.jpg",
+      "imagePrompt": "Studio product shot of a sleek performance smartphone on a clean light gray backdrop, sharp hardware details."
+    },
+    {
+      "sku": "DV-OPP-R12F-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "OPPO",
+      "model": "OPPO Reno12 F",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "أوبو رينو 12 إف 256 جيجا جديد",
+      "nameEn": "OPPO Reno12 F 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 12400,
+      "baseWholesaleEgp": 11400,
+      "imageUrl": "https://www.oppo.com/content/dam/oppo/common/mkt/v2-2/reno12-f-en/listpage/427-600-orange.png",
+      "imagePrompt": "Commercial product photograph of a stylish smartphone with circular camera ring on a soft light background."
+    },
+    {
+      "sku": "DV-RLM-12PP-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "realme",
+      "model": "realme 12 Pro+ 5G",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "ريلمي 12 برو بلس 5G 256 جيجا جديد",
+      "nameEn": "realme 12 Pro+ 5G 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 16800,
+      "baseWholesaleEgp": 15500,
+      "imagePrompt": "Clean product photo of a curved-display smartphone with detailed circular camera bezel on a light studio background."
+    },
+    {
+      "sku": "DV-VIV-V30-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "vivo",
+      "model": "vivo V30 5G",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "فيفو V30 5G 256 جيجا جديد",
+      "nameEn": "vivo V30 5G 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 17900,
+      "baseWholesaleEgp": 16500,
+      "imageUrl": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1710142546157/zip/img/pc/kv-bg.jpg",
+      "imagePrompt": "Studio product photo of a thin 3D curved smartphone on a neutral studio background, clean lighting."
+    },
+    {
+      "sku": "DV-INF-N40P-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Infinix",
+      "model": "Infinix Note 40 Pro",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "إنفينيكس نوت 40 برو 256 جيجا جديد",
+      "nameEn": "Infinix Note 40 Pro 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 10600,
+      "baseWholesaleEgp": 9750,
+      "imagePrompt": "Studio photograph of a modern curved-screen smartphone on a clean light neutral surface."
+    },
+    {
+      "sku": "DV-TEC-C30P-512-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "TECNO",
+      "model": "TECNO CAMON 30 Premier",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "تيكنو كامون 30 بريمير 512 جيجا جديد",
+      "nameEn": "TECNO CAMON 30 Premier 512GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 19200,
+      "baseWholesaleEgp": 17700,
+      "imageUrl": "https://d13pvy8xd75yde.cloudfront.net/global/phones/camon30/30pro5g/images/home-section/cl9/loewe1.jpg",
+      "imagePrompt": "Clean commercial studio photo of a smartphone with prominent camera module on a soft light gray background."
+    },
+    {
+      "sku": "DV-HUA-P70P-512-USED",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Huawei",
+      "model": "Huawei Pura 70 Pro",
+      "condition": "used",
+      "grade": "A",
+      "batteryHealth": "92%",
+      "nameAr": "هواوي بورا 70 برو 512 جيجا مستعمل",
+      "nameEn": "Huawei Pura 70 Pro 512GB Used",
+      "usedNotesAr": "حالة نظيفة جداً، كاميرات وتصوير سليم 100%، بطارية 92%، يعمل بكامل المزايا.",
+      "usedNotesEn": "Clean condition, camera system and sensors 100% tested, 92% battery health, fully functional.",
+      "baseRetailEgp": 34000,
+      "baseWholesaleEgp": 31500,
+      "imagePrompt": "Studio product shot of a flagship smartphone with geometric camera island on a neutral light studio surface."
+    },
+    {
+      "sku": "DV-HNR-M6P-512-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "HONOR",
+      "model": "HONOR Magic6 Pro",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "هونر ماجيك 6 برو 512 جيجا جديد",
+      "nameEn": "HONOR Magic6 Pro 512GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 42000,
+      "baseWholesaleEgp": 39200,
+      "imagePrompt": "Clean studio product photo of a flagship smartphone on a light gray studio backdrop, crisp lighting."
+    },
+    {
+      "sku": "DV-OPL-12R-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "OnePlus",
+      "model": "OnePlus 12R",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "ون بلس 12R 256 جيجا جديد",
+      "nameEn": "OnePlus 12R 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 25500,
+      "baseWholesaleEgp": 23600,
+      "imageUrl": "https://oasis.opstatics.com/content/dam/oasis/page/2024/global/product/aston/aston_share.jpg",
+      "imagePrompt": "Studio photograph of a sleek smartphone with round camera housing on a soft neutral background."
+    },
+    {
+      "sku": "DV-NTH-P2A-256-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Nothing",
+      "model": "Nothing Phone (2a)",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "ناثينج فون 2a 256 جيجا جديد",
+      "nameEn": "Nothing Phone (2a) 256GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 15200,
+      "baseWholesaleEgp": 14000,
+      "imagePrompt": "Clean commercial studio photo of a minimalist modern smartphone on a light gray backdrop."
+    },
+    {
+      "sku": "DV-GGL-P8P-256-USED",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Google",
+      "model": "Google Pixel 8 Pro",
+      "condition": "used",
+      "grade": "A+",
+      "batteryHealth": "90%",
+      "nameAr": "جوجل بكسل 8 برو 256 جيجا مستعمل",
+      "nameEn": "Google Pixel 8 Pro 256GB Used",
+      "usedNotesAr": "مفحوص بالكامل، شاشة أصلية بدون عيوب، بطارية 90%، نظام أندرويد مستقر وسريع.",
+      "usedNotesEn": "Thoroughly inspected, clean original screen, 90% battery health, smooth performance.",
+      "baseRetailEgp": 31000,
+      "baseWholesaleEgp": 28800,
+      "imageUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Pixel_8_Pro_in_Porcelain.width-1200.format-webp.webp",
+      "imagePrompt": "Studio product shot of a smartphone with horizontal camera visor bar on a clean light neutral surface."
+    },
+    {
+      "sku": "DV-SNY-X1VI-256-USED",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Sony",
+      "model": "Sony Xperia 1 VI",
+      "condition": "used",
+      "grade": "A",
+      "batteryHealth": "92%",
+      "nameAr": "سوني إكسبيريا 1 VI 256 جيجا مستعمل",
+      "nameEn": "Sony Xperia 1 VI 256GB Used",
+      "usedNotesAr": "حالة ممتازة، أزرار الكاميرا والشاشة والبطارية 92% تعمل بكفاءة عالية.",
+      "usedNotesEn": "Great condition, shutter button, display, and 92% battery health all tested working.",
+      "baseRetailEgp": 38000,
+      "baseWholesaleEgp": 35200,
+      "imagePrompt": "Clean commercial product photo of a slim rectangular smartphone on a light gray studio backdrop."
+    },
+    {
+      "sku": "DV-MOT-E50P-512-NEW",
+      "category": "Devices",
+      "subCategory": "Smartphones",
+      "brand": "Motorola",
+      "model": "Motorola Edge 50 Pro",
+      "condition": "new",
+      "grade": "Official / Sealed",
+      "batteryHealth": "100%",
+      "nameAr": "موتورولا إيدج 50 برو 512 جيجا جديد",
+      "nameEn": "Motorola Edge 50 Pro 512GB New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 21500,
+      "baseWholesaleEgp": 19800,
+      "imagePrompt": "Studio product photograph of a curved-edge smartphone on a soft neutral studio background."
+    },
+    {
+      "sku": "AC-ANK-30W-PD-NEW",
+      "category": "Accessories",
+      "subCategory": "Chargers",
+      "brand": "Anker",
+      "model": "Universal USB-C",
+      "condition": "new",
+      "grade": "OEM",
+      "batteryHealth": null,
+      "nameAr": "شاحن أنكر 30 واط PD سريع جديد",
+      "nameEn": "Anker 30W USB-C PD Fast Charger New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 950,
+      "baseWholesaleEgp": 760,
+      "imageUrl": "https://cdn.shopify.com/s/files/1/1034/7603/5955/files/SKU-04-Phantom_Black_3840x.png?v=1796799228",
+      "imagePrompt": "Clean studio product photo of a compact white USB-C fast wall charger adapter on a light neutral surface, crisp lighting."
+    },
+    {
+      "sku": "AC-BS-100W-CBL-NEW",
+      "category": "Accessories",
+      "subCategory": "Cables",
+      "brand": "Baseus",
+      "model": "USB-C to USB-C 100W",
+      "condition": "new",
+      "grade": "OEM",
+      "batteryHealth": null,
+      "nameAr": "كابل بيسيوس USB-C 100 واط مضفر جديد",
+      "nameEn": "Baseus 100W Braided USB-C Cable New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 420,
+      "baseWholesaleEgp": 310,
+      "imagePrompt": "Commercial product shot of a coiled braided USB-C charging cable with neat connectors on a clean light studio backdrop."
+    },
+    {
+      "sku": "AC-JBL-T520BT-USED",
+      "category": "Accessories",
+      "subCategory": "Audio",
+      "brand": "JBL",
+      "model": "Tune 520BT",
+      "condition": "used",
+      "grade": "A",
+      "batteryHealth": "95%",
+      "nameAr": "سماعة JBL Tune 520BT بلوتوث مستعملة",
+      "nameEn": "JBL Tune 520BT Wireless Headphones Used",
+      "usedNotesAr": "وسائد الأذن نظيفة جداً، صوت نقي بدون تشويش، والبطارية ممتازة.",
+      "usedNotesEn": "Clean ear cushions, crisp audio output with no distortion, strong battery life.",
+      "baseRetailEgp": 1650,
+      "baseWholesaleEgp": 1350,
+      "imagePrompt": "Clean studio product photograph of wireless on-ear headphones on a soft light gray background, studio lighting."
+    },
+    {
+      "sku": "AC-ORA-20K-PB-NEW",
+      "category": "Accessories",
+      "subCategory": "Power Banks",
+      "brand": "Oraimo",
+      "model": "20,000mAh Fast Charge",
+      "condition": "new",
+      "grade": "OEM",
+      "batteryHealth": "100%",
+      "nameAr": "باور بانك أورايمو 20,000 مللي أمبير شحن سريع جديد",
+      "nameEn": "Oraimo 20,000mAh Fast Power Bank New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 1350,
+      "baseWholesaleEgp": 1080,
+      "imagePrompt": "Commercial product photo of a sleek portable power bank with digital percentage display on a light neutral background."
+    },
+    {
+      "sku": "SP-SAM-A54-SCR-NEW",
+      "category": "Spare Parts",
+      "subCategory": "Displays",
+      "brand": "Samsung",
+      "model": "Galaxy A54",
+      "condition": "new",
+      "grade": "Original",
+      "batteryHealth": null,
+      "nameAr": "شاشة سامسونج A54 أموليد بالفريم جديد",
+      "nameEn": "Samsung Galaxy A54 AMOLED Screen w/ Frame New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 3450,
+      "baseWholesaleEgp": 2850,
+      "imagePrompt": "Clean technical studio photo of a replacement smartphone OLED display assembly with frame and flex ribbon on a light gray surface."
+    },
+    {
+      "sku": "SP-IPH-14-BAT-NEW",
+      "category": "Spare Parts",
+      "subCategory": "Batteries",
+      "brand": "Apple",
+      "model": "iPhone 14",
+      "condition": "new",
+      "grade": "OEM",
+      "batteryHealth": "100%",
+      "nameAr": "بطارية آيفون 14 داخلية عالية الكفاءة جديد",
+      "nameEn": "iPhone 14 Internal Replacement Battery New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 1250,
+      "baseWholesaleEgp": 980,
+      "imagePrompt": "Clean technical product photograph of a replacement lithium-ion smartphone battery cell with connector flex on a light neutral backdrop."
+    },
+    {
+      "sku": "SP-RDM-N13P-CHG-NEW",
+      "category": "Spare Parts",
+      "subCategory": "Charging Ports",
+      "brand": "Redmi",
+      "model": "Redmi Note 13 Pro 5G",
+      "condition": "new",
+      "grade": "High Copy",
+      "batteryHealth": null,
+      "nameAr": "بوردة شحن ريدمي نوت 13 برو 5G جديد",
+      "nameEn": "Redmi Note 13 Pro 5G Charging Port Board New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 320,
+      "baseWholesaleEgp": 210,
+      "imagePrompt": "Close-up studio photo of a green smartphone USB-C charging port flex board with small electronic components on a clean light surface."
+    },
+    {
+      "sku": "SP-IPH-15PM-CAM-USED",
+      "category": "Spare Parts",
+      "subCategory": "Cameras",
+      "brand": "Apple",
+      "model": "iPhone 15 Pro Max",
+      "condition": "used",
+      "grade": "A+",
+      "batteryHealth": null,
+      "nameAr": "كاميرا خلفية آيفون 15 برو ماكس أصلية مستعملة",
+      "nameEn": "iPhone 15 Pro Max Original Rear Camera Module Used",
+      "usedNotesAr": "مفكوكة من جهاز سليم، العدسات نظيفة والتركيز التلقائي مفحوص.",
+      "usedNotesEn": "Pulled from a working unit; lenses clean and autofocus verified.",
+      "baseRetailEgp": 3900,
+      "baseWholesaleEgp": 3200,
+      "imagePrompt": "Macro studio photo of a multi-lens smartphone rear camera module with metal bezels and flex cable on a clean light backdrop."
+    },
+    {
+      "sku": "TL-UNI-DRV-64IN1-NEW",
+      "category": "Repair Tools",
+      "subCategory": "Screwdrivers",
+      "brand": "Baseus",
+      "model": "Universal Precision Kit",
+      "condition": "new",
+      "grade": "OEM",
+      "batteryHealth": null,
+      "nameAr": "طقم مفكات دقيقة للصيانة (مغناطيسي) جديد",
+      "nameEn": "Precision Magnetic Mobile Repair Screwdriver Kit New",
+      "usedNotesAr": "",
+      "usedNotesEn": "",
+      "baseRetailEgp": 680,
+      "baseWholesaleEgp": 510,
+      "imagePrompt": "Clean studio product photograph of a compact aluminum precision screwdriver set with organized bits on a light gray studio surface."
+    }
+  ],
+  "branchInventory": [
+    {
+      "branchId": "BR-01",
+      "sku": "DV-IPH-16PM-256-NEW",
+      "stockQty": 0,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 65000,
+      "retailPriceEgp": 68500
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-IPH-15PM-256-USED",
+      "stockQty": 3,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 44500,
+      "retailPriceEgp": 47500
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-SAM-S24U-256-NEW",
+      "stockQty": 6,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 51000,
+      "retailPriceEgp": 54000
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-SAM-A55-256-USED",
+      "stockQty": 9,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 13600,
+      "retailPriceEgp": 14800
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-XMI-14-256-NEW",
+      "stockQty": 12,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 31200,
+      "retailPriceEgp": 33500
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-RDM-N13P-256-NEW",
+      "stockQty": 1,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 12700,
+      "retailPriceEgp": 13900
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-PCO-F6P-256-USED",
+      "stockQty": 4,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 17000,
+      "retailPriceEgp": 18500
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-OPP-R12F-256-NEW",
+      "stockQty": 7,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 11400,
+      "retailPriceEgp": 12400
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-RLM-12PP-256-NEW",
+      "stockQty": 10,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 15500,
+      "retailPriceEgp": 16800
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-VIV-V30-256-NEW",
+      "stockQty": 13,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 16500,
+      "retailPriceEgp": 17900
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-INF-N40P-256-NEW",
+      "stockQty": 2,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 9750,
+      "retailPriceEgp": 10600
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-TEC-C30P-512-NEW",
+      "stockQty": 5,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 17700,
+      "retailPriceEgp": 19200
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-HUA-P70P-512-USED",
+      "stockQty": 8,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 31500,
+      "retailPriceEgp": 34000
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-HNR-M6P-512-NEW",
+      "stockQty": 11,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 39200,
+      "retailPriceEgp": 42000
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-OPL-12R-256-NEW",
+      "stockQty": 0,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 23600,
+      "retailPriceEgp": 25500
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-NTH-P2A-256-NEW",
+      "stockQty": 3,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 14000,
+      "retailPriceEgp": 15200
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-GGL-P8P-256-USED",
+      "stockQty": 6,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 28800,
+      "retailPriceEgp": 31000
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-SNY-X1VI-256-USED",
+      "stockQty": 9,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 35200,
+      "retailPriceEgp": 38000
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "DV-MOT-E50P-512-NEW",
+      "stockQty": 12,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 19800,
+      "retailPriceEgp": 21500
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "AC-ANK-30W-PD-NEW",
+      "stockQty": 1,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 760,
+      "retailPriceEgp": 950
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "AC-BS-100W-CBL-NEW",
+      "stockQty": 4,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 310,
+      "retailPriceEgp": 420
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "AC-JBL-T520BT-USED",
+      "stockQty": 7,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1350,
+      "retailPriceEgp": 1650
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "AC-ORA-20K-PB-NEW",
+      "stockQty": 10,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1080,
+      "retailPriceEgp": 1350
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "SP-SAM-A54-SCR-NEW",
+      "stockQty": 13,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 2850,
+      "retailPriceEgp": 3450
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "SP-IPH-14-BAT-NEW",
+      "stockQty": 2,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 980,
+      "retailPriceEgp": 1250
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "SP-RDM-N13P-CHG-NEW",
+      "stockQty": 5,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 210,
+      "retailPriceEgp": 320
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "SP-IPH-15PM-CAM-USED",
+      "stockQty": 8,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 3200,
+      "retailPriceEgp": 3900
+    },
+    {
+      "branchId": "BR-01",
+      "sku": "TL-UNI-DRV-64IN1-NEW",
+      "stockQty": 11,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 510,
+      "retailPriceEgp": 680
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-IPH-16PM-256-NEW",
+      "stockQty": 7,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 65650,
+      "retailPriceEgp": 69185
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-IPH-15PM-256-USED",
+      "stockQty": 10,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 44945,
+      "retailPriceEgp": 47975
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-SAM-S24U-256-NEW",
+      "stockQty": 13,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 51510,
+      "retailPriceEgp": 54540
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-SAM-A55-256-USED",
+      "stockQty": 2,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 13736,
+      "retailPriceEgp": 14948
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-XMI-14-256-NEW",
+      "stockQty": 5,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 31512,
+      "retailPriceEgp": 33835
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-RDM-N13P-256-NEW",
+      "stockQty": 8,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 12827,
+      "retailPriceEgp": 14039
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-PCO-F6P-256-USED",
+      "stockQty": 11,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 17170,
+      "retailPriceEgp": 18685
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-OPP-R12F-256-NEW",
+      "stockQty": 0,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 11514,
+      "retailPriceEgp": 12524
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-RLM-12PP-256-NEW",
+      "stockQty": 3,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 15655,
+      "retailPriceEgp": 16968
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-VIV-V30-256-NEW",
+      "stockQty": 6,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 16665,
+      "retailPriceEgp": 18079
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-INF-N40P-256-NEW",
+      "stockQty": 9,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 9848,
+      "retailPriceEgp": 10706
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-TEC-C30P-512-NEW",
+      "stockQty": 12,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 17877,
+      "retailPriceEgp": 19392
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-HUA-P70P-512-USED",
+      "stockQty": 1,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 31815,
+      "retailPriceEgp": 34340
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-HNR-M6P-512-NEW",
+      "stockQty": 4,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 39592,
+      "retailPriceEgp": 42420
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-OPL-12R-256-NEW",
+      "stockQty": 7,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 23836,
+      "retailPriceEgp": 25755
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-NTH-P2A-256-NEW",
+      "stockQty": 10,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 14140,
+      "retailPriceEgp": 15352
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-GGL-P8P-256-USED",
+      "stockQty": 13,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 29088,
+      "retailPriceEgp": 31310
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-SNY-X1VI-256-USED",
+      "stockQty": 2,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 35552,
+      "retailPriceEgp": 38380
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "DV-MOT-E50P-512-NEW",
+      "stockQty": 5,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 19998,
+      "retailPriceEgp": 21715
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "AC-ANK-30W-PD-NEW",
+      "stockQty": 8,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 768,
+      "retailPriceEgp": 960
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "AC-BS-100W-CBL-NEW",
+      "stockQty": 11,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 313,
+      "retailPriceEgp": 424
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "AC-JBL-T520BT-USED",
+      "stockQty": 0,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1364,
+      "retailPriceEgp": 1666
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "AC-ORA-20K-PB-NEW",
+      "stockQty": 3,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1091,
+      "retailPriceEgp": 1364
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "SP-SAM-A54-SCR-NEW",
+      "stockQty": 6,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 2878,
+      "retailPriceEgp": 3484
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "SP-IPH-14-BAT-NEW",
+      "stockQty": 9,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 990,
+      "retailPriceEgp": 1262
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "SP-RDM-N13P-CHG-NEW",
+      "stockQty": 12,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 212,
+      "retailPriceEgp": 323
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "SP-IPH-15PM-CAM-USED",
+      "stockQty": 1,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 3232,
+      "retailPriceEgp": 3939
+    },
+    {
+      "branchId": "BR-02",
+      "sku": "TL-UNI-DRV-64IN1-NEW",
+      "stockQty": 4,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 515,
+      "retailPriceEgp": 687
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-IPH-16PM-256-NEW",
+      "stockQty": 0,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 65650,
+      "retailPriceEgp": 69185
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-IPH-15PM-256-USED",
+      "stockQty": 3,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 44945,
+      "retailPriceEgp": 47975
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-SAM-S24U-256-NEW",
+      "stockQty": 6,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 51510,
+      "retailPriceEgp": 54540
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-SAM-A55-256-USED",
+      "stockQty": 9,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 13736,
+      "retailPriceEgp": 14948
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-XMI-14-256-NEW",
+      "stockQty": 12,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 31512,
+      "retailPriceEgp": 33835
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-RDM-N13P-256-NEW",
+      "stockQty": 1,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 12827,
+      "retailPriceEgp": 14039
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-PCO-F6P-256-USED",
+      "stockQty": 4,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 17170,
+      "retailPriceEgp": 18685
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-OPP-R12F-256-NEW",
+      "stockQty": 7,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 11514,
+      "retailPriceEgp": 12524
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-RLM-12PP-256-NEW",
+      "stockQty": 10,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 15655,
+      "retailPriceEgp": 16968
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-VIV-V30-256-NEW",
+      "stockQty": 13,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 16665,
+      "retailPriceEgp": 18079
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-INF-N40P-256-NEW",
+      "stockQty": 2,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 9848,
+      "retailPriceEgp": 10706
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-TEC-C30P-512-NEW",
+      "stockQty": 5,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 17877,
+      "retailPriceEgp": 19392
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-HUA-P70P-512-USED",
+      "stockQty": 8,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 31815,
+      "retailPriceEgp": 34340
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-HNR-M6P-512-NEW",
+      "stockQty": 11,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 39592,
+      "retailPriceEgp": 42420
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-OPL-12R-256-NEW",
+      "stockQty": 0,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 23836,
+      "retailPriceEgp": 25755
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-NTH-P2A-256-NEW",
+      "stockQty": 3,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 14140,
+      "retailPriceEgp": 15352
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-GGL-P8P-256-USED",
+      "stockQty": 6,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 29088,
+      "retailPriceEgp": 31310
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-SNY-X1VI-256-USED",
+      "stockQty": 9,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 35552,
+      "retailPriceEgp": 38380
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "DV-MOT-E50P-512-NEW",
+      "stockQty": 12,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 19998,
+      "retailPriceEgp": 21715
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "AC-ANK-30W-PD-NEW",
+      "stockQty": 1,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 768,
+      "retailPriceEgp": 960
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "AC-BS-100W-CBL-NEW",
+      "stockQty": 4,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 313,
+      "retailPriceEgp": 424
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "AC-JBL-T520BT-USED",
+      "stockQty": 7,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1364,
+      "retailPriceEgp": 1666
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "AC-ORA-20K-PB-NEW",
+      "stockQty": 10,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1091,
+      "retailPriceEgp": 1364
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "SP-SAM-A54-SCR-NEW",
+      "stockQty": 13,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 2878,
+      "retailPriceEgp": 3484
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "SP-IPH-14-BAT-NEW",
+      "stockQty": 2,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 990,
+      "retailPriceEgp": 1262
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "SP-RDM-N13P-CHG-NEW",
+      "stockQty": 5,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 212,
+      "retailPriceEgp": 323
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "SP-IPH-15PM-CAM-USED",
+      "stockQty": 8,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 3232,
+      "retailPriceEgp": 3939
+    },
+    {
+      "branchId": "BR-03",
+      "sku": "TL-UNI-DRV-64IN1-NEW",
+      "stockQty": 11,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 515,
+      "retailPriceEgp": 687
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-IPH-16PM-256-NEW",
+      "stockQty": 7,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 66300,
+      "retailPriceEgp": 69870
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-IPH-15PM-256-USED",
+      "stockQty": 10,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 45390,
+      "retailPriceEgp": 48450
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-SAM-S24U-256-NEW",
+      "stockQty": 13,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 52020,
+      "retailPriceEgp": 55080
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-SAM-A55-256-USED",
+      "stockQty": 2,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 13872,
+      "retailPriceEgp": 15096
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-XMI-14-256-NEW",
+      "stockQty": 5,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 31824,
+      "retailPriceEgp": 34170
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-RDM-N13P-256-NEW",
+      "stockQty": 8,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 12954,
+      "retailPriceEgp": 14178
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-PCO-F6P-256-USED",
+      "stockQty": 11,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 17340,
+      "retailPriceEgp": 18870
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-OPP-R12F-256-NEW",
+      "stockQty": 0,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 11628,
+      "retailPriceEgp": 12648
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-RLM-12PP-256-NEW",
+      "stockQty": 3,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 15810,
+      "retailPriceEgp": 17136
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-VIV-V30-256-NEW",
+      "stockQty": 6,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 16830,
+      "retailPriceEgp": 18258
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-INF-N40P-256-NEW",
+      "stockQty": 9,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 9945,
+      "retailPriceEgp": 10812
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-TEC-C30P-512-NEW",
+      "stockQty": 12,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 18054,
+      "retailPriceEgp": 19584
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-HUA-P70P-512-USED",
+      "stockQty": 1,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 32130,
+      "retailPriceEgp": 34680
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-HNR-M6P-512-NEW",
+      "stockQty": 4,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 39984,
+      "retailPriceEgp": 42840
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-OPL-12R-256-NEW",
+      "stockQty": 7,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 24072,
+      "retailPriceEgp": 26010
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-NTH-P2A-256-NEW",
+      "stockQty": 10,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 14280,
+      "retailPriceEgp": 15504
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-GGL-P8P-256-USED",
+      "stockQty": 13,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 29376,
+      "retailPriceEgp": 31620
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-SNY-X1VI-256-USED",
+      "stockQty": 2,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 35904,
+      "retailPriceEgp": 38760
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "DV-MOT-E50P-512-NEW",
+      "stockQty": 5,
+      "minStockAlert": 2,
+      "wholesalePriceEgp": 20196,
+      "retailPriceEgp": 21930
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "AC-ANK-30W-PD-NEW",
+      "stockQty": 8,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 775,
+      "retailPriceEgp": 969
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "AC-BS-100W-CBL-NEW",
+      "stockQty": 11,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 316,
+      "retailPriceEgp": 428
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "AC-JBL-T520BT-USED",
+      "stockQty": 0,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1377,
+      "retailPriceEgp": 1683
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "AC-ORA-20K-PB-NEW",
+      "stockQty": 3,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1102,
+      "retailPriceEgp": 1377
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "SP-SAM-A54-SCR-NEW",
+      "stockQty": 6,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 2907,
+      "retailPriceEgp": 3519
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "SP-IPH-14-BAT-NEW",
+      "stockQty": 9,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 1000,
+      "retailPriceEgp": 1275
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "SP-RDM-N13P-CHG-NEW",
+      "stockQty": 12,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 214,
+      "retailPriceEgp": 326
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "SP-IPH-15PM-CAM-USED",
+      "stockQty": 1,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 3264,
+      "retailPriceEgp": 3978
+    },
+    {
+      "branchId": "BR-04",
+      "sku": "TL-UNI-DRV-64IN1-NEW",
+      "stockQty": 4,
+      "minStockAlert": 4,
+      "wholesalePriceEgp": 520,
+      "retailPriceEgp": 694
+    }
+  ]
+}</script>
+  <script>
+    const FX_KEY = 'mobile_hub_fx_v4';
+    const GAS_KEY = 'mobile_hub_gas_v4';
+    const INV_OVERRIDE_KEY = 'mobile_hub_inv_v4';
+    let lang = 'ar', priceMode = 'retail', catalog = null, customRates = null, catalogSource = 'seed';
+    const searchTextBySku = new Map();
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function fallbackSvg(item) {
+      const hue = [...item.sku].reduce((value, char) => (value * 31 + char.charCodeAt(0)) % 360, 0);
+      const accent = `hsl(${hue} 72% 48%)`;
+      let product;
+
+      if (item.category === 'Devices') {
+        product = `<g transform="translate(314 53) rotate(-8 80 165)">
+          <rect x="0" y="0" width="150" height="300" rx="26" fill="#172033"/>
+          <rect x="7" y="7" width="136" height="286" rx="21" fill="${accent}"/>
+          <rect x="13" y="16" width="124" height="260" rx="16" fill="url(#screen)"/>
+          <rect x="54" y="20" width="42" height="7" rx="4" fill="#172033"/>
+          <circle cx="75" cy="282" r="3" fill="#ffffff" opacity=".8"/>
+        </g>
+        <g transform="translate(473 66) rotate(8 72 150)">
+          <rect x="0" y="0" width="144" height="288" rx="27" fill="${accent}"/>
+          <rect x="8" y="8" width="128" height="272" rx="22" fill="#263149"/>
+          <rect x="16" y="16" width="112" height="256" rx="18" fill="${accent}" opacity=".72"/>
+          <circle cx="34" cy="37" r="10" fill="#111827" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="60" cy="37" r="10" fill="#111827" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="34" cy="63" r="10" fill="#111827" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="60" cy="63" r="10" fill="#111827" stroke="#cbd5e1" stroke-width="2"/>
+        </g>`;
+      } else if (item.category === 'Accessories' && item.subCategory === 'Audio') {
+        product = `<path d="M305 218v-42a95 95 0 0 1 190 0v42" fill="none" stroke="#263149" stroke-width="24" stroke-linecap="round"/>
+          <rect x="289" y="200" width="54" height="112" rx="24" fill="${accent}"/><rect x="457" y="200" width="54" height="112" rx="24" fill="${accent}"/>
+          <rect x="301" y="214" width="30" height="76" rx="14" fill="#263149"/><rect x="469" y="214" width="30" height="76" rx="14" fill="#263149"/>`;
+      } else if (item.category === 'Accessories' && item.subCategory === 'Cables') {
+        product = `<path d="M274 238c0-94 72-94 72 0s72 94 72 0 72-94 72 0 72 94 72 0" fill="none" stroke="${accent}" stroke-width="18" stroke-linecap="round"/>
+          <rect x="254" y="221" width="28" height="34" rx="7" fill="#263149"/><rect x="610" y="221" width="28" height="34" rx="7" fill="#263149"/>
+          <path d="M263 230v16m356-16v16" stroke="#dbeafe" stroke-width="4"/>`;
+      } else if (item.category === 'Accessories' && item.subCategory === 'Power Banks') {
+        product = `<rect x="340" y="80" width="170" height="292" rx="34" fill="${accent}"/><rect x="353" y="94" width="144" height="264" rx="25" fill="#263149"/>
+          <rect x="376" y="121" width="98" height="44" rx="10" fill="#dbeafe"/><text x="425" y="150" text-anchor="middle" font-size="21" font-family="Arial" fill="#172033">100%</text>
+          <path d="M421 201l-25 46h24l-13 43 41-57h-26l15-32z" fill="#fde68a"/>`;
+      } else if (item.category === 'Accessories') {
+        product = `<rect x="350" y="105" width="160" height="225" rx="24" fill="${accent}"/><rect x="374" y="130" width="112" height="170" rx="12" fill="#f8fafc"/>
+          <path d="M400 105V65m60 40V65" stroke="#263149" stroke-width="12" stroke-linecap="round"/><circle cx="430" cy="218" r="31" fill="#dbeafe"/>
+          <path d="M430 195v46m-23-23h46" stroke="${accent}" stroke-width="8" stroke-linecap="round"/>`;
+      } else if (item.category === 'Spare Parts' && item.subCategory === 'Batteries') {
+        product = `<rect x="325" y="94" width="210" height="270" rx="24" fill="${accent}"/><rect x="388" y="77" width="84" height="22" rx="8" fill="#263149"/>
+          <rect x="344" y="116" width="172" height="226" rx="15" fill="#f8fafc"/><path d="M433 154l-42 76h35l-19 73 66-94h-40l22-55z" fill="${accent}"/>`;
+      } else if (item.category === 'Spare Parts' && item.subCategory === 'Cameras') {
+        product = `<rect x="318" y="104" width="230" height="225" rx="28" fill="#263149"/><rect x="335" y="121" width="196" height="191" rx="20" fill="${accent}"/>
+          <circle cx="383" cy="170" r="35" fill="#111827" stroke="#cbd5e1" stroke-width="7"/><circle cx="483" cy="170" r="35" fill="#111827" stroke="#cbd5e1" stroke-width="7"/>
+          <circle cx="383" cy="264" r="35" fill="#111827" stroke="#cbd5e1" stroke-width="7"/><circle cx="483" cy="264" r="35" fill="#111827" stroke="#cbd5e1" stroke-width="7"/>`;
+      } else if (item.category === 'Spare Parts' && item.subCategory === 'Charging Ports') {
+        product = `<rect x="290" y="150" width="310" height="170" rx="25" fill="#166534"/><path d="M320 184h250m-250 35h160m-160 35h210" stroke="#86efac" stroke-width="8" stroke-linecap="round"/>
+          <rect x="410" y="300" width="72" height="58" rx="9" fill="#cbd5e1"/><rect x="425" y="316" width="42" height="28" rx="8" fill="#263149"/>
+          <circle cx="335" cy="168" r="10" fill="#facc15"/><circle cx="555" cy="303" r="10" fill="#facc15"/>`;
+      } else if (item.category === 'Spare Parts') {
+        product = `<rect x="335" y="60" width="180" height="310" rx="20" fill="#263149"/><rect x="350" y="76" width="150" height="276" rx="12" fill="#bfe7f5"/>
+          <path d="M425 370v35m-30 0h60" stroke="#64748b" stroke-width="9" stroke-linecap="round"/><path d="M365 100h120m-120 210h120" stroke="${accent}" stroke-width="5"/>`;
+      } else {
+        product = `<rect x="265" y="270" width="270" height="95" rx="18" fill="#263149"/><rect x="286" y="286" width="228" height="14" rx="7" fill="#64748b"/>
+          <path d="M315 268l95-140 20 14-95 140z" fill="${accent}"/><path d="M410 128l22-33 34 23-22 33z" fill="#cbd5e1"/>
+          <path d="M450 286v-82m34 82v-70m34 70v-58m-170 58v-65" stroke="#dbeafe" stroke-width="9" stroke-linecap="round"/>`;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient>
+        <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${accent}"/><stop offset="1" stop-color="#172033"/></linearGradient></defs>
+        <rect width="800" height="450" rx="28" fill="url(#bg)"/><circle cx="400" cy="225" r="168" fill="#ffffff" opacity=".58"/>
+        <ellipse cx="432" cy="379" rx="176" ry="17" fill="#64748b" opacity=".16"/>${product}
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch('./data/catalog-seed.json', { cache: 'no-store' });
+        if (res.ok) {
+          catalog = await res.json();
+          document.getElementById('sourceBadge').textContent = 'Seed (JSON)';
+        } else {
+          catalog = JSON.parse(document.getElementById('embedded-catalog').textContent);
+          document.getElementById('sourceBadge').textContent = 'Seed (Embedded)';
+        }
+      } catch {
+        catalog = JSON.parse(document.getElementById('embedded-catalog').textContent);
+        document.getElementById('sourceBadge').textContent = 'Seed (Embedded)';
+      }
+
+      const wholesaleMinimumByCategory = { Devices: 2, Accessories: 5, 'Spare Parts': 10, 'Repair Tools': 5 };
+      catalog.items.forEach(item => {
+        item.minWholesaleQty = Number(item.minWholesaleQty) || wholesaleMinimumByCategory[item.category] || 1;
+        searchTextBySku.set(item.sku, `${item.brand} ${item.model} ${item.nameAr} ${item.nameEn} ${item.sku}`.toLowerCase());
+      });
+
+      try {
+        const savedInv = JSON.parse(localStorage.getItem(INV_OVERRIDE_KEY) || 'null');
+        if (Array.isArray(savedInv) && savedInv.length) {
+          catalog.branchInventory = savedInv;
+        }
+      } catch {}
+    }
+
+    function loadFx() {
+      const def = {
+        SAR: catalog.currencies.SAR.rateFromEgp,
+        AED: catalog.currencies.AED.rateFromEgp,
+        USD: catalog.currencies.USD.rateFromEgp
+      };
+      try { customRates = Object.assign({}, def, JSON.parse(localStorage.getItem(FX_KEY) || 'null') || {}); }
+      catch { customRates = def; }
+      document.getElementById('fxSAR').value = Number(customRates.SAR).toFixed(4);
+      document.getElementById('fxAED').value = Number(customRates.AED).toFixed(4);
+      document.getElementById('fxUSD').value = Number(customRates.USD).toFixed(4);
+    }
+
+    function saveFx() {
+      customRates = {
+        SAR: Math.max(0.0001, Number(document.getElementById('fxSAR').value) || catalog.currencies.SAR.rateFromEgp),
+        AED: Math.max(0.0001, Number(document.getElementById('fxAED').value) || catalog.currencies.AED.rateFromEgp),
+        USD: Math.max(0.0001, Number(document.getElementById('fxUSD').value) || catalog.currencies.USD.rateFromEgp)
+      };
+      localStorage.setItem(FX_KEY, JSON.stringify(customRates));
+      render();
+    }
+
+    function rateFor(code) {
+      if (code === 'EGP') return 1;
+      return (customRates && customRates[code]) || catalog.currencies[code]?.rateFromEgp || 1;
+    }
+
+    function formatPrice(egp, code) {
+      const c = catalog.currencies[code] || catalog.currencies.EGP;
+      const v = Number(egp || 0) * rateFor(code);
+      const s = v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2);
+      return `${s} ${lang === 'ar' ? c.symbol : c.symbolEn}`;
+    }
+
+    function populateDropdowns() {
+      const bVal = document.getElementById('branchSelect').value;
+      const cVal = document.getElementById('currencySelect').value;
+      const brVal = document.getElementById('brandSelect').value;
+      const catVal = document.getElementById('categorySelect').value;
+      const modelVal = document.getElementById('modelSelect').value;
+
+      document.getElementById('branchSelect').innerHTML = catalog.branches.map(b =>
+        `<option value="${escapeHtml(b.branchId)}" ${b.branchId === bVal ? 'selected' : ''}>${escapeHtml(lang === 'ar' ? b.nameAr : b.nameEn)}</option>`
+      ).join('');
+      document.getElementById('currencySelect').innerHTML = Object.values(catalog.currencies).map(c =>
+        `<option value="${escapeHtml(c.code)}" ${c.code === cVal ? 'selected' : ''}>${escapeHtml(lang === 'ar' ? c.labelAr : c.labelEn)}</option>`
+      ).join('');
+      document.getElementById('brandSelect').innerHTML =
+        `<option value="all">${lang === 'ar' ? 'كل الماركات' : 'All Brands'}</option>` +
+        catalog.brands.map(br => `<option value="${escapeHtml(br)}" ${br === brVal ? 'selected' : ''}>${escapeHtml(br)}</option>`).join('');
+      document.getElementById('categorySelect').innerHTML =
+        `<option value="all">${lang === 'ar' ? 'كل الأنواع' : 'All Types'}</option>` +
+        ['Devices', 'Accessories', 'Spare Parts', 'Repair Tools'].map(category =>
+          `<option value="${escapeHtml(category)}" ${category === catVal ? 'selected' : ''}>${escapeHtml(
+            lang === 'ar'
+              ? ({ Devices: 'أجهزة', Accessories: 'إكسسوارات', 'Spare Parts': 'قطع غيار', 'Repair Tools': 'أدوات صيانة' })[category]
+              : category
+          )}</option>`
+        ).join('');
+      const models = [...new Map([
+        ...(catalog.models || []).map(item => [item.model, item.model]),
+        ...(catalog.items || []).map(item => [item.model, item.model])
+      ]).values()].sort((a, b) => a.localeCompare(b));
+      document.getElementById('modelSelect').innerHTML =
+        `<option value="all">${lang === 'ar' ? 'كل الموديلات' : 'All Models'}</option>` +
+        models.map(model => `<option value="${escapeHtml(model)}" ${model === modelVal ? 'selected' : ''}>${escapeHtml(model)}</option>`).join('');
+
+      const branchOpts = catalog.branches.map(b => `<option value="${escapeHtml(b.branchId)}">${escapeHtml(b.branchId)} - ${escapeHtml(lang === 'ar' ? b.nameAr : b.nameEn)}</option>`).join('');
+      document.getElementById('trFrom').innerHTML = branchOpts;
+      document.getElementById('trTo').innerHTML = branchOpts;
+      if (catalog.branches.length > 1) document.getElementById('trTo').selectedIndex = 1;
+      document.getElementById('trSku').innerHTML = catalog.items.map(i => `<option value="${escapeHtml(i.sku)}">${escapeHtml(i.sku)} - ${escapeHtml(lang === 'ar' ? i.nameAr : i.nameEn)}</option>`).join('');
+    }
+
+    function mapLiveItem(item) {
+      return {
+        sku: item.sku,
+        category: item.category,
+        subCategory: item.sub_category,
+        brand: item.brand,
+        model: item.model,
+        condition: item.condition,
+        grade: item.grade,
+        batteryHealth: item.battery_health,
+        nameAr: item.name_ar,
+        nameEn: item.name_en,
+        usedNotesAr: item.used_notes_ar,
+        usedNotesEn: item.used_notes_en,
+        baseRetailEgp: Number(item.retail_price_egp),
+        baseWholesaleEgp: Number(item.wholesale_price_egp),
+        minWholesaleQty: Number(item.min_wholesale_qty),
+        imageUrl: item.image_url || '',
+        modelSpec: item.model_specs
+      };
+    }
+
+    async function syncLiveCatalog() {
+      try {
+        const branchesResponse = await fetch('/api/branches', { cache: 'no-store' });
+        if (branchesResponse.status === 404) return;
+        if (!branchesResponse.ok) throw new Error(`Branches request failed (${branchesResponse.status})`);
+        const branchesData = await branchesResponse.json();
+        if (!Array.isArray(branchesData.branches) || !branchesData.branches.length) {
+          throw new Error('No active branches returned by the commerce API');
+        }
+        const selectedBranch = document.getElementById('branchSelect').value;
+        catalog.branches = branchesData.branches.map(branch => ({
+          branchId: branch.branch_id,
+          nameAr: branch.name_ar,
+          nameEn: branch.name_en,
+          city: branch.city
+        }));
+        populateDropdowns();
+        const branchId = catalog.branches.some(branch => branch.branchId === selectedBranch)
+          ? selectedBranch
+          : catalog.branches[0].branchId;
+        document.getElementById('branchSelect').value = branchId;
+        await syncLiveBranch(branchId);
+        catalogSource = 'live';
+        document.getElementById('sourceBadge').textContent = 'Live Database';
+      } catch (error) {
+        catalogSource = 'seed';
+        document.getElementById('sourceBadge').textContent = 'Seed (Local fallback)';
+        console.error('Live catalog sync failed:', error);
+        toast(lang === 'ar' ? 'تعذر تحديث المخزون المباشر؛ تعرض بيانات النسخة المحلية' : 'Live sync failed; showing local seed data');
+      }
+    }
+
+    async function syncLiveBranch(branchId) {
+      const response = await fetch(`/api/catalog?branchId=${encodeURIComponent(branchId)}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
+      const data = await response.json();
+      catalog.items = data.items.map(mapLiveItem);
+      catalog.models = [...new Map(catalog.items
+        .filter(item => item.modelSpec)
+        .map(item => [`${item.brand}\u0000${item.model}`, item.modelSpec])).values()];
+      catalog.branchInventory = data.items.map(item => ({
+        branchId,
+        sku: item.sku,
+        stockQty: Number(item.stock_qty || 0),
+        minStockAlert: Number(item.min_stock_alert || 0),
+        retailPriceEgp: Number(item.branch_retail_price_egp ?? item.retail_price_egp),
+        wholesalePriceEgp: Number(item.branch_wholesale_price_egp ?? item.wholesale_price_egp)
+      }));
+      render();
+    }
+
+    async function syncGas() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (!url) return toast('Enter Apps Script URL first');
+      localStorage.setItem(GAS_KEY, url);
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok || !json.data) throw new Error(json.error || 'Sync failed');
+        if (Array.isArray(json.data.branches) && json.data.branches.length) {
+          catalog.branches = json.data.branches.map(b => ({
+            branchId: b['Branch ID'] || b.branchId,
+            nameAr: b['Branch Name (AR)'] || b.nameAr || b['Branch ID'],
+            nameEn: b['Branch Name (EN)'] || b.nameEn || b['Branch ID']
+          }));
+        }
+        if (Array.isArray(json.data.inventory) && json.data.inventory.length) {
+          catalog.branchInventory = json.data.inventory.map(r => ({
+            branchId: r['Branch ID'] || r.branchId,
+            sku: r['SKU'] || r.sku,
+            stockQty: Number(r['Stock Qty'] ?? r.stockQty ?? 0),
+            minStockAlert: Number(r['Min Stock Alert'] ?? r.minStockAlert ?? 2),
+            wholesalePriceEgp: Number(r['Wholesale Price (EGP)'] ?? r.wholesalePriceEgp ?? 0),
+            retailPriceEgp: Number(r['Retail Price (EGP)'] ?? r.retailPriceEgp ?? 0)
+          }));
+          localStorage.setItem(INV_OVERRIDE_KEY, JSON.stringify(catalog.branchInventory));
+        }
+        populateDropdowns();
+        render();
+        document.getElementById('sourceBadge').textContent = 'Live Sheets';
+        toast('Synced from Google Sheets');
+      } catch (e) {
+        toast('Sync error: ' + e.message);
+      }
+    }
+
+    async function doTransfer() {
+      const sku = document.getElementById('trSku').value;
+      const fromId = document.getElementById('trFrom').value;
+      const toId = document.getElementById('trTo').value;
+      const qty = Math.max(1, Number(document.getElementById('trQty').value) || 1);
+      if (fromId === toId) return toast('Choose different branches');
+
+      if (catalogSource === 'live') {
+        try {
+          const response = await fetch('/api/admin/transfers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sku,
+              fromBranchId: fromId,
+              toBranchId: toId,
+              quantity: qty,
+              idempotencyKey: crypto.randomUUID()
+            })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || `Transfer failed (${response.status})`);
+          document.getElementById('transferModal').classList.remove('open');
+          await syncLiveBranch(document.getElementById('branchSelect').value);
+          toast(lang === 'ar' ? 'تم نقل المخزون' : 'Stock transferred');
+        } catch (error) {
+          toast(`${lang === 'ar' ? 'تعذر نقل المخزون:' : 'Transfer failed:'} ${error.message}`);
+        }
+        return;
+      }
+
+      const fromRow = catalog.branchInventory.find(r => r.branchId === fromId && r.sku === sku);
+      let toRow = catalog.branchInventory.find(r => r.branchId === toId && r.sku === sku);
+      if (!fromRow || Number(fromRow.stockQty) < qty) return toast('Insufficient stock in source branch');
+
+      fromRow.stockQty = Number(fromRow.stockQty) - qty;
+      if (!toRow) {
+        toRow = { branchId: toId, sku, stockQty: 0, minStockAlert: fromRow.minStockAlert || 2, wholesalePriceEgp: fromRow.wholesalePriceEgp, retailPriceEgp: fromRow.retailPriceEgp };
+        catalog.branchInventory.push(toRow);
+      }
+      toRow.stockQty = Number(toRow.stockQty) + qty;
+      localStorage.setItem(INV_OVERRIDE_KEY, JSON.stringify(catalog.branchInventory));
+
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (url) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'upsertInventory', row: { 'Branch ID': fromId, SKU: sku, 'Stock Qty': fromRow.stockQty } })
+          });
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'upsertInventory', row: { 'Branch ID': toId, SKU: sku, 'Stock Qty': toRow.stockQty } })
+          });
+        } catch {}
+      }
+
+      document.getElementById('transferModal').classList.remove('open');
+      render();
+      toast('Stock transferred');
+    }
+
+    function render() {
+      if (!catalog) return;
+      const branchId = document.getElementById('branchSelect').value;
+      const curr = document.getElementById('currencySelect').value;
+      const cond = document.getElementById('conditionSelect').value;
+      const brand = document.getElementById('brandSelect').value;
+      const category = document.getElementById('categorySelect').value;
+      const model = document.getElementById('modelSelect').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const invMap = new Map(catalog.branchInventory.filter(r => r.branchId === branchId).map(r => [r.sku, r]));
+      const list = catalog.items.filter(item => {
+        if (cond !== 'all' && item.condition !== cond) return false;
+        if (brand !== 'all' && item.brand !== brand) return false;
+        if (category !== 'all' && item.category !== category) return false;
+        if (model !== 'all' && item.model !== model) return false;
+        return !q || (searchTextBySku.get(item.sku) || '').includes(q);
+      });
+
+      document.getElementById('summaryBar').textContent = lang === 'ar'
+        ? `النتائج: ${list.length} صنف | العملة: ${curr} | التسعير: ${priceMode === 'wholesale' ? 'جملة (B2B)' : 'قطاعي (Retail)'}`
+        : `Showing: ${list.length} items | Currency: ${curr} | Mode: ${priceMode === 'wholesale' ? 'Wholesale (B2B)' : 'Retail'}`;
+
+      document.getElementById('grid').innerHTML = list.map(item => {
+        const inv = invMap.get(item.sku) || { stockQty: 0, minStockAlert: 2, retailPriceEgp: item.baseRetailEgp, wholesalePriceEgp: item.baseWholesaleEgp };
+        const egp = priceMode === 'wholesale' ? inv.wholesalePriceEgp : inv.retailPriceEgp;
+        const name = lang === 'ar' ? item.nameAr : item.nameEn;
+        const condLabel = item.condition === 'used' ? (lang === 'ar' ? 'مستعمل' : 'Used') : (lang === 'ar' ? 'جديد' : 'New');
+        const notes = item.condition === 'used' ? (lang === 'ar' ? item.usedNotesAr : item.usedNotesEn) : '';
+        const modelSpec = item.modelSpec || (catalog.models || []).find(spec => spec.brand === item.brand && spec.model === item.model);
+        const specLabel = item.category === 'Spare Parts'
+          ? (lang === 'ar' ? 'مواصفات الجهاز المتوافق' : 'Compatible device specifications')
+          : (lang === 'ar' ? 'مواصفات المنتج' : 'Product specifications');
+        const specRows = modelSpec ? [
+          [lang === 'ar' ? 'السنة' : 'Year', modelSpec.year],
+          [lang === 'ar' ? 'الشاشة' : 'Display', modelSpec.screen],
+          [lang === 'ar' ? 'المعالج والذاكرة والتخزين' : 'Processor, memory & storage', modelSpec.specs],
+          [lang === 'ar' ? 'الشحن' : 'Charging', modelSpec.charging],
+          [lang === 'ar' ? 'البطارية' : 'Battery', modelSpec.battery],
+          [lang === 'ar' ? 'الفئة' : 'Segment', modelSpec.segment]
+        ].filter(([, value]) => value) : [];
+
+        let stClass = 'st-ok', stLabel = lang === 'ar' ? `متوفر (${inv.stockQty})` : `In Stock (${inv.stockQty})`;
+        if (Number(inv.stockQty) <= 0) { stClass = 'st-out'; stLabel = lang === 'ar' ? 'نفد (0)' : 'Out (0)'; }
+        else if (Number(inv.stockQty) <= Number(inv.minStockAlert || 2)) { stClass = 'st-low'; stLabel = lang === 'ar' ? `منخفض (${inv.stockQty})` : `Low (${inv.stockQty})`; }
+
+        const quoteText = encodeURIComponent(`${name} [${item.sku}] - ${branchId} - ${formatPrice(egp, curr)}`);
+        const imageSrc = item.imageUrl || `./assets/images/${encodeURIComponent(item.sku)}.png`;
+        return `
+          <article class="card">
+            <div class="thumb">
+              <span class="tag ${item.condition === 'used' ? 'tag-used' : 'tag-new'}">${escapeHtml(condLabel)}${item.grade ? ` • ${escapeHtml(item.grade)}` : ''}</span>
+              <span class="stock-pill ${stClass}">${escapeHtml(stLabel)}</span>
+              <img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallbackSvg(item)}';" />
+            </div>
+            <div class="body">
+              <div class="meta">${escapeHtml(item.brand)} • ${escapeHtml(item.model)} • ${escapeHtml(item.sku)}</div>
+              <h3 style="margin:0;font-size:15px;">${escapeHtml(name)}</h3>
+              ${item.batteryHealth ? `<div class="meta">${lang === 'ar' ? 'البطارية:' : 'Battery:'} ${escapeHtml(item.batteryHealth)}</div>` : ''}
+              <div class="meta">${escapeHtml(item.category)}${item.subCategory ? ` • ${escapeHtml(item.subCategory)}` : ''}${item.grade ? ` • ${escapeHtml(item.grade)}` : ''}</div>
+              ${specRows.length ? `
+                <details class="product-specs">
+                  <summary>${escapeHtml(specLabel)}</summary>
+                  <dl>${specRows.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>
+                </details>
+              ` : ''}
+              ${notes ? `<div class="notes">${escapeHtml(notes)}</div>` : ''}
+              <div class="price-row">
+                <span class="price">${escapeHtml(formatPrice(egp, curr))}</span>
+                ${priceMode === 'wholesale' && item.minWholesaleQty ? `<span class="meta">${lang === 'ar' ? 'حد الجملة:' : 'Wholesale MOQ:'} ${escapeHtml(item.minWholesaleQty)}</span>` : ''}
+                <div class="btn-row">
+                  <button class="mini-btn" type="button" data-prompt="${escapeHtml(encodeURIComponent(item.imagePrompt || ''))}" onclick="copyPrompt(this)">${lang === 'ar' ? 'نسخ برومبت' : 'Copy Prompt'}</button>
+                  <a class="mini-btn" href="https://wa.me/?text=${quoteText}" target="_blank" rel="noopener">WhatsApp</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function copyPrompt(btn) {
+      const text = decodeURIComponent(btn.getAttribute('data-prompt') || '');
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(lang === 'ar' ? 'تم نسخ البرومبت' : 'Prompt copied')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      toast(lang === 'ar' ? 'تم نسخ البرومبت' : 'Prompt copied');
+    }
+
+    async function init() {
+      await loadCatalog();
+      loadFx();
+      populateDropdowns();
+      await syncLiveCatalog();
+      document.getElementById('gasUrlInput').value = localStorage.getItem(GAS_KEY) || '';
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      ['currencySelect', 'conditionSelect', 'categorySelect', 'brandSelect', 'modelSelect'].forEach(id => document.getElementById(id).addEventListener('change', render));
+      document.getElementById('branchSelect').addEventListener('change', async () => {
+        if (catalogSource === 'live') {
+          try {
+            await syncLiveBranch(document.getElementById('branchSelect').value);
+          } catch (error) {
+            console.error('Branch inventory sync failed:', error);
+            toast(lang === 'ar' ? 'تعذر تحديث مخزون الفرع' : 'Could not refresh branch inventory');
+          }
+        } else render();
+      });
+      document.getElementById('searchInput').addEventListener('input', render);
+      ['fxSAR', 'fxAED', 'fxUSD'].forEach(id => document.getElementById(id).addEventListener('change', saveFx));
+      document.getElementById('resetFxBtn').addEventListener('click', () => { localStorage.removeItem(FX_KEY); loadFx(); render(); toast('FX reset'); });
+      document.getElementById('syncGasBtn').addEventListener('click', syncGas);
+      document.getElementById('openTransferBtn').addEventListener('click', () => document.getElementById('transferModal').classList.add('open'));
+      document.getElementById('closeTransferBtn').addEventListener('click', () => document.getElementById('transferModal').classList.remove('open'));
+      document.getElementById('confirmTransferBtn').addEventListener('click', doTransfer);
+
+      document.getElementById('modeRetail').addEventListener('click', () => { priceMode = 'retail'; document.getElementById('modeRetail').classList.add('active'); document.getElementById('modeWholesale').classList.remove('active'); render(); });
+      document.getElementById('modeWholesale').addEventListener('click', () => { priceMode = 'wholesale'; document.getElementById('modeWholesale').classList.add('active'); document.getElementById('modeRetail').classList.remove('active'); render(); });
+      document.getElementById('langBtn').addEventListener('click', () => {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langBtn').textContent = lang === 'ar' ? 'English' : 'العربية';
+        document.getElementById('title').textContent = lang === 'ar' ? 'موبايل هب — متجر الفروع المصغر' : 'Mobile Hub — Mini Storefront';
+        document.getElementById('subtitle').textContent = lang === 'ar' ? 'أجهزة جديدة ومستعملة مفحوصة، إكسسوارات، قطع غيار وأدوات صيانة بأسعار متعددة العملات' : 'Inspected new & used devices, accessories, spare parts & repair tools in multiple currencies';
+        document.getElementById('footerText').textContent = lang === 'ar' ? 'موبايل هب (Mobile Hub) • دعم فروع القاهرة والإسكندرية وواحة سيوة' : 'Mobile Hub • Cairo, Alexandria & Siwa Oasis Branches';
+        populateDropdowns();
+        render();
+      });
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>

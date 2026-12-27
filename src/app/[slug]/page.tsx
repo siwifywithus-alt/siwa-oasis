@@ -279,8 +279,8 @@ async function resolveLang(langParam?: string): Promise<Lang> {
   // the redirect, but Accept-Language no longer picks the language: the address
   // does, so the document's lang/dir and its content can never disagree.
   const fromPath = await pathLocale();
-  if (fromPath) return fromPath;
-  return langParam === 'en' ? 'en' : 'ar';
+  if (fromPath) return fromPath === 'ar' ? 'ar' : 'en';
+  return langParam === 'ar' ? 'ar' : 'en';
 }
 
 export async function generateMetadata({
@@ -1077,7 +1077,7 @@ export default async function CanonicalVanityPage({
     if (compound) {
       // The path decides the language; when it declares none the page falls back
       // to the site default, which is now Arabic (the bare path is Arabic).
-      const compoundLang = (await pathLocale()) ?? lang;
+      const compoundLang = ((await pathLocale()) ?? lang) === 'ar' ? 'ar' : 'en';
       return <CompoundPage compound={optimizeImageUrlsDeep(compound)} marketSlug={compoundSlug} lang={compoundLang} />;
     }
   }
@@ -1088,7 +1088,7 @@ export default async function CanonicalVanityPage({
   if (zoneMarket) {
     const zone = await getZone(zoneMarket, slug);
     if (zone) {
-      const zoneLang = (await pathLocale()) ?? lang;
+      const zoneLang = ((await pathLocale()) ?? lang) === 'ar' ? 'ar' : 'en';
       return <ZonePage zone={zone} marketSlug={zoneMarket} lang={zoneLang} />;
     }
   }
@@ -1100,7 +1100,7 @@ export default async function CanonicalVanityPage({
   if (!(await pathMarketSlug())) {
     const vanity = await resolveVanityRoot(slug);
     if (vanity) {
-      const vanityLang = (await pathLocale()) ?? lang;
+      const vanityLang = ((await pathLocale()) ?? lang) === 'ar' ? 'ar' : 'en';
       const ar = vanityLang === 'ar';
       if (vanity.kind === 'development') {
         // A root pin publishes the project on its own merit. If its market is

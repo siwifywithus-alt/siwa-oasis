@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /**
  * Standard industry feature presets for WhatsApp Client Showcase
  */
-export const CATEGORY_FEATURE_PRESETS: Record<string, { en: string[]; ar: string[] }> = {
+const CATEGORY_FEATURE_PRESETS: Record<string, { en: string[]; ar: string[] }> = {
   transport: {
     en: [
       '🛺 Licensed & Clean Tuk-Tuk / Transfer Vehicle',

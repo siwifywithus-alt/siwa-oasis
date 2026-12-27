@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const engineId = searchParams.get('engineId');
 
-    let targetFields = ["vibe_tags"]; // Default baseline
+    const targetFields = ["vibe_tags"]; // Default baseline
 
     // 1. DISCOVERY: Find all fields from sections marked as 'is_filterable' AND marked as 'searchable'
     const filterableSections: any[] = await safeQuery("SELECT id FROM sections WHERE is_filterable = 1");

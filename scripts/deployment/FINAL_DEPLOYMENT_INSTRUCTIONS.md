@@ -1,7 +1,7 @@
 # 🚀 COMPLETE PRODUCTION DEPLOYMENT - FINAL STEPS
 
 **Status:** ✅ All files ready  
-**Destination:** siwa.today  
+**Destination:** siwafy.com  
 **What's New:** Dark olive theme + Dynamic carousel + Real database data  
 **Time to Deploy:** 5-10 minutes  
 
@@ -46,8 +46,8 @@ Your deployment includes:
 
 **In your browser:**
 
-1. Go to: `https://siwa.today:2083`
-   - OR: `cpanel.siwa.today`
+1. Go to: `https://siwafy.com:2083`
+   - OR: `cpanel.siwafy.com`
 
 2. Login with your cPanel credentials
    - Username: [YOUR_CPANEL_USER]
@@ -110,14 +110,14 @@ Your deployment includes:
 DB_HOST=gateway01.eu-central-1.prod.aws.tidbcloud.com
 DB_PORT=4000
 DB_USER=3iv5fPeLo2ze3jn.root
-DB_PASSWORD=Dj2teUVtQyMYghF3
+DB_PASSWORD=<load from a secret manager> use a rotated credential from a secret manager]
 DB_NAME=siwa_oasis
 DB_SSL=true
 
 JWT_SECRET=5b9c2a8d3e7f1b4a6d9c0e2f5a8b3d7e1f4a6c9d0b2e5f8a3d6e9f0a2b5c8d1e
 SESSION_COOKIE_NAME=siwa_session
 
-NEXT_PUBLIC_APP_URL=https://siwa.today
+NEXT_PUBLIC_APP_URL=https://siwafy.com
 NODE_ENV=production
 ```
 
@@ -155,9 +155,9 @@ NODE_ENV=production
 
 1. Open browser on mobile phone
 
-2. Go to: `https://www.siwa.today`
+2. Go to: `https://siwafy.com`
    - NOT `http://` (must be HTTPS)
-   - NOT `siwa.today` (include `www.`)
+   - NOT `siwafy.com` (include `www.`)
 
 3. **Verify you see:**
    - ✅ **Dark olive background** (not blue!)
@@ -178,7 +178,7 @@ NODE_ENV=production
 - [ ] `.env` file updated with correct credentials
 - [ ] App restarted in Setup Node.js App
 - [ ] Waited 1-2 minutes
-- [ ] Opened siwa.today on mobile
+- [ ] Opened siwafy.com on mobile
 - [ ] Sees dark olive background (not blue)
 - [ ] Carousel showing real journey data
 - [ ] Page loads in <3 seconds
@@ -230,7 +230,7 @@ NODE_ENV=production
 **Solution 1: Try again**
 - Click Restart button again
 - Wait 30 seconds
-- Try reloading siwa.today
+- Try reloading siwafy.com
 
 **Solution 2: Check cPanel logs**
 - Go back to Setup Node.js App
@@ -270,7 +270,7 @@ NODE_ENV=production
 
 ## 📊 WHAT CHANGED
 
-**Local (localhost:3000)** → **Production (siwa.today)**
+**Local (localhost:3000)** → **Production (siwafy.com)**
 
 | Feature | Before | After |
 |---------|--------|-------|
@@ -309,12 +309,12 @@ NODE_ENV=production
 | Upload files | cPanel → File Manager | 2 min |
 | Update .env | cPanel → File Manager → .env | 1 min |
 | Restart app | cPanel → Setup Node.js App | 1 min |
-| Test site | https://www.siwa.today | 1 min |
+| Test site | https://siwafy.com | 1 min |
 | **Total** | | **5-10 min** |
 
 ---
 
-**Your SIWA.TODAY is ready to go LIVE with all the beautiful new updates!** 🌅
+**Your siwafy.com is ready to go LIVE with all the beautiful new updates!** 🌅
 
 **Status:** ✅ READY FOR PRODUCTION  
 **Date:** May 30, 2026  

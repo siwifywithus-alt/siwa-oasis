@@ -317,4 +317,4 @@ Total Businesses: 103
 ---
 
 **Visual Guide Created**: May 29, 2026  
-**For**: SIWA.TODAY Type Consolidation System
+**For**: siwafy.com Type Consolidation System

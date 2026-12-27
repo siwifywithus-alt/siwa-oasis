@@ -2,12 +2,16 @@
 # Uploads ZIP to production and triggers restart
 
 param(
-    [string]$FtpHost = "siwa.today",
+    [string]$FtpHost = "siwafy.com",
     [string]$Username = "vercel",
-    [string]$Password = "PiCo@@4##73",
+    [string]$Password = $env:DEPLOY_PASSWORD,
     [string]$RemotePath = "/public_html/siwa-oasis",
     [string]$LocalZip = "siwa-oasis/siwa_production_latest.zip"
 )
+
+if ([string]::IsNullOrWhiteSpace($Password)) {
+    throw "Set DEPLOY_PASSWORD in the process environment before deploying."
+}
 
 Write-Host ""
 Write-Host "=====================================================" -ForegroundColor Cyan
@@ -59,7 +63,7 @@ try {
     Write-Host "[ERROR] FTP upload failed: $_" -ForegroundColor Red
     Write-Host ""
     Write-Host "Alternative: Manual upload steps:" -ForegroundColor Yellow
-    Write-Host "1. Go to https://siwa.today:2083" -ForegroundColor Gray
+    Write-Host "1. Go to https://siwafy.com:2083" -ForegroundColor Gray
     Write-Host "2. File Manager > public_html > siwa-oasis" -ForegroundColor Gray
     Write-Host "3. Upload: $LocalZip" -ForegroundColor Gray
     Write-Host "4. Extract ZIP" -ForegroundColor Gray
@@ -82,7 +86,7 @@ Write-Host "UPLOAD COMPLETE!" -ForegroundColor Green
 Write-Host "=====================================================" -ForegroundColor Green
 Write-Host ""
 Write-Host "Wait 2-3 minutes for server cache, then visit:" -ForegroundColor Cyan
-Write-Host "  https://siwa.today" -ForegroundColor Cyan
+Write-Host "  https://siwafy.com" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Verify:" -ForegroundColor Cyan
 Write-Host "  - Dark olive background" -ForegroundColor Gray

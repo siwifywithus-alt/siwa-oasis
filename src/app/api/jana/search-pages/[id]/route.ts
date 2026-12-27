@@ -14,7 +14,7 @@ export async function GET(
     const identifier = resolvedParams.id;
 
     // Try to find by slug first, then by id
-    let page = await query(
+    const page = await query(
       'SELECT * FROM search_pages WHERE slug = ? OR id = ? LIMIT 1',
       [identifier, identifier]
     );

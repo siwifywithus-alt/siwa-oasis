@@ -1,10 +1,10 @@
 #!/usr/bin/env pwsh
 # SIWA OASIS - FULL AUTO DEPLOY (Build -> Package -> FTP)
-# Target: siwa.today (cPanel / Node.js)
+# Target: siwafy.com (cPanel / Node.js)
 
 Set-Location "E:\ANitgravity\siwatoday\siwa-oasis"
 
-$FTPServer  = "siwa.today"
+$FTPServer  = "siwafy.com"
 $FTPUser    = "mraitta@gmail.com"
 $FTPPass    = "PiCo@@4##73"
 $RemotePath = "/public_html/siwa-oasis"
@@ -18,7 +18,7 @@ function Write-Info { param($msg) Write-Host "     $msg" -ForegroundColor Gray }
 
 Clear-Host
 Write-Host "===================================================" -ForegroundColor Cyan
-Write-Host "  SIWA OASIS - FULL AUTO DEPLOY TO siwa.today     " -ForegroundColor Cyan
+Write-Host "  SIWA OASIS - FULL AUTO DEPLOY TO siwafy.com     " -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan
 
 # STEP 1: Verify .next exists
@@ -79,7 +79,7 @@ try {
     Write-Host "===================================================" -ForegroundColor Yellow
     Write-Host "  FALLBACK: Upload manually via cPanel             " -ForegroundColor Yellow
     Write-Host "  File: $(Get-Location)\$ZipName  ($zipMBStr)     " -ForegroundColor White
-    Write-Host "  URL:  https://siwa.today:2083 -> File Manager   " -ForegroundColor White
+    Write-Host "  URL:  https://siwafy.com:2083 -> File Manager   " -ForegroundColor White
     Write-Host "===================================================" -ForegroundColor Yellow
     Start-Process explorer.exe (Get-Location).Path
     exit 1
@@ -102,7 +102,7 @@ try {
     $stream.Close()
     $uploadResp = $uploadReq.GetResponse()
     $uploadResp.Close()
-    Write-OK "Upload complete: $ZipName -> ftp.siwa.today"
+    Write-OK "Upload complete: $ZipName -> ftp.siwafy.com"
 } catch {
     Write-Err "Upload failed: $_"
     Write-Host "Please open cPanel and upload $ZipName manually" -ForegroundColor Yellow
@@ -123,8 +123,8 @@ Write-Host ""
 Write-Host "  STEP B: cPanel -> Setup Node.js App             " -ForegroundColor Cyan
 Write-Host "          Find siwa-oasis -> click RESTART         " -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  Then open: https://siwa.today                   " -ForegroundColor Green
+Write-Host "  Then open: https://siwafy.com                   " -ForegroundColor Green
 Write-Host "  All new features will be LIVE!                  " -ForegroundColor Green
 Write-Host ""
 
-Start-Process "https://siwa.today:2083"
+Start-Process "https://siwafy.com:2083"

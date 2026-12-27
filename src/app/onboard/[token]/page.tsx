@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { use, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 interface InviteData {
@@ -24,8 +24,8 @@ const TIER_LABELS: Record<string, { label: string; color: string }> = {
   verified_partner: { label: '✅ Verified Partner — شريك معتمد', color: '#4ade80' },
 };
 
-export default function OnboardTokenPage({ params }: { params: { token: string } }) {
-  const token = params.token;
+export default function OnboardTokenPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = use(params);
   const [invite, setInvite] = useState<InviteData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

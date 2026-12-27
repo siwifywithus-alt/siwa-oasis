@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
       },
     ];
 
-    let filtered = sampleRecommendations.filter((r) => r.status === status);
+    const filtered = sampleRecommendations.filter((r) => r.status === status);
     const paginated = filtered.slice(offset, offset + limit);
 
     return NextResponse.json(

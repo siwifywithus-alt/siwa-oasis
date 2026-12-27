@@ -1,4 +1,4 @@
-# ✅ SIWA.TODAY DEPLOYMENT - FINAL STATUS REPORT
+# ✅ siwafy.com DEPLOYMENT - FINAL STATUS REPORT
 
 **Date:** May 30, 2026  
 **Status:** 🟢 **DEPLOYMENT PACKAGE COMPLETE & READY**  
@@ -93,8 +93,8 @@ server.js              ← Node.js server runner
 ## 🎯 YOUR NEXT STEPS (Choose One)
 
 ### **Best Option: cPanel File Manager (5 min)**
-1. Go to: `https://siwa.today:2083`
-2. Login: `vercel` / `PiCo@@4##73`
+1. Go to: `https://siwafy.com:2083`
+2. Login: `vercel` / `[redacted; use a rotated credential from a secret manager]`
 3. File Manager → Navigate to `/public_html/siwa-oasis/`
 4. Delete old `.next` folder
 5. Upload `siwa_production_20260530_032413.zip`
@@ -103,7 +103,7 @@ server.js              ← Node.js server runner
 
 ### **Alternative: FTP Client (10 min)**
 - Use: FileZilla, Transmit, or similar
-- Host: `ftp.siwa.today` | User: `vercel` | Pass: `PiCo@@4##73`
+- Host: `ftp.siwafy.com` | User: `vercel` | Pass: `[redacted; use a rotated credential from a secret manager]`
 - Upload ZIP, then restart via cPanel
 
 ### **Alternative: Contact Hosting**
@@ -120,7 +120,7 @@ server.js              ← Node.js server runner
 - App restarted (1 min)
 
 **Within 2-3 minutes:**
-- siwa.today loads with new build
+- siwafy.com loads with new build
 - Dark olive background visible
 - Carousel displays real journey data
 - All 170 pages live
@@ -145,7 +145,7 @@ server.js              ← Node.js server runner
 
 ---
 
-## 🎯 WHAT'S NEW ON SIWA.TODAY
+## 🎯 WHAT'S NEW ON siwafy.com
 
 After you upload:
 
@@ -205,7 +205,7 @@ This is actually the standard way deployments work - upload package, extract, re
 
 ## 🎉 SUCCESS WILL LOOK LIKE:
 
-Opening https://www.siwa.today on mobile and seeing:
+Opening https://siwafy.com on mobile and seeing:
 
 1. ✅ Dark olive background (beautiful desert color)
 2. ✅ Golden sun icon in navigation
@@ -259,11 +259,11 @@ e:\ANitgravity\siwatoday\siwa-oasis\
 
 ## 🌟 BOTTOM LINE
 
-**Your SIWA.TODAY deployment is 100% ready.** The package is built, tested, and verified. Everything needed for a successful deployment is prepared and documented.
+**Your siwafy.com deployment is 100% ready.** The package is built, tested, and verified. Everything needed for a successful deployment is prepared and documented.
 
 **The only remaining step is uploading the ZIP file through cPanel (or your hosting provider's file manager).** This is a simple, 5-minute task.
 
-**After upload, www.siwa.today will be live with:**
+**After upload, siwafy.com will be live with:**
 - Dark olive desert theme
 - Dynamic carousel
 - Real journey data  

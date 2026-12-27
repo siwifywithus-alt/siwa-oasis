@@ -443,7 +443,7 @@ function SocialToolkitContent() {
                 businessSlug={business.slug}
                 businessName={business.name}
                 primaryColor="#D4AF37"
-                lang={lang}
+                lang={lang === 'ar' ? 'ar' : 'en'}
               />
             </div>
           )}
@@ -461,7 +461,7 @@ function SocialToolkitContent() {
                 whatsappNumber={business.whatsapp}
                 primaryColor="#D4AF37"
                 platformName="SiWiFy.com"
-                lang={lang}
+                lang={lang === 'ar' ? 'ar' : 'en'}
               />
             </div>
           )}

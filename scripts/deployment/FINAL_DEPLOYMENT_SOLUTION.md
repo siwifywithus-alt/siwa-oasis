@@ -1,4 +1,4 @@
-# 🚀 SIWA.TODAY DEPLOYMENT - FINAL COMPREHENSIVE SOLUTION
+# 🚀 siwafy.com DEPLOYMENT - FINAL COMPREHENSIVE SOLUTION
 
 **Date:** May 30, 2026  
 **Status:** ✅ Deployment package ready for upload  
@@ -27,8 +27,8 @@
 
 ### **Option 1: cPanel File Manager (EASIEST)**
 ```
-URL: https://siwa.today:2083
-Login: vercel / PiCo@@4##73
+URL: https://siwafy.com:2083
+Login: vercel / [redacted; use a rotated credential from a secret manager]
 ```
 
 **Steps:**
@@ -45,10 +45,10 @@ Login: vercel / PiCo@@4##73
 
 ### **Option 2: FTP Client (FileZilla, Transmit, etc.)**
 ```
-Host: ftp.siwa.today  (or siwa.today)
+Host: ftp.siwafy.com  (or siwafy.com)
 Port: 21
 Username: vercel
-Password: PiCo@@4##73
+Password: [redacted; use a rotated credential from a secret manager]
 Path: /public_html/siwa-oasis/
 ```
 
@@ -64,17 +64,17 @@ Path: /public_html/siwa-oasis/
 
 ### **Option 3: SSH/SFTP (if available)**
 ```
-Host: siwa.today
+Host: siwafy.com
 Port: 22 (or 222, 2222)
 Username: vercel
-Password: PiCo@@4##73
+Password: [redacted; use a rotated credential from a secret manager]
 Path: /home/vercel/public_html/siwa-oasis/
 ```
 
 **Command:**
 ```bash
-scp siwa_production_20260530_032413.zip vercel@siwa.today:/home/vercel/public_html/siwa-oasis/
-ssh vercel@siwa.today "cd /home/vercel/public_html/siwa-oasis && rm -rf .next && unzip -q siwa_production_20260530_032413.zip && rm siwa_production_20260530_032413.zip"
+scp siwa_production_20260530_032413.zip vercel@siwafy.com:/home/vercel/public_html/siwa-oasis/
+ssh vercel@siwafy.com "cd /home/vercel/public_html/siwa-oasis && rm -rf .next && unzip -q siwa_production_20260530_032413.zip && rm siwa_production_20260530_032413.zip"
 ```
 
 ---
@@ -116,7 +116,7 @@ Regardless of which method you choose:
    - Via Terminal: `systemctl restart siwa-oasis`
 
 5. **Verify deployment**
-   - Open: https://www.siwa.today on mobile
+   - Open: https://siwafy.com on mobile
    - Verify: Dark olive background (not blue)
    - Verify: Carousel shows real journey data
    - Verify: Page loads in <3 seconds
@@ -127,7 +127,7 @@ Regardless of which method you choose:
 
 After uploading and restarting:
 
-- [ ] Opened siwa.today on mobile phone
+- [ ] Opened siwafy.com on mobile phone
 - [ ] Background is dark olive (#556B2F) not blue
 - [ ] Golden sun icon visible in navigation
 - [ ] Carousel displays with real journey data
@@ -236,10 +236,10 @@ siwa_production_20260530_032413.zip
 
 **For manual uploads:**
 - Username: `vercel`
-- Password: `PiCo@@4##73`
+- Password: `[redacted; use a rotated credential from a secret manager]`
 - Database: `siwa_oasis` (TiDB Cloud)
 - DB User: `3iv5fPeLo2ze3jn.root`
-- DB Password: `Dj2teUVtQyMYghF3`
+- DB Password: `[redacted; use a rotated credential from a secret manager]`
 
 ---
 
@@ -268,7 +268,7 @@ e:\ANitgravity\siwatoday\siwa-oasis\siwa_production_20260530_032413.zip
 ## ✨ SUCCESS INDICATORS
 
 You'll know deployment worked when:
-- ✅ siwa.today loads without errors
+- ✅ siwafy.com loads without errors
 - ✅ Background is dark olive (not blue)
 - ✅ Golden sun icon in navigation
 - ✅ Carousel shows real journey data
@@ -284,7 +284,7 @@ All preparation is complete. Your package is tested and verified.
 
 **Choose any upload method above and complete the deployment. It will take 5-10 minutes total.**
 
-**Your SIWA.TODAY will then be LIVE with:**
+**Your siwafy.com will then be LIVE with:**
 - 🌿 Beautiful dark olive desert theme
 - ✨ Golden sun accents
 - 🎪 Dynamic carousel with real journey data

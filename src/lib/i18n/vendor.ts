@@ -4,7 +4,7 @@
  * Field DATA entered by vendor is never translated here.
  */
 
-export type Lang = 'en' | 'ar';
+export type Lang = 'en' | 'ar' | 'zh';
 
 const strings = {
   en: {
@@ -303,6 +303,154 @@ const strings = {
 
     // Language toggle
     langToggle:         'English',
+  },
+
+  zh: {
+    // ── Layout / Sidebar ─────────────────────────────────────────
+    vendorHub:          '商家中心',
+    activeBusiness:     '当前商家：',
+    switchBusiness:     '切换',
+    premiumTier:        '高级版',
+    trialTier:          '试用版',
+    freeTier:           '免费版',
+
+    // Nav groups
+    navDashboard:       '控制面板',
+    navBusinessProfile: '商家资料',
+    navMinisiteBuilder: '微站建设',
+    navMarketplace:     '市场平台',
+    navVendorTiers:     '商家套餐',
+
+    // Nav items
+    overview:           '概览',
+    analytics:          '数据分析',
+    editInformation:    '编辑信息',
+    mediaGallery:       '媒体库',
+    designStudio:       '设计工作室',
+    publishSettings:    '发布设置',
+    marketplaceReqs:    '市场需求',
+    myOffers:           '我的报价',
+    myVendorTier:       '我的套餐',
+    requestUpgrade:     '申请升级',
+
+    // Header bar
+    viewLiveMinisite:   '查看在线微站',
+    mediaUsage:         '媒体用量',
+
+    // ── Vendor Studio page ────────────────────────────────────────
+    siwaStudio:         '锡瓦工作室',
+    swiftDataEntry:     '快速数据录入',
+    completion:         '完成度',
+    preview:            '预览',
+    publish:            '发布',
+    saving:             '保存中...',
+    saved:              '已保存',
+
+    // Studio tabs
+    tabCore:            '核心信息',
+    tabCommon:          '通用板块',
+    tabUnique:          '专属特色',
+
+    // Section sidebar
+    coreSections:       '核心板块',
+    universalSections:  '通用板块',
+    typologySections:   '特色板块',
+    completed:          '已完成',
+    pctFilled:          '% 已填写',
+
+    // Section canvas
+    fillDetails:        '填写此板块的详细信息，更改将自动保存。',
+
+    // Loading
+    preparingStudio:    '正在准备工作室',
+
+    // ── DynamicForm ───────────────────────────────────────────────
+    badgeUnique:        '专属',
+    badgeUniversal:     '通用',
+    badgeInherited:     '继承',
+
+    // Feature badges
+    badgePremium:       '高级',
+    upgradeToUnlock:    '升级解锁',
+    trialEndingSoon:    '试用即将到期',
+    trialExpiresIn:     '您的高级权限将在',
+    hours:              '小时后到期。',
+    upgradeNow:         '立即升级',
+
+    // Rich text / Narrative editor
+    masterStoryteller:  '故事编辑器',
+    words:              '字',
+    clickExpand:        '点击展开富文本编辑器',
+    openEditor:         '打开编辑器',
+    cinematicNarrative: '沉浸式叙事工作室',
+    zenMode:            '专注模式',
+    aiMagic:            'AI 润色',
+    generating:         '生成中...',
+
+    // Image/Camera upload
+    insertImageDevice:  '插入图片（设备）',
+    insertImageCamera:  '插入图片（相机）',
+
+    // Gallery manager
+    galleryAssets:      '图库资源',
+    images:             '张图片',
+    clickExpandGallery: '点击管理媒体资源',
+    manageMedia:        '管理媒体',
+    processing:         '处理中...',
+    slot:               '位置',
+    slideSettings:      '幻灯片设置',
+    displayMode:        '显示模式',
+    showCaption:        '显示说明',
+    imageUrlExternal:   '外部图片链接',
+    pasteImageLink:     '在此粘贴图片链接...',
+    caption:            '说明 / 替代文本',
+    writeCaption:       '输入描述性文字...',
+    minisiteHero:       '微站主图',
+    mainSiteHero:       '主站主图',
+    addMoreMedia:       '添加更多媒体',
+    addViaCamera:       '通过相机添加',
+    dragDrop:           '点击或拖拽文件到此处',
+    supportedFormats:   '支持图片和视频',
+
+    // Video / YouTube
+    cinematicPreview:   '视频预览',
+    readyToStream:      '准备播放',
+    noVideoLink:        '暂无视频链接',
+    upgradeForYoutube:  '升级解锁 YouTube',
+    pasteYouTube:       '粘贴 YouTube 链接或 ID...',
+    youtubeLocked:      '当前套餐不支持 YouTube',
+
+    // Map
+    enterCoords:        '输入坐标以预览',
+    openInMaps:         '在谷歌地图中打开',
+    coordsPlaceholder:  '纬度, 经度 (例如 29.2023, 25.5244)',
+
+    // Star rating
+    outOf:              '/ 5',
+
+    // Boolean toggle
+    enabled:            '已启用',
+    disabled:           '已禁用',
+
+    // Select / multiselect
+    selectOption:       '— 请选择 —',
+    adminDefinedOpts:   '管理员预设选项 • 已锁定',
+    adminToggle:        '管理员预设选项 • 点击切换',
+
+    // File size error
+    fileTooLarge:       '文件超出当前套餐限制',
+    yourLimit:          '您的限制为',
+    reduceOrUpgrade:    '请压缩文件或升级套餐。',
+    filesExceedLimit:   '个文件超出',
+    mbLimit:            'MB 限制。',
+
+    // Media synchronized
+    mediaSynced:        '媒体已同步',
+    assetsAdded:        '个文件已添加',
+    mediaUploadFailed:  '媒体上传失败',
+
+    // Language toggle
+    langToggle:         'EN / عربي',
   },
 } as const;
 

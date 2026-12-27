@@ -34,7 +34,7 @@ export function slugifyBusinessName(name: string) {
 }
 
 export function getPublicAppUrl() {
-  return process.env.NEXT_PUBLIC_APP_URL || 'https://siwify.com';
+  return process.env.NEXT_PUBLIC_APP_URL || 'https://siwafy.com';
 }
 
 export function getPublicMinisiteUrl(slug: string) {

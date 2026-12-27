@@ -1,58 +1,103 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 /**
- * A one-tap jump to the same page in the other language.
+ * Compact 3-language switcher (English / العربية / 中文).
  *
- * Arabic owns the bare address and English lives under `/en`, so the switch is
- * pure path arithmetic and needs no server round-trip: `/siwa` ⇄ `/en/siwa`,
- * `/` ⇄ `/en`. It reads the live path from the router, so the same header works
- * on every public page — home, market doors, listings and minisites alike — and
- * always points at the exact counterpart of the page you are looking at.
+ * Host default:
+ * - siwify.com (Vercel) defaults to English ('en') on bare paths
+ * - siwafy.com (Cloudflare) defaults to Arabic ('ar') on bare paths
+ * Explicit prefixes (/en, /ar, /zh) work on both domains.
  */
 export default function LanguageSwitch({
-  labelAr = 'العربية',
-  labelEn = 'English',
+  labelAr = 'عربي',
+  labelEn = 'EN',
+  labelZh = '中文',
   color,
   borderColor,
 }: {
   labelAr?: string;
   labelEn?: string;
+  labelZh?: string;
   color?: string;
   borderColor?: string;
 } = {}) {
   const pathname = usePathname() || '/';
-  const isEnglish = pathname === '/en' || pathname.startsWith('/en/');
+  const [hostDefault, setHostDefault] = useState<'en' | 'ar'>('en');
 
-  // Arabic drops the /en prefix; English adds it.
-  const target = isEnglish
-    ? pathname.slice(3) || '/'
-    : `/en${pathname === '/' ? '' : pathname}`;
+  useEffect(() => {
+    const h = window.location.hostname.toLowerCase();
+    if (h === 'siwafy.com' || h.endsWith('.siwafy.com') || h.endsWith('.workers.dev')) {
+      setHostDefault('ar');
+    } else {
+      setHostDefault('en');
+    }
+  }, []);
 
-  // Label the language you would land in, not the one you already read.
-  const label = isEnglish ? labelAr : labelEn;
+  let activeLocale: 'en' | 'ar' | 'zh' = hostDefault;
+  let barePath = pathname;
+  if (pathname === '/en' || pathname.startsWith('/en/')) {
+    activeLocale = 'en';
+    barePath = pathname.slice(3) || '/';
+  } else if (pathname === '/ar' || pathname.startsWith('/ar/')) {
+    activeLocale = 'ar';
+    barePath = pathname.slice(3) || '/';
+  } else if (pathname === '/zh' || pathname.startsWith('/zh/')) {
+    activeLocale = 'zh';
+    barePath = pathname.slice(3) || '/';
+  }
+
+  const hrefFor = (loc: 'en' | 'ar' | 'zh') => {
+    if (loc === hostDefault) return barePath;
+    return `/${loc}${barePath === '/' ? '' : barePath}`;
+  };
+
+  const options: Array<{ code: 'en' | 'ar' | 'zh'; label: string }> = [
+    { code: 'en', label: labelEn },
+    { code: 'ar', label: labelAr },
+    { code: 'zh', label: labelZh },
+  ];
 
   return (
-    <Link
-      href={target}
-      aria-label={label}
-      title={label}
+    <div
       style={{
-        textDecoration: 'none',
-        fontWeight: 800,
-        fontSize: '0.76rem',
-        letterSpacing: '0.3px',
-        padding: '0.5rem 0.8rem',
+        display: 'inline-flex',
+        alignItems: 'center',
         borderRadius: '999px',
         border: `1px solid ${borderColor || 'rgba(212, 175, 55, 0.35)'}`,
-        color: color || 'inherit',
-        whiteSpace: 'nowrap',
+        padding: '2px',
+        gap: '2px',
         flexShrink: 0,
       }}
     >
-      {label}
-    </Link>
+      {options.map((opt) => {
+        const isActive = activeLocale === opt.code;
+        return (
+          <Link
+            key={opt.code}
+            href={hrefFor(opt.code)}
+            aria-label={opt.label}
+            title={opt.label}
+            style={{
+              textDecoration: 'none',
+              fontWeight: 800,
+              fontSize: '0.72rem',
+              letterSpacing: '0.2px',
+              padding: '0.35rem 0.6rem',
+              borderRadius: '999px',
+              background: isActive ? 'rgba(212, 175, 55, 0.25)' : 'transparent',
+              color: isActive ? '#D4AF37' : (color || 'inherit'),
+              whiteSpace: 'nowrap',
+              transition: 'background 0.2s ease',
+            }}
+          >
+            {opt.label}
+          </Link>
+        );
+      })}
+    </div>
   );
 }

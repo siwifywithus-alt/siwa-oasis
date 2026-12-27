@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-  SIWA.TODAY — Master Sync & Deploy Launcher
+  siwafy.com — Master Sync & Deploy Launcher
   Double-click this file (or run in PowerShell) to start the full system.
 
 .DESCRIPTION
@@ -36,7 +36,7 @@ function Write-Banner {
     Clear-Host
     Write-Host ""
     Write-Host "  ╔══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-    Write-Host "  ║         SIWA.TODAY  —  COMPLETE SYNC SYSTEM             ║" -ForegroundColor Cyan
+    Write-Host "  ║         siwafy.com  —  COMPLETE SYNC SYSTEM             ║" -ForegroundColor Cyan
     Write-Host "  ║         Local ↔ GitHub ↔ Vercel ↔ Production            ║" -ForegroundColor Cyan
     Write-Host "  ╚══════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     Write-Host ""
@@ -152,7 +152,7 @@ function Show-DbMenu {
         'U' {
             Write-Host ""
             Write-Host "  ⚠️  This will OVERWRITE production database with local data." -ForegroundColor Red
-            Write-Host "  ⚠️  This affects LIVE users on siwa.today!" -ForegroundColor Red
+            Write-Host "  ⚠️  This affects LIVE users on siwafy.com!" -ForegroundColor Red
             $confirm = Read-Host "  Type CONFIRM to proceed"
             if ($confirm -eq 'CONFIRM') {
                 Write-Host "  Pushing local database to production..." -ForegroundColor Cyan
@@ -181,7 +181,7 @@ while ($true) {
         '1' {
             Write-Host "  🚀 Starting Live-Deploy Watcher..." -ForegroundColor Green
             Write-Host "  Any file save in src/ will auto-push to GitHub in ~4 seconds." -ForegroundColor DarkGray
-            Write-Host "  Vercel will then deploy to siwa.today in ~2-4 minutes." -ForegroundColor DarkGray
+            Write-Host "  Vercel will then deploy to siwafy.com in ~2-4 minutes." -ForegroundColor DarkGray
             Write-Host "  Press Ctrl+C in the new window to stop." -ForegroundColor DarkGray
             Write-Host ""
             Start-Process powershell -ArgumentList @(

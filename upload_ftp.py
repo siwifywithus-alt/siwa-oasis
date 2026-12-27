@@ -2,7 +2,7 @@ import ftplib
 import os
 import sys
 
-server = "siwa.today"
+server = "siwafy.com"
 user = "vercel"
 password = "PiCo@@4##73"
 remote_path = "/public_html/siwa-oasis"

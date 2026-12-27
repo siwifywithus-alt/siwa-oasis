@@ -50,7 +50,7 @@ export default function VendorStoreManagerPage() {
     title: '',
     title_ar: '',
     description: '',
-    category: 'Siwa Products',
+    category: 'Mobile Phones',
     price: '',
     compare_at_price: '',
     currency: 'EGP',
@@ -108,7 +108,7 @@ export default function VendorStoreManagerPage() {
         }),
       });
       if (res.ok) {
-        setForm({ id: '', title: '', title_ar: '', description: '', category: 'Siwa Products', price: '', compare_at_price: '', currency: 'EGP', image_url: '', stock_qty: '50' });
+        setForm({ id: '', title: '', title_ar: '', description: '', category: 'Mobile Phones', price: '', compare_at_price: '', currency: 'EGP', image_url: '', stock_qty: '50' });
         await loadAll();
       }
     } finally {
@@ -227,7 +227,13 @@ export default function VendorStoreManagerPage() {
           <form onSubmit={saveProduct} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: '1.25rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
             <input required value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Product Title (EN) *" style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }} />
             <input value={form.title_ar} onChange={e => setForm(p => ({ ...p, title_ar: e.target.value }))} placeholder="اسم المنتج (عربي)" style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }} />
-            <input value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))} placeholder="Category" style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }} />
+            <select value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))} style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }}>
+              <option value="Mobile Phones">Mobile Phones</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Mobile Repairs">Mobile Repairs</option>
+              <option value="Used Phones">Used Phones</option>
+              <option value="Siwa Products">Siwa Products</option>
+            </select>
             <input required type="number" step="0.01" value={form.price} onChange={e => setForm(p => ({ ...p, price: e.target.value }))} placeholder="Price *" style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }} />
             <input type="number" step="0.01" value={form.compare_at_price} onChange={e => setForm(p => ({ ...p, compare_at_price: e.target.value }))} placeholder="Old Price (optional)" style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }} />
             <input type="number" value={form.stock_qty} onChange={e => setForm(p => ({ ...p, stock_qty: e.target.value }))} placeholder="Stock Qty" style={{ padding: '0.55rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.8rem' }} />

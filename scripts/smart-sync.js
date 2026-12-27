@@ -71,7 +71,7 @@ const LOCAL_DB = {
   host: process.env.LOCAL_DB_HOST || envVars.LOCAL_DB_HOST || '127.0.0.1',
   port: parseInt(process.env.LOCAL_DB_PORT || envVars.LOCAL_DB_PORT || '3306'),
   user: process.env.LOCAL_DB_USER || envVars.LOCAL_DB_USER || 'root',
-  password: process.env.LOCAL_DB_PASSWORD || envVars.LOCAL_DB_PASSWORD || 'PiCo@@4##73',
+  password: process.env.LOCAL_DB_PASSWORD || envVars.LOCAL_DB_PASSWORD,
   database: process.env.LOCAL_DB_NAME || envVars.LOCAL_DB_NAME || 'siwa_oasis',
   connectTimeout: 60000
 };

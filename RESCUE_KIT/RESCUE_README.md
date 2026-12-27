@@ -60,7 +60,7 @@ All services are cloud-hosted and persistent:
 | **Database** | TiDB Cloud (AWS Frankfurt) | `gateway01.eu-central-1.prod.aws.tidbcloud.com:4000`<br>Database: `siwa_oasis`<br>User: `3iv5fPeLo2ze3jn.root`<br>SSL: `true` |
 | **GitHub** | Version Control & CI/CD | `https://github.com/mraitta-art/siwa-oasis.git` (Branch: `main`) |
 | **Cloudinary** | Media & Photo CDN | Cloud Name: `di8icdism`<br>API Key: `467732655659637`<br>API Secret: `8GEek_KykyLEmx_y-Mokn5G3Mtk` |
-| **Vercel** | Production Hosting | Project ID: `prj_vCitnOksBb9IsdV8wsA9NX8GaRzf`<br>Team ID: `team_tbetVzuqEZB6lblqvgy9LGaH`<br>Domain: `siwify.com` / `siwa.today` |
+| **Vercel** | Production Hosting | Project ID: `prj_vCitnOksBb9IsdV8wsA9NX8GaRzf`<br>Team ID: `team_tbetVzuqEZB6lblqvgy9LGaH`<br>Domain: `siwify.com` / `siwafy.com` |
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Generated:** 2026-06-25  
 **Local Version:** http://localhost:3000  
-**Production Version:** https://siwa.today  
+**Production Version:** https://siwafy.com  
 
 ---
 
@@ -19,7 +19,7 @@
 
 ### Production Server
 - **Status:** ✓ LIVE
-- **URL:** https://siwa.today
+- **URL:** https://siwafy.com
 - **Database:** TiDB Cloud (EU Central 1)
 - **Environment:** .env.production
 - **Deployment:** Vercel
@@ -43,7 +43,7 @@
 
 | Aspect | Local | Production |
 |--------|-------|-----------|
-| **URL** | http://localhost:3000 | https://siwa.today |
+| **URL** | http://localhost:3000 | https://siwafy.com |
 | **Node Environment** | development | production |
 | **Auth Secret** | local_development_secret_key_123456789 | 5b9c2a8d3e7f1b4a... (production key) |
 | **Session Cookie** | siwa_session_local | siwa_session |
@@ -202,13 +202,13 @@
 
 ### Option 1: Split Screen
 1. Open local version: http://localhost:3000
-2. Open production: https://siwa.today (in separate window)
+2. Open production: https://siwafy.com (in separate window)
 3. Position windows side-by-side
 4. Resize windows to compare features
 
 ### Option 2: Tabs
 1. Open Tab 1: http://localhost:3000 (Local)
-2. Open Tab 2: https://siwa.today (Production)
+2. Open Tab 2: https://siwafy.com (Production)
 3. Use Alt+Tab or browser tab switching to compare
 
 ### Option 3: Developer Tools

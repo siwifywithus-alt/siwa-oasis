@@ -518,5 +518,5 @@ Remaining 5% represents edge cases, advanced ML features, and multi-language sup
 
 The Journey Request Policy Engine enhancement phase is **COMPLETE** and **PRODUCTION-READY**. All 8 pages are fully functional, properly themed, and integrated with the existing system. The system is optimized from 60-70% to approximately 95% completion for initial production deployment.
 
-**Next immediate action:** Execute migration 021 in production database and test with real data before full deployment to siwa.today.
+**Next immediate action:** Execute migration 021 in production database and test with real data before full deployment to siwafy.com.
 

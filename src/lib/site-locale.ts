@@ -16,12 +16,25 @@ import { headers } from 'next/headers';
  * public HTML is now served from a CDN cache keyed by URL, so a response that
  * changed per visitor would be handed to the next one.
  */
-export type SiteLocale = 'ar' | 'en';
+export type SiteLocale = 'ar' | 'en' | 'zh';
 
-export const SITE_LOCALES: SiteLocale[] = ['ar', 'en'];
+export const SITE_LOCALES: SiteLocale[] = ['en', 'ar', 'zh'];
 
-/** The language a URL with no prefix speaks. */
-export const DEFAULT_LOCALE: SiteLocale = 'ar';
+/** The fallback language when no host or prefix is available. */
+export const DEFAULT_LOCALE: SiteLocale = 'en';
+
+/**
+ * Hostname-aware default locale:
+ * - siwafy.com (Cloudflare) defaults to Arabic ('ar')
+ * - siwify.com (Vercel) defaults to English ('en')
+ */
+export function defaultLocaleForHost(host?: string | null): SiteLocale {
+  const clean = (host || '').toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '');
+  if (clean === 'siwafy.com' || clean.endsWith('.siwafy.com') || clean.endsWith('.workers.dev')) {
+    return 'ar';
+  }
+  return 'en';
+}
 
 /**
  * Which language the URL itself declares, or null when it declares none.
@@ -31,8 +44,10 @@ export const DEFAULT_LOCALE: SiteLocale = 'ar';
  */
 export async function pathLocale(): Promise<SiteLocale | null> {
   try {
-    const v = (await headers()).get('x-siwa-locale');
-    return v === 'ar' || v === 'en' ? v : null;
+    const h = await headers();
+    const v = h.get('x-siwa-locale');
+    if (v === 'ar' || v === 'en' || v === 'zh') return v;
+    return defaultLocaleForHost(h.get('host'));
   } catch {
     return null;
   }
@@ -40,16 +55,20 @@ export async function pathLocale(): Promise<SiteLocale | null> {
 
 export function localeUrl(base: string, locale: SiteLocale, path: string): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
-  // Arabic is the bare path; English carries the /en prefix.
-  return locale === 'en' ? `${base}/en${clean}` : `${base}${clean}`;
+  const isSiwafy = base.toLowerCase().includes('siwafy.com');
+  const hostDefault: SiteLocale = isSiwafy ? 'ar' : 'en';
+  if (locale === hostDefault) return `${base}${clean}`;
+  return `${base}/${locale}${clean === '/' ? '' : clean}`;
 }
 
-/** hreflang cluster for a page that exists in both languages. */
+/** hreflang cluster for a page that exists in all supported languages. */
 export function languageAlternates(base: string, path: string) {
+  const isSiwafy = base.toLowerCase().includes('siwafy.com');
+  const hostDefault: SiteLocale = isSiwafy ? 'ar' : 'en';
   return {
-    ar: localeUrl(base, 'ar', path),
     en: localeUrl(base, 'en', path),
-    // Egypt-first: the default destination is the Arabic (bare) address.
-    'x-default': localeUrl(base, 'ar', path),
+    ar: localeUrl(base, 'ar', path),
+    zh: localeUrl(base, 'zh', path),
+    'x-default': localeUrl(base, hostDefault, path),
   };
 }

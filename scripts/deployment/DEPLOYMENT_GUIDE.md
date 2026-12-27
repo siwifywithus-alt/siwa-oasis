@@ -1,4 +1,4 @@
-# 🚀 DEPLOYMENT GUIDE: LOCAL TO PRODUCTION (siwa.today)
+# 🚀 DEPLOYMENT GUIDE: LOCAL TO PRODUCTION (siwafy.com)
 
 ## ⚡ QUICK START (5 STEPS)
 
@@ -18,7 +18,7 @@ git push origin main
 # SSH/cPanel → Database → Execute migrations 019 & 020
 
 # Step 5: Test on production
-# Visit: https://siwa.today/admin/section-guide
+# Visit: https://siwafy.com/admin/section-guide
 ```
 
 ---
@@ -99,7 +99,7 @@ To https://github.com/mraitta-art/siwa-oasis.git
 **Connect to cPanel/Database:**
 
 **Option A: Via cPanel phpMyAdmin**
-1. Log in to cPanel (siwa.today:2083)
+1. Log in to cPanel (siwafy.com:2083)
 2. Go to phpMyAdmin
 3. Select your database
 4. Go to "SQL" tab
@@ -108,7 +108,7 @@ To https://github.com/mraitta-art/siwa-oasis.git
 
 **Option B: Via SSH**
 ```bash
-ssh user@siwa.today
+ssh user@siwafy.com
 mysql -u username -p database_name < migrations/019_section_features_config.sql
 mysql -u username -p database_name < migrations/020_section_components.sql
 ```
@@ -246,13 +246,13 @@ SHOW TABLES LIKE '%section_blog%';
 
 ```
 Production URLs to test:
-1. Admin Section Guide:     https://siwa.today/admin/section-guide
-2. Create Section:          https://siwa.today/admin/sections/create
-3. Image Curation:          https://siwa.today/admin/image-curation
-4. Blog Approval:           https://siwa.today/admin/blog-approval
-5. Vendor Components:       https://siwa.today/vendor/components-editor
-6. Vendor Media:            https://siwa.today/vendor/media
-7. Vendor Content Manager:  https://siwa.today/vendor/content-manager
+1. Admin Section Guide:     https://siwafy.com/admin/section-guide
+2. Create Section:          https://siwafy.com/admin/sections/create
+3. Image Curation:          https://siwafy.com/admin/image-curation
+4. Blog Approval:           https://siwafy.com/admin/blog-approval
+5. Vendor Components:       https://siwafy.com/vendor/components-editor
+6. Vendor Media:            https://siwafy.com/vendor/media
+7. Vendor Content Manager:  https://siwafy.com/vendor/content-manager
 ```
 
 **If pages load:**
@@ -312,7 +312,7 @@ DROP TABLE IF EXISTS component_templates;
 
 **Deployment is successful when:**
 
-1. ✅ All new pages load at siwa.today
+1. ✅ All new pages load at siwafy.com
 2. ✅ Admin can create a new section
 3. ✅ Admin can select components for section
 4. ✅ Vendor can access components editor
