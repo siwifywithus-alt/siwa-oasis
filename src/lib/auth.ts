@@ -138,10 +138,27 @@ export async function login(email: string, password: string): Promise<SessionUse
   }
 }
 
+/** Role priority hierarchy: super_admin (100) > site_admin (70) > other management roles */
+export const ROLE_PRIORITY: Record<string, number> = {
+  super_admin: 100,
+  site_admin: 70,
+  content_admin: 50,
+  sales_manager: 40,
+  support_agent: 20,
+  salesman: 15,
+  vendor: 10,
+  public: 0,
+};
+
+export function getRolePriority(role: string): number {
+  return ROLE_PRIORITY[role] ?? 0;
+}
+
 /** Check if user has a specific permission based on RBAC role */
 export function hasPermission(role: string, permission: string): boolean {
   const ROLE_PERMISSIONS: Record<string, string[]> = {
     super_admin: ['*'],
+    site_admin: ['manage_types', 'manage_sections', 'manage_forms', 'manage_cards', 'manage_website', 'manage_policies', 'manage_businesses', 'view_all_businesses', 'create_businesses', 'view_sales_stats', 'manage_sub_admins'],
     content_admin: ['manage_types', 'manage_sections', 'manage_forms', 'manage_cards', 'manage_website', 'manage_policies', 'manage_businesses'],
     sales_manager: ['view_all_businesses', 'approve_upgrades', 'assign_tiers', 'create_businesses', 'view_sales_stats', 'manage_businesses'],
     support_agent: ['view_businesses', 'edit_contact_info'],
@@ -157,7 +174,7 @@ export function hasPermission(role: string, permission: string): boolean {
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) throw new Error('Not authenticated');
-  const adminRoles = ['super_admin', 'content_admin', 'sales_manager', 'support_agent'];
+  const adminRoles = ['super_admin', 'site_admin', 'content_admin', 'sales_manager', 'support_agent'];
   if (!adminRoles.includes(user.role)) throw new Error('Admin access required');
   return user;
 }
@@ -173,7 +190,7 @@ export async function requireAuth(): Promise<SessionUser> {
 export async function requireVendor(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) throw new Error('Not authenticated');
-  const allowedRoles = ['vendor', 'super_admin', 'content_admin', 'sales_manager'];
+  const allowedRoles = ['vendor', 'super_admin', 'site_admin', 'content_admin', 'sales_manager'];
   if (!allowedRoles.includes(user.role)) throw new Error('Vendor access required');
   return user;
 }

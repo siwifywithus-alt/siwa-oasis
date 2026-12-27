@@ -248,14 +248,14 @@ const SUBDOMAIN_ROUTES: Record<string, string> = {
   'join': '/be-a-partner',
 };
 
-const ADMIN_ROLES = ['super_admin', 'content_admin', 'sales_manager', 'support_agent'];
+const ADMIN_ROLES = ['super_admin', 'site_admin', 'content_admin', 'sales_manager', 'support_agent'];
 
 // Unified role-based route protection table
 const ROUTE_GUARDS: Record<string, string[]> = {
   '/admin':      ADMIN_ROLES,
   '/api/admin':  ADMIN_ROLES,
   '/jana':       ADMIN_ROLES,
-  '/vendor':     ['vendor', 'super_admin', 'content_admin', 'sales_manager'],
+  '/vendor':     ['vendor', 'super_admin', 'site_admin', 'content_admin', 'sales_manager'],
   '/salesman':   ['super_admin', 'sales_manager', 'salesman'],
 };
 

@@ -123,6 +123,7 @@ const NAV_GROUPS = [
         ]
       },
       { name: 'Vendor Directory', path: '/jana/vendors', icon: 'fa-users' },
+      { name: 'Admin Users & Priority', path: '/jana/admin-users', icon: 'fa-user-shield', badge: 'RBAC' },
       { name: 'Vendor Approvals', path: '/jana/vendor-approvals', icon: 'fa-user-check', badge: 'PENDING' },
       { name: 'Plans & Tier Access', path: '/jana/tiers', icon: 'fa-shield-alt' },
       { name: 'Upgrade Requests', path: '/jana/upgrades', icon: 'fa-arrow-up-right-dots' },

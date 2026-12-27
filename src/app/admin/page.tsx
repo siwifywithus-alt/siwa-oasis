@@ -174,6 +174,14 @@ export default function AdminDashboardPage() {
       href: '/jana/governance',
       count: '7 systems'
     },
+    {
+      title: 'Admin Users & Priority',
+      subtitle: 'Create Site Admins & Managers under Super Admin priority',
+      icon: '🔑',
+      color: '#D4AF37',
+      href: '/jana/admin-users',
+      count: 'RBAC Hierarchy'
+    },
   ];
 
   const deployOK    = !deployStatus?.running && deployStatus?.lastDeploy?.status !== 'failed';
