@@ -30,6 +30,7 @@ import DeveloperPortfolio from '@/components/development/DeveloperPortfolio';
 import { resolveVanityRoot } from '@/lib/vanity-route';
 import FarmawiPortalClient from '@/components/farmawi/FarmawiPortalClient';
 import AgriServicesPortalClient from '@/components/agri-services/AgriServicesPortalClient';
+import TourismPortalClient from '@/components/tourism-template/TourismPortalClient';
 import FetraLuxuryStoreClient from '@/components/fetra/FetraLuxuryStoreClient';
 import { DEFAULT_FARMAWI_SLIDES, listFarmawiUnits } from '@/lib/farmawi';
 
@@ -340,6 +341,22 @@ export async function generateMetadata({
           description: desc,
           images: [ogImageUrl],
         },
+      };
+    }
+
+    if (cd?.minisite_vertical === 'tourism-luxury' || cd?.minisite_vertical === 'siwawe' || business.slug === 'siwawe') {
+      const displayName =
+        String(cd?.social_title || '').trim() ||
+        String((business as any).name_ar || business.name || 'SIWAWE — Luxury Siwa Oasis');
+      const desc =
+        String(cd?.social_description || '').trim() ||
+        'Bespoke Siwa Oasis luxury tours, retreats, eco-lodges, 4x4 safaris, fine dining & glory nights under the stars.';
+      const canonical = `${base}/${business.slug || slug}`;
+      return {
+        title: `${displayName} | Luxury Siwa Tours, Retreats & Stargazing`,
+        description: desc,
+        alternates: { canonical },
+        openGraph: { title: displayName, description: desc, url: canonical, type: 'website' },
       };
     }
 
@@ -893,6 +910,24 @@ export default async function CanonicalVanityPage({
           currency={cd?.store_currency || 'EGP'}
           shippingFee={Number(cd?.store_shipping_fee) || 75}
           initialLang={lang}
+        />
+      );
+    }
+
+    if (cd?.minisite_vertical === 'tourism-luxury' || cd?.minisite_vertical === 'siwawe' || business.slug === 'siwawe') {
+      const displayName = String(
+        (lang === 'ar' ? business.name_ar || business.name : business.name) || business.name || 'SIWAWE'
+      );
+      return (
+        <TourismPortalClient
+          businessId={business.id}
+          businessSlug={business.slug || slug}
+          businessName={displayName}
+          initialPhone={String(business.vendor_phone || cd?.phone || cd?.basic?.phone || '')}
+          initialWhatsapp={String(cd?.social_whatsapp || cd?.whatsapp || cd?.basic?.whatsapp || business.vendor_phone || '')}
+          initialLogoUrl={String(business.logo || cd?.logo_url || cd?.basic?.logo || '')}
+          initialLang={lang === 'ar' ? 'ar' : 'en'}
+          domain={String((business as any).custom_domain || '')}
         />
       );
     }
