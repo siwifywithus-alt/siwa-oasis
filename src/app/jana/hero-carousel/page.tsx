@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLang } from '@/context/LangContext';
 import CarouselSocialMediaModal, { SocialImportedSlide } from '@/components/CarouselSocialMediaModal';
+import LiveSlidePreview from '@/components/LiveSlidePreview';
 import SlideBlocksEditor, { type SlideBlockFieldOption, type SlideBlockSectionOption } from '@/components/SlideBlocksEditor';
 import { resolveSlideQuota, buildQuotaCopy } from '@/lib/slide-quota';
 import { resolveSectionId } from '@/lib/section-registry';
@@ -2527,6 +2528,31 @@ function HeroCarouselManagerContent() {
                 defaultSectionId={
                   minisiteTab && minisiteTab !== 'main' && minisiteTab !== 'custom' ? minisiteTab : undefined
                 }
+              />
+            </div>
+
+            <div style={{ marginTop: '1.5rem' }}>
+              <LiveSlidePreview
+                type={formData.type}
+                mediaUrl={formData.mediaUrl}
+                title={formData.title}
+                subtitle={formData.subtitle}
+                caption={formData.caption}
+                ctaText={formData.ctaText}
+                overlayOpacity={formData.overlayOpacity}
+                imageFit={formData.imageFit}
+                imagePosition={formData.imagePosition}
+                titleColor={formData.titleColor}
+                subtitleColor={formData.subtitleColor}
+                captionColor={formData.captionColor}
+                ctaColor={formData.ctaColor}
+                ctaBgColor={formData.ctaBgColor}
+                fontFamily={formData.titleFont}
+                titleDir={formData.titleDir}
+                ytCaptionsEnabled={formData.ytCaptionsEnabled}
+                ytCaptionLang={formData.ytCaptionLang}
+                ytTranslationLang={formData.ytTranslationLang}
+                label={t('Live Slide Preview', 'معاينة الشريحة المباشرة')}
               />
             </div>
 

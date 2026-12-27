@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import LiveSlidePreview from '@/components/LiveSlidePreview';
 import type {
   FarmawiAdRecoveryItem,
   FarmawiOtkToken,
@@ -1978,18 +1979,16 @@ export default function FarmawiPortalClient({
                           <option value="#intake">فتح طلب إدخال وحدة (#intake)</option>
                         </select>
                       </div>
-                      {newSlideUrl.trim() && (
-                        <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-[#E2D9C5]">
-                          <img
-                            src={newSlideType === 'youtube' ? (extractYouTubeThumb(newSlideUrl) || '') : newSlideUrl.trim()}
-                            alt="Slide preview"
-                            className="w-28 h-16 object-cover rounded-lg bg-[#1C2820]"
-                          />
-                          <div className="text-[11px] space-y-0.5 min-w-0">
-                            <div className="font-bold truncate">{newSlideTitle || (lang === 'ar' ? 'معاينة الشريحة' : 'Slide preview')}</div>
-                            <div className="text-[#1C2820]/65 font-mono truncate">{newSlideUrl.trim()}</div>
-                          </div>
-                        </div>
+                      {(newSlideUrl.trim() || newSlideTitle.trim()) && (
+                        <LiveSlidePreview
+                          type={newSlideType}
+                          mediaUrl={newSlideUrl.trim()}
+                          title={newSlideTitle.trim()}
+                          subtitle={newSlideSubtitle.trim()}
+                          caption={newSlideCaption.trim()}
+                          ctaText={newSlideCta.trim() || 'المزيد'}
+                          label={lang === 'ar' ? 'معاينة الشريحة قبل الإضافة' : 'Live Slide Preview'}
+                        />
                       )}
                       <button
                         type="button"
