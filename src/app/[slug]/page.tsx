@@ -29,6 +29,7 @@ import { getZone } from '@/lib/zones';
 import DeveloperPortfolio from '@/components/development/DeveloperPortfolio';
 import { resolveVanityRoot } from '@/lib/vanity-route';
 import FarmawiPortalClient from '@/components/farmawi/FarmawiPortalClient';
+import AgriServicesPortalClient from '@/components/agri-services/AgriServicesPortalClient';
 import FetraLuxuryStoreClient from '@/components/fetra/FetraLuxuryStoreClient';
 import { DEFAULT_FARMAWI_SLIDES, listFarmawiUnits } from '@/lib/farmawi';
 
@@ -339,6 +340,23 @@ export async function generateMetadata({
           description: desc,
           images: [ogImageUrl],
         },
+      };
+    }
+
+    if (cd?.minisite_vertical === 'agri-services' || cd?.minisite_vertical === 'agri_services') {
+      const displayName =
+        String(cd?.social_title || '').trim() ||
+        String((business as any).name_ar || business.name || 'Agri Services — Siwa Oasis');
+      const desc =
+        String(cd?.social_description || '').trim() ||
+        String(cd?.tagline || '').trim() ||
+        'Integrated agricultural services, soil & water assessment, solar irrigation, and farm operations in Siwa Oasis.';
+      const canonical = `${base}/${business.slug || slug}`;
+      return {
+        title: `${displayName} | Agri Services`,
+        description: desc,
+        alternates: { canonical },
+        openGraph: { title: displayName, description: desc, url: canonical, type: 'website' },
       };
     }
 
@@ -875,6 +893,23 @@ export default async function CanonicalVanityPage({
           currency={cd?.store_currency || 'EGP'}
           shippingFee={Number(cd?.store_shipping_fee) || 75}
           initialLang={lang}
+        />
+      );
+    }
+
+    if (cd?.minisite_vertical === 'agri-services' || cd?.minisite_vertical === 'agri_services') {
+      const displayName = String(
+        (lang === 'ar' ? business.name_ar || business.name : business.name) || business.name
+      );
+      return (
+        <AgriServicesPortalClient
+          businessId={business.id}
+          businessSlug={business.slug || slug}
+          businessName={displayName}
+          initialPhone={String(business.vendor_phone || cd?.phone || cd?.basic?.phone || '')}
+          initialWhatsapp={String(cd?.social_whatsapp || cd?.whatsapp || cd?.basic?.whatsapp || business.vendor_phone || '')}
+          initialLogoUrl={String(business.logo || cd?.logo_url || cd?.basic?.logo || '')}
+          initialLang={lang === 'ar' ? 'ar' : 'en'}
         />
       );
     }
